@@ -531,8 +531,11 @@ def add_ecmoPrcdr(baseDF, intraoperative=False):
     #5A15223 (membrane) is the one ECMO code of ICD-10-PCS FY2016-FY2018, discharges to Sep 30 2018; from FY2019 it
     #is split into 5A1522F, 5A1522G, 5A1522H (VA, VA and VV), see the CMS ICD-10-PCS order files
     ecmoPrcdrCodes = ("5A15223", "5A1522F", "5A1522G", "5A1522H")
-    #the intraoperative codes exist from FY2020 (discharges from Oct 1 2019); before that intraoperative ECMO has no code
-    #of its own, so leaving them out drops it from FY2020 on only
+    #the FY2019 split needs no care, the codes of both sides are counted. The intraoperative codes, though, exist from
+    #FY2020 (discharges from Oct 1 2019, so the 2019 claims hold both periods); before that intraoperative ECMO had no
+    #code of its own and was reported either with the codes above or not as ECMO, which the CMS code files do not say.
+    #So the flag may mark these claims inconsistently across Oct 1 2019 with either setting: intraoperative=False if it
+    #was reported with the codes above (counted before, not after), intraoperative=True if it was not (after only)
     if intraoperative:
         ecmoPrcdrCodes += ("5A15A2F", "5A15A2G", "5A15A2H")
     baseDF = baseDF.withColumn("ecmoPrcdr", F.when( F.size( F.expr( f"filter(prcdrCodeAll, x -> x in {ecmoPrcdrCodes})") )>0, F.lit(1) ).otherwise(F.lit(0)))
