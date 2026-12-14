@@ -145,9 +145,7 @@ def add_admission_date_info(baseDF, claimType="op"):
     return baseDF
 
 def add_discharge_date_info(baseDF, claimType="op"):
-    #unfortunately, SNF claims have a different column name for discharge date
-    if (claimType=="snf"):         
-        baseDF = baseDF.withColumn( "DSCHRGDT", F.col("NCH_BENE_DSCHRG_DT"))
+    #every claim type is read with its discharge date as DSCHRGDT, the SNF long name NCH_BENE_DSCHRG_DT included
     baseDF = (baseDF.withColumn("DSCHRGDT_DAYOFYEAR",
                                 F.date_format(
                                     #THRU_DT was read as bigint, need to convert it to string that can be understood by date_format
@@ -986,20 +984,24 @@ def add_evtDrg(baseDF):
     return baseDF
 
 def add_ccvPrcdr(baseDF):
+    #the codes of online supplemental table IV of https://svn.bmj.com/content/6/2/194, in its order, with three codes
+    #that are in none of CMS's ICD-10-PCS order files (FY2016, 2017, 2019, 2021, 2025, 2026 checked) replaced by the
+    #one code their group lacks, valid in all those years: 0W010ZZ -> 0W910ZZ, 0WP14HZ -> 0WP14YZ, 0WW00Z -> 0WW100Z;
+    #and the repeated 0NP007Z and 00H003Z listed once
     #procedure codes for craniotomy or craniectomy
     ccPrcdrCodes = ("00J00ZZ", "00W00JZ", "00W00KZ", "0N800ZZ", "0N803ZZ", "0N804ZZ", "0NC10ZZ", "0NC13ZZ", "0NC14ZZ", "0NC30ZZ", "0NC33ZZ",
                   "0NC34ZZ", "0NC40ZZ", "0NC43ZZ", "0NC44ZZ", "0NC50ZZ", "0NC53ZZ", "0NC54ZZ", "0NC60ZZ", "0NC63ZZ", "0NC64ZZ", "0NC70ZZ",
-                  "0NC73ZZ", "0NC74ZZ", "0NH00MZ", "0NH03MZ", "0NH04MZ", "0NP000Z", "0NP004Z", "0NP005Z", "0NP007Z", "0NP007Z", "0NP00KZ",
+                  "0NC73ZZ", "0NC74ZZ", "0NH00MZ", "0NH03MZ", "0NH04MZ", "0NP000Z", "0NP004Z", "0NP005Z", "0NP007Z", "0NP00KZ",
                   "0NP00SZ", "0NP030Z", "0NP034Z", "0NP037Z", "0NP03KZ", "0NP03SZ", "0NP040Z", "0NP044Z", "0NP047Z", "0NP04KZ", "0NP04SZ",
                   "0NP0X4Z", "0NP0XSZ", "0NW000Z", "0NW004Z", "0NW005Z", "0NW007Z", "0NW00JZ", "0NW00KZ", "0NW00MZ", "0NW00SZ", "0NW030Z",
                   "0NW034Z", "0NW035Z", "0NW037Z", "0NW03JZ", "0NW03KZ", "0NW03MZ", "0NW03SZ", "0NW040Z", "0NW044Z", "0NW045Z", "0NW047Z",
-                  "0NW04JZ", "0NW04KZ", "0NW04MZ", "0NW04SZ", "0W9100Z", "0W010ZZ", "0W9130Z", "0W913ZZ", "0W9140Z", "0W914ZZ", "0WC10ZZ",
+                  "0NW04JZ", "0NW04KZ", "0NW04MZ", "0NW04SZ", "0W9100Z", "0W910ZZ", "0W9130Z", "0W913ZZ", "0W9140Z", "0W914ZZ", "0WC10ZZ",
                   "0WC13ZZ", "0WC14ZZ", "0WH10YZ", "0WH13YZ", "0WH14YZ", "0WJ10ZZ", "0WP100Z", "0WP101Z", "0WP10JZ", "0WP10YZ", "0WP130Z", 
-                  "0WP131Z", "0WP13JZ", "0WP13YZ", "0WP140Z", "0WP141Z", "0WP14JZ", "0WP14HZ", "0WW00Z", "0WW101Z", "0WW103Z", "0WW10JZ", 
+                  "0WP131Z", "0WP13JZ", "0WP13YZ", "0WP140Z", "0WP141Z", "0WP14JZ", "0WP14YZ", "0WW100Z", "0WW101Z", "0WW103Z", "0WW10JZ", 
                   "0WW10YZ", "0WW130Z", "0WW131Z", "0WW133Z", "0WW13JZ", "0WW13YZ", "0WW140Z", "0WW141Z", "0WW143Z", "0WW14JZ", "0WW14YZ",
                   "0N500ZZ", "0N503ZZ", "0N504ZZ", "0NB00ZZ", "0NB03ZZ", "0NB04ZZ", "0NT10ZZ", "0NT30ZZ", "0NT40ZZ", "0NT50ZZ", "0NT60ZZ",
                   "0NT70ZZ", "009100Z", "00910ZZ", "00C10ZZ", "00C13ZZ", "00C14ZZ", "009000Z", "00900ZZ", "009030Z", "00903ZZ", "009040Z",
-                  "00904ZZ", "00C00ZZ", "00C03ZZ", "00C04ZZ", "00H003Z", "00H003Z", "00H00YZ", "00H032Z", "00H033Z", "00H03YZ", "00H042Z",
+                  "00904ZZ", "00C00ZZ", "00C03ZZ", "00C04ZZ", "00H003Z", "00H00YZ", "00H032Z", "00H033Z", "00H03YZ", "00H042Z",
                   "00H043Z", "00H04YZ", "00H602Z", "00H603Z", "00H60YZ", "00H632Z", "00H633Z", "00H63YZ", "00H642Z", "00H643Z", "00H64YZ",
                   "00P000Z", "00P002Z", "00P003Z", "00P007Z", "00P00JZ", "00P00KZ", "00P00YZ", "00P030Z", "00P032Z", "00P033Z", "00P037Z",
                   "00P03JZ", "00P03KZ", "00P03YZ", "00P040Z", "00P042Z", "00P043Z", "00P047Z", "00P04JZ", "00P04KZ", "00P04YZ", "00P600Z",
@@ -1009,8 +1011,10 @@ def add_ccvPrcdr(baseDF):
                   "00W04YZ", "00W600Z", "00W602Z", "00W603Z", "00W60MZ", "00W60YZ", "00W630Z", "00W632Z", "00W633Z", "00W63MZ", "00W63YZ",
                   "00W640Z", "00W642Z", "00W643Z", "00W64MZ", "00W64YZ", "00B70ZZ", "00B73ZZ", "00B74ZZ", "00500ZZ", "00503ZZ", "00504ZZ",
                   "00B00ZZ", "00B03ZZ", "00B04ZZ")
-    #procedure codes for ventriculostomy
-    vPrcdrCodes = ("Z982", "009600Z", "009630Z", "009640Z", "001607B", "00160JB", "00160KB", "001637B", "00163JB", "00163KB", "001647B",
+    #procedure codes for ventriculostomy. Table IV also lists Z982, left out: it is the ICD-10-CM status code "presence
+    #of cerebrospinal fluid drainage device", never a procedure code, and as a diagnosis it marks a drain or shunt the
+    #patient already has (often from before the stay), not a ventriculostomy in the stay, which has a code below
+    vPrcdrCodes = ("009600Z", "009630Z", "009640Z", "001607B", "00160JB", "00160KB", "001637B", "00163JB", "00163KB", "001647B",
                    "00164JB", "00164KB", "009130Z", "00913ZZ", "009140Z", "00914ZZ", "009230Z", "00923ZZ", "009240Z", "00924ZZ", "009430Z",
                    "00943ZZ", "009440Z", "00944ZZ", "009530Z", "009540Z", "00954ZZ", "00963ZZ", "00994ZZ")  
     baseDF = baseDF.withColumn("ccvPrcdr",
@@ -1034,9 +1038,9 @@ def add_evt(baseDF):
     '''EVT takes place only in inpatient settings. This is stated in the main reference, in the paragraph where they define the process
     for detecting EVT in the claims.
     Main reference: https://svn.bmj.com/content/6/2/194
-    The current implementation includes a difference with the main reference:
-    When DRG codes 23 or 24 are present in a claim we classify that as an EVT claim but they excluded any claim with these 
-    Two DRG codes that had procedure codes consistent with craniectomy/craniotomy/ventriculostomy.'''
+    As in the main reference: any of the EVT procedure codes (evtPrcdr), or DRG 23 or 24 with a principal diagnosis of
+    ischemic stroke and no craniotomy/craniectomy/ventriculostomy procedure code (evtDrg, ccvPrcdr; see add_ccvPrcdr
+    for where its code list differs from the reference's table).'''
     baseDF = add_evtDrg(baseDF)
     baseDF = add_evtPrcdr(baseDF)
     evtCondition = '( (F.col("evtDrg")==1) | (F.col("evtPrcdr")==1) )' # do NOT forget the parenthesis!!!
@@ -1219,9 +1223,10 @@ def add_fips_info(baseDF, cbsaDF):
     return baseDF
 
 def add_countyName(baseDF,cbsaDF):
+    #left: a claim whose county the crosswalk lacks keeps its row, with a null name, an inner join dropped it
     baseDF = baseDF.join(cbsaDF.select(F.col("countyName"),F.col("ssaCounty")),
                          on = ["ssaCounty"],
-                         how = "inner")
+                         how = "left_outer")
     return baseDF
 
 def add_rucc(baseDF, ersRuccDF):
@@ -1703,46 +1708,6 @@ def add_teachingHospital(baseDF, aamcHospitalsDF, acgmeProgramsDF):
 
     return baseDF
   
-def prep_baseDF(baseDF, claim="ip"):
-
-    #add some date-related info
-    #baseDF = cast_columns_as_int(baseDF,claim=claim)
-    baseDF = clean_base(baseDF, claim=claim)
-    #baseDF = enforce_schema(baseDF, claim=claim)
-    baseDF = add_through_date_info(baseDF,claim=claim)
-    #baseDF = cast_columns_as_string(baseDF,claim=claim)
-
-    if (claim=="ip"):
-        baseDF = add_discharge_date_info(baseDF,claim=claim)
-        baseDF = add_admission_date_info(baseDF,claim=claim)
-        #add SSA county of beneficiaries
-        baseDF = add_ssaCounty(baseDF)
-        #without a repartition, the dataframe is extremely skewed...
-        #baseDF = baseDF.repartition(128, "DSYSRTKY")
-    elif ( (claim=="snf") | (claim=="hosp") | (claim=="hha") ):
-        baseDF = add_admission_date_info(baseDF,claim=claim)
-        #without a repartition, the dataframe is extremely skewed...
-        #baseDF = baseDF.repartition(128, "DESY_SORT_KEY")
-    elif ( claim=="op" ):
-        #add SSA county of beneficiaries
-        baseDF = add_ssaCounty(baseDF)
-        #without a repartition, the dataframe is extremely skewed...
-        #baseDF = baseDF.repartition(128, "DSYSRTKY")
-    elif ( claim=="car" ):
-        baseDF = add_ssaCounty(baseDF)
-        baseDF = add_denied(baseDF)
- 
-    return baseDF
-
-def clean_base(baseDF, claim="snf"):
-
-    #mbsf, op, ip files were cleaned and this line was removed in them, but the rest of the files still include the first row
-    #that essentially repeats the column names
-    if ( (claim=="snf") | (claim=="hha") | (claim=="hosp") | (claim=="car") ):
-        baseDF = baseDF.filter(~(F.col("DESY_SORT_KEY")=="DESY_SORT_KEY"))
-
-    return baseDF
-
 def add_strokeCenterCamargo(baseDF,strokeCentersCamargoDF):
     baseDF = (baseDF.join(strokeCentersCamargoDF.select(F.col("CCN"),F.col("strokeCenterCamargo")),
                          on=[F.col("CCN")==F.col("PROVIDER")],

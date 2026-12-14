@@ -2908,8 +2908,13 @@ _flagCases = (
     [(_call("add_imv"), "imv", {"prcdrCodeAll": ["5A1955Z"]}, 1), (_call("add_endoscopy"), "endoscopy", {"prcdrCodeAll": ["3E1G88Z"]}, 1)] +
     [(_call("add_evtPrcdr"), "evtPrcdr", {"prcdrCodeAll": c}, e) for c, e in [(["03CG3ZZ"], 1), (["03CQ3ZZ"], 1), ([], 0)]] +
     [(_evt_drg, "evtDrg", {"DRG_CD": d, "PRNCPAL_DGNS_CD": "I639"}, e) for d, e in [(23, 1), (24, 1), (25, 0)]] +
+    #a craniotomy code stops the DRG route, a Z982 diagnosis (a CSF drain already there) does not
+    [(_evt_drg, "evtDrg", {"DRG_CD": 23, "PRNCPAL_DGNS_CD": "I639", **r}, e)
+     for r, e in [({"prcdrCodeAll": ["0WW100Z"]}, 0), ({"dgnsCodeAll": ["Z982"]}, 1)]] +
+    #the first and last code of each list, the three that replace table IV's codes of no ICD-10-PCS year, and Z982
     [(_call("add_ccvPrcdr"), "ccvPrcdr", {"prcdrCodeAll": c}, e)
-     for c, e in [(["00J00ZZ"], 1), (["00B04ZZ"], 1), (["Z982"], 1), (["00994ZZ"], 1), ([], 0)]] +
+     for c, e in [(["00J00ZZ"], 1), (["00B04ZZ"], 1), (["009600Z"], 1), (["00994ZZ"], 1),
+                  (["0W910ZZ"], 1), (["0WP14YZ"], 1), (["0WW100Z"], 1), (["Z982"], 0), ([], 0)]] +
     #tpaDrg: DRGs 61-63, or 65 with a tPA procedure or diagnosis
     [(_call("add_tpa"), "tpaDrg", r, e) for r, e in [
         ({"DRG_CD": 61}, 1), ({"DRG_CD": 62}, 1), ({"DRG_CD": 63}, 1), ({"DRG_CD": 64}, 0),
@@ -3016,11 +3021,13 @@ def test_claims_per_stay_key_on_beneficiary_hospital_and_admission(spark):
     assert {r["CLAIMNO"]: r["moreThan1ClaimsPerStay"] for r in add_moreThan1ClaimsPerStay(df).collect()} == {1: 1, 2: 1, 3: 0, 4: 0, 5: 0}
     assert sorted(r["CLAIMNO"] for r in filter_minClaimNoPerStay(df).collect()) == [1, 3, 4, 5]
 
-def test_discharge_date_day_and_year(spark):
+#every claim type is read with its discharge date as DSCHRGDT (snf's long name NCH_BENE_DSCHRG_DT included)
+@pytest.mark.parametrize("claimType", ["ip", "snf", "hha", "hosp"])
+def test_discharge_date_day_and_year(spark, claimType):
     from cms.base import add_discharge_date_info
     from utilities import daysInYearsPriorDict
     #March 15 2020 is day 75 of a leap year
-    row = add_discharge_date_info(spark.createDataFrame([(20200315,)], "DSCHRGDT int"), claimType="ip").first()
+    row = add_discharge_date_info(spark.createDataFrame([(20200315,)], "DSCHRGDT int"), claimType=claimType).first()
     assert (row["DSCHRGDT_YEAR"], row["DSCHRGDT_DAY"]) == (2020, daysInYearsPriorDict[2020] + 75)
 
 @pytest.mark.parametrize("column", ["hospitalizationsIn12Months", "hospitalizedIn12Months", "hospitalizationsIn6Months", "hospitalizedIn6Months"])
@@ -3118,6 +3125,8 @@ _joinCases = [
      [("provider string, year int, casemixindex double", [("360001", 2019, 1.5)])], "providerCmi", 1.5, None),
     ("add_fipsCounty", "ssaCounty string", ("36250", "99999"), [("ssaCounty string, fipsCounty string", [("36250", "39049")])],
      "fipsCounty", "39049", None),
+    ("add_countyName", "ssaCounty string", ("36250", "99999"), [("ssaCounty string, countyName string", [("36250", "Franklin")])],
+     "countyName", "Franklin", None),
     ("add_rucc", "fipsCounty string", ("39049", "99999"), [("FIPS string, RUCC_2013 int", [("39049", 1)])], "rucc", 1, None),
     ("add_regional_info", "fipsCounty string", ("39049", "99999"),
      [("fipsCounty string, populationDensity double, bsOrHigher double, medianHouseholdIncome double, unemploymentRate double",
