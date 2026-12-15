@@ -7,17 +7,24 @@ def get_codes(method="Glasheen2019"):
 
     #codes with an X at the end: X can be any number (only initial part of code must match the claim code)
     if (method=="Glasheen2019"):
-        codesDict = {       
+        #the codes of its Supplemental Appendix I (tables SI-3a to SI-3s) as published, six of them (I64X, J46X, E100X,
+        #C87, C89, A16) matching no ICD-10-CM code of FY2016-FY2027 (codes/icd10cm.csv) nor any 2018-2019 ip or op
+        #diagnosis (tests/data test_comorbidity_codes_found); each is noted below with where ICD-10-CM codes it
+        codesDict = {
             "myocardialInfraction": ["I21X","I22X","I252"],
             "congestiveHeartFailure": [ "I43X","I50X","I110","I130","I132","I255","I420",
                                         "I425","I426","I427","I428","I429","P290"],
             "peripheralVascular": ["I70X","I71X","I731","I738","I739","I771","I790","I791",
                                    "I798","K551","K558","K559", "Z958","Z959"],
+            #I64X (table SI-3d), stroke not specified as hemorrhage or infarction, is WHO ICD-10 only: ICD-10-CM codes
+            #it I63.9, cerebral infarction unspecified, in I63X
             "cerebrovascular": ["G45X","G46X","I60X","I61X","I62X","I63X","I64X","I65X","I66X","I67X","I68X",
                                 "H340X","H341X","H342X"],
             "dementia": ["F01X","F02X","F03X", "F04","F05","G30X","G94","R54",
                          "F061","F068","G132","G138","G310X","G311","G312","G914",
                          "R4181"],
+            #J46X (table SI-3f), status asthmaticus, is WHO ICD-10 only: ICD-10-CM codes it as asthma with status
+            #asthmaticus, J45.22, J45.32, J45.42, J45.52 and J45.902, in J45X
             "chronicPulmonary": ["J40X","J41X","J42X","J43X","J44X","J45X","J46X","J47X","J60X","J61X",
                                  "J62X","J63X","J64X","J65X","J66X","J67X",
                                  "J684","J701","J703"],
@@ -27,6 +34,9 @@ def get_codes(method="Glasheen2019"):
             "liverMild": ["B18X","K73X","K74X",
                           "K700","K701","K702","K703","K709","K713","K714","K715",
                           "K717","K760","K762","K763","K764","K768","K769","Z944"],
+            #table SI-3j's main codes E08, E09, E10, E11, E13 times its subcodes .0x, .1x, .6x, .8x, .9x; E100X has no
+            #ICD-10-CM code, type 1 diabetes having no .0 (with hyperosmolarity): its comas are E10.11 (ketoacidosis
+            #with coma) and E10.641 (hypoglycemia with coma), in E101X and E106X
             "diabetesWithoutCC": [ "E080X","E090X","E100X","E110X","E130X",
                                    "E081X","E091X","E101X","E111X","E131X",
                                    "E086X","E096X","E106X","E116X","E136X",
@@ -51,6 +61,8 @@ def get_codes(method="Glasheen2019"):
             "metastaticSolidTumor": ["C77X","C78X","C79X","C800","C802"],
             #infectionOrCancerDueToAids is not a condition by itself but I use this in order to find below whether AIDS
             #is present or not (see Glasheen2019 for more details) because AIDS = HIV + aidsInfectionOrCancer
+            #table SI-3s's ranges C81-C96 and A15-A19 written out: ICD-10-CM has no C87, C89 or A16, its respiratory
+            #tuberculosis being all in A15
             "infectionOrCancerDueToAids": [ "B37X","C53X","B38X","B45X","B25X","B00","B39X","C46X","C81","C82","C83",
                                             "C84","C85","C86","C87","C88","C89","C90","C91","C92","C93","C94",
                                             "C95","C96","A31X","A15","A16","A17","A18","A19","B59","B58X","R64",

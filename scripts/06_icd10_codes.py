@@ -8,12 +8,14 @@ Usage: python scripts/06_icd10_codes.py [--out FOLDER]
     --out   where the two csv files are written (default codes/ in the repo)
 
 The csv columns: code as the claims carry it (no dot, eg A150, 5A15223); years, the fiscal years it was a valid code,
-as ranges (2016-2026, 2016-2018, 2016-2018;2021-2026); title, its long title in the last of those years. Headers of
-the order files (categories and PCS tables, which no claim carries) are left out.
+as ranges (2016-2018, 2016-2018;2021-2023), a range left open (2016-, 2019-) when the code is valid in the newest
+fiscal year of the table, the last year of sources below (printed when the script runs); title, its long title in the
+last of those years. Headers of the order files (categories and PCS tables, which no claim carries) are left out.
 
 One file per fiscal year, CMS's October release: a code added by an April 1 update shows from the next fiscal year.
-Each October add the new fiscal year's urls below (from https://www.cms.gov/medicare/coding-billing/icd-10-codes),
-rerun and review the diff of the csv files.
+Each October add the new fiscal year's urls below (from https://www.cms.gov/medicare/coding-billing/icd-10-codes) and
+rerun: with the open ranges, the diff of the csv files is what CMS changed that year (the codes added, the ranges
+closed on the codes it removed, the titles it reworded).
 '''
 import argparse
 import csv
@@ -31,7 +33,7 @@ sources = {"cm": {2016: f"{downloads}/2016-Code-Descriptions-in-Tabular-Order.zi
                   2019: f"{downloads}/2019-ICD-10-CM-Code-Descriptions.zip",
                   2020: f"{downloads}/2020-ICD-10-CM-Codes.zip",
                   **{fy: f"https://www.cms.gov/files/zip/{fy}-code-descriptions-tabular-order.zip"
-                     for fy in range(2021, 2027)}},
+                     for fy in range(2021, 2028)}},
            "pcs": {2016: f"{downloads}/2016-PCS-Long-Abbrev-Titles.zip",
                    2017: f"{downloads}/2017-PCS-Long-Abbrev-Titles.zip",
                    2018: f"{downloads}/2018-ICD-10-PCS-Order-File.zip",
@@ -62,15 +64,16 @@ def get_codes(lines):
             codes[line[6:13].strip()] = line[77:].strip()
     return codes
 
-def get_ranges(years):
-    '''The sorted years as ranges, eg [2016, 2017, 2018, 2021] -> "2016-2018;2021".'''
+def get_ranges(years, newest):
+    '''The sorted years as ranges, a range reaching newest left open, eg [2016, 2017, 2018, 2021] -> "2016-2018;2021"
+    and, with newest 2027, [2016, ..., 2027] -> "2016-".'''
     ranges = []
     for year in sorted(years):
         if ranges and year == ranges[-1][1] + 1:
             ranges[-1][1] = year
         else:
             ranges.append([year, year])
-    return ";".join(f"{a}-{b}" if a != b else f"{a}" for a, b in ranges)
+    return ";".join(f"{a}-" if b == newest else f"{a}-{b}" if a != b else f"{a}" for a, b in ranges)
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--out", default=os.path.join(pathToRepo, "codes"))
@@ -96,5 +99,6 @@ for system, urls in sources.items():
     with open(path, "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f, lineterminator="\n")
         writer.writerow(["code", "years", "title"])
-        writer.writerows([code, get_ranges(years[code]), titles[code]] for code in sorted(years))
-    print(f"{len(years)} {system} codes of FY{min(urls)}-FY{max(urls)} written to {path}")
+        writer.writerows([code, get_ranges(years[code], max(urls)), titles[code]] for code in sorted(years))
+    print(f"{len(years)} {system} codes of FY{min(urls)}-FY{max(urls)} written to {path}, an open range (2016-) "
+          f"meaning valid through FY{max(urls)}")

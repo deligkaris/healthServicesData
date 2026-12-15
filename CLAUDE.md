@@ -42,7 +42,7 @@ Raw files (20+ sources)
 
 ### ICD-10 code tables
 
-`codes/icd10cm.csv` and `codes/icd10pcs.csv` hold every valid ICD-10-CM (diagnosis) and ICD-10-PCS (procedure) code of FY2016-FY2026, with the fiscal years it was valid in (`2016-2018`, ...) and its long title, from CMS's order files. Check a code list against them rather than against a paper: a code in no year can never match a claim, and a code valid only in some years (eg `5A15223`, ECMO until FY2018) marks the claims of those years only. Rebuilt by `scripts/06_icd10_codes.py`; each October add the new fiscal year's CMS urls to it and rerun.
+`codes/icd10cm.csv` and `codes/icd10pcs.csv` hold every valid ICD-10-CM (diagnosis) and ICD-10-PCS (procedure) code of FY2016-FY2027 (ICD-10-PCS to FY2026 until its FY2027 file is added), with the fiscal years it was valid in and its long title, from CMS's order files. The years are ranges (`2016-2018`), left open (`2016-`) when the code is valid in the table's newest fiscal year, the last one `scripts/06_icd10_codes.py` lists (FY2027 for CM, FY2026 for PCS): `2016-` is valid through that year, not necessarily today. Check a code list against them rather than against a paper: a code in no year can never match a claim, and a code valid only in some years (eg `5A15223`, ECMO until FY2018) marks the claims of those years only. Each October add the new fiscal year's CMS urls to the script and rerun; the diff of the csv files is then what CMS changed that year.
 
 ## Column Naming Conventions
 
