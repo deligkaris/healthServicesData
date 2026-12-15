@@ -1,5 +1,6 @@
 '''tests/data/snapshots.py, the regression snapshots of test_regression.py, on small frames: the measures of a profile,
 the comparison of two, the small cells the printed report hides, the choice of the baseline.'''
+import csv
 import datetime
 import subprocess
 
@@ -68,6 +69,20 @@ def test_the_report_lists_changed_columns_then_the_measures():
     assert lines[2].split()[-3:] == ["<11", "->", "30"]
     assert snapshots.report_lines("b", "a", before, before, []) == ["b vs a: no changes"]
     assert "no earlier snapshot" in snapshots.report_lines("b", None, {}, before, [])[0]
+
+def test_the_masked_copy_hides_what_the_report_hides(tmp_path):
+    before = {("ipStays", 2018, "tpa", "nonNull"): 50, ("ipStays", 2018, "tpa", "sum"): 5,
+              ("ipStays", 2018, "age", "min"): 66, ("ipStays", 2018, "gone", "rows"): 40}
+    after = {("ipStays", 2018, "tpa", "nonNull"): 50, ("ipStays", 2018, "tpa", "sum"): 30,
+             ("ipStays", 2018, "age", "min"): 67}
+    diff = snapshots.diff_profiles(before, after)
+    snapshots.save_masked_diff(tmp_path, "b", "a", before, after, diff)
+    with open(tmp_path / "b_vs_a_masked.csv", newline="", encoding="utf-8") as f:
+        rows = list(csv.reader(f))
+    assert rows == [["output", "year", "column", "measure", "before", "after"],
+                    ["ipStays", "2018", "age", "min", "hidden", "hidden"],
+                    ["ipStays", "2018", "gone", "rows", "40", "absent"],
+                    ["ipStays", "2018", "tpa", "sum", "<11", "30"]]
 
 def test_the_baseline_is_the_newest_earlier_snapshot_of_the_same_years_and_sample(tmp_path):
     for stem in ["20261101-120000_abc_2018-2019_n100", "20261105-120000_def-dirty_2018-2019_n100",

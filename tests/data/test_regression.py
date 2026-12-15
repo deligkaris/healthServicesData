@@ -35,4 +35,6 @@ def test_snapshot(spark, request, years, sampledCmsData, lastObservableDay):
     diff = snapshots.diff_profiles(before, after) if baseline else []
     if diff:
         snapshots.save_diff(folder, name, baseline, diff)
+        #the current directory is the job folder under subspark, where the job's logs go
+        snapshots.save_masked_diff(Path.cwd(), name, baseline, before, after, diff)
     snapshots.report.extend(snapshots.report_lines(name, baseline, before, after, diff))

@@ -1,6 +1,7 @@
 '''Regression snapshots, see test_regression.py: aggregates of every column of every output by year, saved at OSC outside
 the repo, and the comparison of one with an earlier one. Aggregates only, never rows; the printed report hides the
-small cells, the saved files keep the exact values and stay at OSC.'''
+small cells, the saved files keep the exact values and stay at OSC. The whole comparison, hidden as the printed report
+hides it, also goes to the job folder (save_masked_diff), the one of these files that may leave OSC.'''
 import csv
 import datetime
 import json
@@ -170,8 +171,8 @@ def report_lines(name, baseline, before, after, diff):
     changed = {}
     for (output, _, column, _, _, _) in diff:
         changed[(output, column)] = changed.get((output, column), 0) + 1
-    lines = [f"{name} vs {baseline}: {len(diff)} measures changed in {len(changed)} columns (full list in "
-             f"{name}_vs_{baseline}.csv)"]
+    lines = [f"{name} vs {baseline}: {len(diff)} measures changed in {len(changed)} columns (full list, hidden as "
+             f"here, in {name}_vs_{baseline}_masked.csv in the job folder)"]
     lines += [f"  {output:<12} {column:<48} {n} measures" for (output, column), n in sorted(changed.items())]
     lines += [f"  {output:<12} {column:<48} {year!s:<5} {measure:<24} "
               f"{shown(before, output, year, column, measure, a)} -> {shown(after, output, year, column, measure, b)}"
@@ -184,3 +185,12 @@ def save_diff(folder, name, baseline, diff):
         writer = csv.writer(f)
         writer.writerow(["output", "year", "column", "measure", "before", "after"])
         writer.writerows(diff)
+
+def save_masked_diff(folder, name, baseline, before, after, diff):
+    '''Every line of the comparison with its values as the printed report shows them (see shown), in folder.'''
+    with open(Path(folder) / f"{name}_vs_{baseline}_masked.csv", "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["output", "year", "column", "measure", "before", "after"])
+        writer.writerows((output, year, column, measure, shown(before, output, year, column, measure, a),
+                          shown(after, output, year, column, measure, b))
+                         for (output, year, column, measure, a, b) in diff)
