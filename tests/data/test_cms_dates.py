@@ -82,8 +82,9 @@ def test_through_on_or_before_death(cmsRaw, metricsTable, part):
     check_rates(metricsTable, "through <= death", part, {r["THRU_DT_YEAR"]: r["rate"] for r in rows})
 
 def test_hha_start_date_filled(cmsRaw, metricsTable):
-    #HHSTRTDT is ADMSN_DT for hha (base.add_admission_date_info); null on almost every claim, which is why home health
-    #is left out of stays.get_otherStays and base.add_days_at_home_info's losAtall misses it
+    #HHSTRTDT is ADMSN_DT for hha (base.add_admission_date_info); null on almost every claim until the date fix of
+    #cms.utilities.get_typed_column, filled on nearly all since. What it holds, against the claims' visit dates, is
+    #measured by test_home_health
     rows = (cmsRaw["hhaBase"].groupBy("THRU_DT_YEAR")
             .agg(F.avg(F.col("HHSTRTDT").isNotNull().cast("int")).alias("rate"))
             .collect())
