@@ -40,6 +40,10 @@ Raw files (20+ sources)
 - **cms/revenue.py** -- Revenue center flags: ICU, ED, MRI, CT with claim-level vs line-level aggregation
 - **cms/claims.py** -- Joins base claims with summarized revenue/line data
 
+### ICD-10 code tables
+
+`codes/icd10cm.csv` and `codes/icd10pcs.csv` hold every valid ICD-10-CM (diagnosis) and ICD-10-PCS (procedure) code of FY2016-FY2026, with the fiscal years it was valid in (`2016-2018`, ...) and its long title, from CMS's order files. Check a code list against them rather than against a paper: a code in no year can never match a claim, and a code valid only in some years (eg `5A15223`, ECMO until FY2018) marks the claims of those years only. Rebuilt by `scripts/06_icd10_codes.py`; each October add the new fiscal year's CMS urls to it and rerun.
+
 ## Column Naming Conventions
 
 Raw CMS columns keep their CMS Field Short Name, which is always UPPERCASE (`REV_CNTR`, `HCPCS_CD`, `DSYSRTKY` -- every one of the ~1000 fields in `cms/schemas.py`). Every column this codebase adds starts with a LOWERCASE character (`ed`, `icu`, `ishStroke`, `providerAnnualVolume`).
