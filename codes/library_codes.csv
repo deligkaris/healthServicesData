@@ -1,0 +1,1056 @@
+file,function,list,system,match,code,years,title
+cms/base.py,add_acuteNeurologicalFailurePrcdr,anfPrcdrCodes,pcs,exact,4A0034Z,2016-,"Measurement of Central Nervous Electrical Activity, Percutaneous Approach"
+cms/base.py,add_acuteNeurologicalFailurePrcdr,anfPrcdrCodes,pcs,exact,4A00X4Z,2016-,"Measurement of Central Nervous Electrical Activity, External Approach"
+cms/base.py,add_acuteNeurologicalFailurePrcdr,anfPrcdrCodes,pcs,exact,4A0134Z,2016-,"Measurement of Peripheral Nervous Electrical Activity, Percutaneous Approach"
+cms/base.py,add_acuteNeurologicalFailurePrcdr,anfPrcdrCodes,pcs,exact,4A01X4Z,2016-,"Measurement of Peripheral Nervous Electrical Activity, External Approach"
+cms/base.py,add_acuteNeurologicalFailurePrcdr,anfPrcdrCodes,pcs,exact,4A1034Z,2016-,"Monitoring of Central Nervous Electrical Activity, Percutaneous Approach"
+cms/base.py,add_acuteNeurologicalFailurePrcdr,anfPrcdrCodes,pcs,exact,4A10X4Z,2016-,"Monitoring of Central Nervous Electrical Activity, External Approach"
+cms/base.py,add_acuteRenalInjuryFailurePrcdr,startswith,pcs,prefix,5A1D,2016-,5 codes
+cms/base.py,add_acuteRespiratoryFailurePrcdr,arfPrcdrCodes,pcs,exact,5A1935Z,2016-,"Respiratory Ventilation, Less than 24 Consecutive Hours"
+cms/base.py,add_acuteRespiratoryFailurePrcdr,arfPrcdrCodes,pcs,exact,5A1945Z,2016-,"Respiratory Ventilation, 24-96 Consecutive Hours"
+cms/base.py,add_acuteRespiratoryFailurePrcdr,arfPrcdrCodes,pcs,exact,5A1955Z,2016-,"Respiratory Ventilation, Greater than 96 Consecutive Hours"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00500ZZ,2016-,"Destruction of Brain, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00503ZZ,2016-,"Destruction of Brain, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00504ZZ,2016-,"Destruction of Brain, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,009000Z,2016-,"Drainage of Brain with Drainage Device, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00900ZZ,2016-,"Drainage of Brain, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,009030Z,2016-,"Drainage of Brain with Drainage Device, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00903ZZ,2016-,"Drainage of Brain, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,009040Z,2016-,"Drainage of Brain with Drainage Device, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00904ZZ,2016-,"Drainage of Brain, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,009100Z,2016-,"Drainage of Cerebral Meninges with Drainage Device, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00910ZZ,2016-,"Drainage of Cerebral Meninges, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00B00ZZ,2016-,"Excision of Brain, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00B03ZZ,2016-,"Excision of Brain, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00B04ZZ,2016-,"Excision of Brain, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00B70ZZ,2016-,"Excision of Cerebral Hemisphere, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00B73ZZ,2016-,"Excision of Cerebral Hemisphere, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00B74ZZ,2016-,"Excision of Cerebral Hemisphere, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00C00ZZ,2016-,"Extirpation of Matter from Brain, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00C03ZZ,2016-,"Extirpation of Matter from Brain, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00C04ZZ,2016-,"Extirpation of Matter from Brain, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00C10ZZ,2016-,"Extirpation of Matter from Cerebral Meninges, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00C13ZZ,2016-,"Extirpation of Matter from Cerebral Meninges, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00C14ZZ,2016-,"Extirpation of Matter from Cerebral Meninges, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00H003Z,2016-,"Insertion of Infusion Device into Brain, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00H00YZ,2018-,"Insertion of Other Device into Brain, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00H032Z,2016-,"Insertion of Monitoring Device into Brain, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00H033Z,2016-,"Insertion of Infusion Device into Brain, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00H03YZ,2018-,"Insertion of Other Device into Brain, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00H042Z,2016-,"Insertion of Monitoring Device into Brain, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00H043Z,2016-,"Insertion of Infusion Device into Brain, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00H04YZ,2018-,"Insertion of Other Device into Brain, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00H602Z,2016-,"Insertion of Monitoring Device into Cerebral Ventricle, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00H603Z,2016-,"Insertion of Infusion Device into Cerebral Ventricle, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00H60YZ,2018-,"Insertion of Other Device into Cerebral Ventricle, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00H632Z,2016-,"Insertion of Monitoring Device into Cerebral Ventricle, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00H633Z,2016-,"Insertion of Infusion Device into Cerebral Ventricle, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00H63YZ,2018-,"Insertion of Other Device into Cerebral Ventricle, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00H642Z,2016-,"Insertion of Monitoring Device into Cerebral Ventricle, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00H643Z,2016-,"Insertion of Infusion Device into Cerebral Ventricle, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00H64YZ,2018-,"Insertion of Other Device into Cerebral Ventricle, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00J00ZZ,2016-,"Inspection of Brain, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P000Z,2016-,"Removal of Drainage Device from Brain, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P002Z,2016-,"Removal of Monitoring Device from Brain, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P003Z,2016-,"Removal of Infusion Device from Brain, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P007Z,2016-,"Removal of Autologous Tissue Substitute from Brain, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P00JZ,2016-,"Removal of Synthetic Substitute from Brain, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P00KZ,2016-,"Removal of Nonautologous Tissue Substitute from Brain, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P00YZ,2018-,"Removal of Other Device from Brain, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P030Z,2016-,"Removal of Drainage Device from Brain, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P032Z,2016-,"Removal of Monitoring Device from Brain, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P033Z,2016-,"Removal of Infusion Device from Brain, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P037Z,2016-,"Removal of Autologous Tissue Substitute from Brain, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P03JZ,2016-,"Removal of Synthetic Substitute from Brain, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P03KZ,2016-,"Removal of Nonautologous Tissue Substitute from Brain, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P03YZ,2018-,"Removal of Other Device from Brain, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P040Z,2016-,"Removal of Drainage Device from Brain, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P042Z,2016-,"Removal of Monitoring Device from Brain, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P043Z,2016-,"Removal of Infusion Device from Brain, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P047Z,2016-,"Removal of Autologous Tissue Substitute from Brain, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P04JZ,2016-,"Removal of Synthetic Substitute from Brain, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P04KZ,2016-,"Removal of Nonautologous Tissue Substitute from Brain, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P04YZ,2018-,"Removal of Other Device from Brain, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P600Z,2016-,"Removal of Drainage Device from Cerebral Ventricle, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P602Z,2016-,"Removal of Monitoring Device from Cerebral Ventricle, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P603Z,2016-,"Removal of Infusion Device from Cerebral Ventricle, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P60YZ,2018-,"Removal of Other Device from Cerebral Ventricle, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P630Z,2016-,"Removal of Drainage Device from Cerebral Ventricle, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P632Z,2016-,"Removal of Monitoring Device from Cerebral Ventricle, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P633Z,2016-,"Removal of Infusion Device from Cerebral Ventricle, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P63YZ,2018-,"Removal of Other Device from Cerebral Ventricle, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P640Z,2016-,"Removal of Drainage Device from Cerebral Ventricle, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P642Z,2016-,"Removal of Monitoring Device from Cerebral Ventricle, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P643Z,2016-,"Removal of Infusion Device from Cerebral Ventricle, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P64YZ,2018-,"Removal of Other Device from Cerebral Ventricle, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00P6X2Z,2016-,"Removal of Monitoring Device from Cerebral Ventricle, External Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W000Z,2016-,"Revision of Drainage Device in Brain, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W002Z,2016-,"Revision of Monitoring Device in Brain, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W003Z,2016-,"Revision of Infusion Device in Brain, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W007Z,2016-,"Revision of Autologous Tissue Substitute in Brain, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W00JZ,2016-,"Revision of Synthetic Substitute in Brain, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W00KZ,2016-,"Revision of Nonautologous Tissue Substitute in Brain, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W00MZ,2016-,"Revision of Neurostimulator Lead in Brain, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W00YZ,2018-,"Revision of Other Device in Brain, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W030Z,2016-,"Revision of Drainage Device in Brain, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W032Z,2016-,"Revision of Monitoring Device in Brain, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W033Z,2016-,"Revision of Infusion Device in Brain, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W037Z,2016-,"Revision of Autologous Tissue Substitute in Brain, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W03JZ,2016-,"Revision of Synthetic Substitute in Brain, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W03KZ,2016-,"Revision of Nonautologous Tissue Substitute in Brain, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W03MZ,2016-,"Revision of Neurostimulator Lead in Brain, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W03YZ,2018-,"Revision of Other Device in Brain, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W040Z,2016-,"Revision of Drainage Device in Brain, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W042Z,2016-,"Revision of Monitoring Device in Brain, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W043Z,2016-,"Revision of Infusion Device in Brain, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W047Z,2016-,"Revision of Autologous Tissue Substitute in Brain, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W04JZ,2016-,"Revision of Synthetic Substitute in Brain, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W04KZ,2016-,"Revision of Nonautologous Tissue Substitute in Brain, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W04MZ,2016-,"Revision of Neurostimulator Lead in Brain, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W04YZ,2018-,"Revision of Other Device in Brain, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W600Z,2016-,"Revision of Drainage Device in Cerebral Ventricle, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W602Z,2016-,"Revision of Monitoring Device in Cerebral Ventricle, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W603Z,2016-,"Revision of Infusion Device in Cerebral Ventricle, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W60MZ,2016-,"Revision of Neurostimulator Lead in Cerebral Ventricle, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W60YZ,2018-,"Revision of Other Device in Cerebral Ventricle, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W630Z,2016-,"Revision of Drainage Device in Cerebral Ventricle, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W632Z,2016-,"Revision of Monitoring Device in Cerebral Ventricle, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W633Z,2016-,"Revision of Infusion Device in Cerebral Ventricle, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W63MZ,2016-,"Revision of Neurostimulator Lead in Cerebral Ventricle, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W63YZ,2018-,"Revision of Other Device in Cerebral Ventricle, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W640Z,2016-,"Revision of Drainage Device in Cerebral Ventricle, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W642Z,2016-,"Revision of Monitoring Device in Cerebral Ventricle, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W643Z,2016-,"Revision of Infusion Device in Cerebral Ventricle, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W64MZ,2016-,"Revision of Neurostimulator Lead in Cerebral Ventricle, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,00W64YZ,2018-,"Revision of Other Device in Cerebral Ventricle, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0N500ZZ,2016-,"Destruction of Skull, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0N503ZZ,2016-,"Destruction of Skull, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0N504ZZ,2016-,"Destruction of Skull, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0N800ZZ,2016-,"Division of Skull, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0N803ZZ,2016-,"Division of Skull, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0N804ZZ,2016-,"Division of Skull, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NB00ZZ,2016-,"Excision of Skull, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NB03ZZ,2016-,"Excision of Skull, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NB04ZZ,2016-,"Excision of Skull, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NC10ZZ,2016-,"Extirpation of Matter from Frontal Bone, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NC13ZZ,2016-,"Extirpation of Matter from Frontal Bone, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NC14ZZ,2016-,"Extirpation of Matter from Frontal Bone, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NC30ZZ,2016-,"Extirpation of Matter from Right Parietal Bone, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NC33ZZ,2016-,"Extirpation of Matter from Right Parietal Bone, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NC34ZZ,2016-,"Extirpation of Matter from Right Parietal Bone, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NC40ZZ,2016-,"Extirpation of Matter from Left Parietal Bone, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NC43ZZ,2016-,"Extirpation of Matter from Left Parietal Bone, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NC44ZZ,2016-,"Extirpation of Matter from Left Parietal Bone, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NC50ZZ,2016-,"Extirpation of Matter from Right Temporal Bone, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NC53ZZ,2016-,"Extirpation of Matter from Right Temporal Bone, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NC54ZZ,2016-,"Extirpation of Matter from Right Temporal Bone, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NC60ZZ,2016-,"Extirpation of Matter from Left Temporal Bone, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NC63ZZ,2016-,"Extirpation of Matter from Left Temporal Bone, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NC64ZZ,2016-,"Extirpation of Matter from Left Temporal Bone, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NC70ZZ,2016-,"Extirpation of Matter from Occipital Bone, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NC73ZZ,2016-,"Extirpation of Matter from Occipital Bone, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NC74ZZ,2016-,"Extirpation of Matter from Occipital Bone, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NH00MZ,2016-,"Insertion of Bone Growth Stimulator into Skull, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NH03MZ,2016-,"Insertion of Bone Growth Stimulator into Skull, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NH04MZ,2016-,"Insertion of Bone Growth Stimulator into Skull, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NP000Z,2016-,"Removal of Drainage Device from Skull, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NP004Z,2016-,"Removal of Internal Fixation Device from Skull, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NP005Z,2016-,"Removal of External Fixation Device from Skull, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NP007Z,2016-,"Removal of Autologous Tissue Substitute from Skull, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NP00KZ,2016-,"Removal of Nonautologous Tissue Substitute from Skull, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NP00SZ,2016-,"Removal of Hearing Device from Skull, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NP030Z,2016-,"Removal of Drainage Device from Skull, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NP034Z,2016-,"Removal of Internal Fixation Device from Skull, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NP037Z,2016-,"Removal of Autologous Tissue Substitute from Skull, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NP03KZ,2016-,"Removal of Nonautologous Tissue Substitute from Skull, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NP03SZ,2016-,"Removal of Hearing Device from Skull, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NP040Z,2016-,"Removal of Drainage Device from Skull, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NP044Z,2016-,"Removal of Internal Fixation Device from Skull, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NP047Z,2016-,"Removal of Autologous Tissue Substitute from Skull, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NP04KZ,2016-,"Removal of Nonautologous Tissue Substitute from Skull, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NP04SZ,2016-,"Removal of Hearing Device from Skull, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NP0X4Z,2016-,"Removal of Internal Fixation Device from Skull, External Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NP0XSZ,2016-,"Removal of Hearing Device from Skull, External Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NT10ZZ,2016-,"Resection of Frontal Bone, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NT30ZZ,2016-,"Resection of Right Parietal Bone, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NT40ZZ,2016-,"Resection of Left Parietal Bone, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NT50ZZ,2016-,"Resection of Right Temporal Bone, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NT60ZZ,2016-,"Resection of Left Temporal Bone, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NT70ZZ,2016-,"Resection of Occipital Bone, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NW000Z,2016-,"Revision of Drainage Device in Skull, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NW004Z,2016-,"Revision of Internal Fixation Device in Skull, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NW005Z,2016-,"Revision of External Fixation Device in Skull, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NW007Z,2016-,"Revision of Autologous Tissue Substitute in Skull, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NW00JZ,2016-,"Revision of Synthetic Substitute in Skull, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NW00KZ,2016-,"Revision of Nonautologous Tissue Substitute in Skull, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NW00MZ,2016-,"Revision of Bone Growth Stimulator in Skull, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NW00SZ,2016-,"Revision of Hearing Device in Skull, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NW030Z,2016-,"Revision of Drainage Device in Skull, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NW034Z,2016-,"Revision of Internal Fixation Device in Skull, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NW035Z,2016-,"Revision of External Fixation Device in Skull, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NW037Z,2016-,"Revision of Autologous Tissue Substitute in Skull, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NW03JZ,2016-,"Revision of Synthetic Substitute in Skull, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NW03KZ,2016-,"Revision of Nonautologous Tissue Substitute in Skull, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NW03MZ,2016-,"Revision of Bone Growth Stimulator in Skull, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NW03SZ,2016-,"Revision of Hearing Device in Skull, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NW040Z,2016-,"Revision of Drainage Device in Skull, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NW044Z,2016-,"Revision of Internal Fixation Device in Skull, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NW045Z,2016-,"Revision of External Fixation Device in Skull, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NW047Z,2016-,"Revision of Autologous Tissue Substitute in Skull, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NW04JZ,2016-,"Revision of Synthetic Substitute in Skull, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NW04KZ,2016-,"Revision of Nonautologous Tissue Substitute in Skull, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NW04MZ,2016-,"Revision of Bone Growth Stimulator in Skull, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0NW04SZ,2016-,"Revision of Hearing Device in Skull, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0W9100Z,2016-,"Drainage of Cranial Cavity with Drainage Device, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0W910ZZ,2016-,"Drainage of Cranial Cavity, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0W9130Z,2016-,"Drainage of Cranial Cavity with Drainage Device, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0W913ZZ,2016-,"Drainage of Cranial Cavity, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0W9140Z,2016-,"Drainage of Cranial Cavity with Drainage Device, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0W914ZZ,2016-,"Drainage of Cranial Cavity, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WC10ZZ,2016-,"Extirpation of Matter from Cranial Cavity, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WC13ZZ,2016-,"Extirpation of Matter from Cranial Cavity, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WC14ZZ,2016-,"Extirpation of Matter from Cranial Cavity, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WH10YZ,2016-,"Insertion of Other Device into Cranial Cavity, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WH13YZ,2016-,"Insertion of Other Device into Cranial Cavity, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WH14YZ,2016-,"Insertion of Other Device into Cranial Cavity, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WJ10ZZ,2016-,"Inspection of Cranial Cavity, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WP100Z,2016-,"Removal of Drainage Device from Cranial Cavity, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WP101Z,2016-,"Removal of Radioactive Element from Cranial Cavity, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WP10JZ,2016-,"Removal of Synthetic Substitute from Cranial Cavity, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WP10YZ,2016-,"Removal of Other Device from Cranial Cavity, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WP130Z,2016-,"Removal of Drainage Device from Cranial Cavity, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WP131Z,2016-,"Removal of Radioactive Element from Cranial Cavity, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WP13JZ,2016-,"Removal of Synthetic Substitute from Cranial Cavity, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WP13YZ,2016-,"Removal of Other Device from Cranial Cavity, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WP140Z,2016-,"Removal of Drainage Device from Cranial Cavity, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WP141Z,2016-,"Removal of Radioactive Element from Cranial Cavity, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WP14JZ,2016-,"Removal of Synthetic Substitute from Cranial Cavity, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WP14YZ,2016-,"Removal of Other Device from Cranial Cavity, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WW100Z,2016-,"Revision of Drainage Device in Cranial Cavity, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WW101Z,2016-,"Revision of Radioactive Element in Cranial Cavity, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WW103Z,2016-,"Revision of Infusion Device in Cranial Cavity, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WW10JZ,2016-,"Revision of Synthetic Substitute in Cranial Cavity, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WW10YZ,2016-,"Revision of Other Device in Cranial Cavity, Open Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WW130Z,2016-,"Revision of Drainage Device in Cranial Cavity, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WW131Z,2016-,"Revision of Radioactive Element in Cranial Cavity, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WW133Z,2016-,"Revision of Infusion Device in Cranial Cavity, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WW13JZ,2016-,"Revision of Synthetic Substitute in Cranial Cavity, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WW13YZ,2016-,"Revision of Other Device in Cranial Cavity, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WW140Z,2016-,"Revision of Drainage Device in Cranial Cavity, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WW141Z,2016-,"Revision of Radioactive Element in Cranial Cavity, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WW143Z,2016-,"Revision of Infusion Device in Cranial Cavity, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WW14JZ,2016-,"Revision of Synthetic Substitute in Cranial Cavity, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,ccPrcdrCodes,pcs,exact,0WW14YZ,2016-,"Revision of Other Device in Cranial Cavity, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,001607B,2016-,"Bypass Cerebral Ventricle to Cerebral Cisterns with Autologous Tissue Substitute, Open Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,00160JB,2016-,"Bypass Cerebral Ventricle to Cerebral Cisterns with Synthetic Substitute, Open Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,00160KB,2016-,"Bypass Cerebral Ventricle to Cerebral Cisterns with Nonautologous Tissue Substitute, Open Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,001637B,2016-,"Bypass Cerebral Ventricle to Cerebral Cisterns with Autologous Tissue Substitute, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,00163JB,2016-,"Bypass Cerebral Ventricle to Cerebral Cisterns with Synthetic Substitute, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,00163KB,2016-,"Bypass Cerebral Ventricle to Cerebral Cisterns with Nonautologous Tissue Substitute, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,001647B,2018-,"Bypass Cerebral Ventricle to Cerebral Cisterns with Autologous Tissue Substitute, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,00164JB,2018-,"Bypass Cerebral Ventricle to Cerebral Cisterns with Synthetic Substitute, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,00164KB,2018-,"Bypass Cerebral Ventricle to Cerebral Cisterns with Nonautologous Tissue Substitute, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,009130Z,2016-,"Drainage of Cerebral Meninges with Drainage Device, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,00913ZZ,2016-,"Drainage of Cerebral Meninges, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,009140Z,2016-,"Drainage of Cerebral Meninges with Drainage Device, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,00914ZZ,2016-,"Drainage of Cerebral Meninges, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,009230Z,2016-,"Drainage of Dura Mater with Drainage Device, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,00923ZZ,2016-,"Drainage of Dura Mater, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,009240Z,2016-,"Drainage of Dura Mater with Drainage Device, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,00924ZZ,2016-,"Drainage of Dura Mater, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,009430Z,2016-,"Drainage of Intracranial Subdural Space with Drainage Device, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,00943ZZ,2016-,"Drainage of Intracranial Subdural Space, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,009440Z,2016-,"Drainage of Intracranial Subdural Space with Drainage Device, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,00944ZZ,2016-,"Drainage of Intracranial Subdural Space, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,009530Z,2016-,"Drainage of Intracranial Subarachnoid Space with Drainage Device, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,009540Z,2016-,"Drainage of Intracranial Subarachnoid Space with Drainage Device, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,00954ZZ,2016-,"Drainage of Intracranial Subarachnoid Space, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,009600Z,2016-,"Drainage of Cerebral Ventricle with Drainage Device, Open Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,009630Z,2016-,"Drainage of Cerebral Ventricle with Drainage Device, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,00963ZZ,2016-,"Drainage of Cerebral Ventricle, Percutaneous Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,009640Z,2016-,"Drainage of Cerebral Ventricle with Drainage Device, Percutaneous Endoscopic Approach"
+cms/base.py,add_ccvPrcdr,vPrcdrCodes,pcs,exact,00994ZZ,2016-,"Drainage of Thalamus, Percutaneous Endoscopic Approach"
+cms/base.py,add_dbsPrcdr,dbsPrcdrCodes,pcs,exact,00H00MZ,2016-,"Insertion of Neurostimulator Lead into Brain, Open Approach"
+cms/base.py,add_dbsPrcdr,dbsPrcdrCodes,pcs,exact,00H03MZ,2016-,"Insertion of Neurostimulator Lead into Brain, Percutaneous Approach"
+cms/base.py,add_ecmoPrcdr,ecmoPrcdrCodes,pcs,exact,5A15223,2016-2018,"Extracorporeal Membrane Oxygenation, Continuous"
+cms/base.py,add_ecmoPrcdr,ecmoPrcdrCodes,pcs,exact,5A1522F,2019-,"Extracorporeal Oxygenation, Membrane, Central"
+cms/base.py,add_ecmoPrcdr,ecmoPrcdrCodes,pcs,exact,5A1522G,2019-,"Extracorporeal Oxygenation, Membrane, Peripheral Veno-arterial"
+cms/base.py,add_ecmoPrcdr,ecmoPrcdrCodes,pcs,exact,5A1522H,2019-,"Extracorporeal Oxygenation, Membrane, Peripheral Veno-venous"
+cms/base.py,add_ecmoPrcdr,ecmoPrcdrCodes (+=),pcs,exact,5A15A2F,2020-,"Extracorporeal Oxygenation, Membrane, Central, Intraoperative"
+cms/base.py,add_ecmoPrcdr,ecmoPrcdrCodes (+=),pcs,exact,5A15A2G,2020-,"Extracorporeal Oxygenation, Membrane, Peripheral Veno-arterial, Intraoperative"
+cms/base.py,add_ecmoPrcdr,ecmoPrcdrCodes (+=),pcs,exact,5A15A2H,2020-,"Extracorporeal Oxygenation, Membrane, Peripheral Veno-venous, Intraoperative"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D20X0Z,2016-,"Change Drainage Device in Upper Intestinal Tract, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D20XUZ,2016-,"Change Feeding Device in Upper Intestinal Tract, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D20XYZ,2016-,"Change Other Device in Upper Intestinal Tract, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D514ZZ,2016-,"Destruction of Upper Esophagus, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D518ZZ,2016-,"Destruction of Upper Esophagus, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D524ZZ,2016-,"Destruction of Middle Esophagus, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D528ZZ,2016-,"Destruction of Middle Esophagus, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D534ZZ,2016-,"Destruction of Lower Esophagus, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D538ZZ,2016-,"Destruction of Lower Esophagus, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D544ZZ,2016-,"Destruction of Esophagogastric Junction, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D548ZZ,2016-,"Destruction of Esophagogastric Junction, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D554ZZ,2016-,"Destruction of Esophagus, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D558ZZ,2016-,"Destruction of Esophagus, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D564ZZ,2016-,"Destruction of Stomach, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D568ZZ,2016-,"Destruction of Stomach, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D574ZZ,2016-,"Destruction of Stomach, Pylorus, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D578ZZ,2016-,"Destruction of Stomach, Pylorus, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D594ZZ,2016-,"Destruction of Duodenum, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D598ZZ,2016-,"Destruction of Duodenum, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D767DZ,2016-,"Dilation of Stomach with Intraluminal Device, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D767ZZ,2016-,"Dilation of Stomach, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D768DZ,2016-,"Dilation of Stomach with Intraluminal Device, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D768ZZ,2016-,"Dilation of Stomach, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D774DZ,2016-,"Dilation of Stomach, Pylorus with Intraluminal Device, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D777DZ,2016-,"Dilation of Stomach, Pylorus with Intraluminal Device, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D777ZZ,2016-,"Dilation of Stomach, Pylorus, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D778DZ,2016-,"Dilation of Stomach, Pylorus with Intraluminal Device, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D778ZZ,2016-,"Dilation of Stomach, Pylorus, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D790DZ,2016-,"Dilation of Duodenum with Intraluminal Device, Open Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D793DZ,2016-,"Dilation of Duodenum with Intraluminal Device, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D794DZ,2016-,"Dilation of Duodenum with Intraluminal Device, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D797DZ,2016-,"Dilation of Duodenum with Intraluminal Device, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D797ZZ,2016-,"Dilation of Duodenum, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D798DZ,2016-,"Dilation of Duodenum with Intraluminal Device, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D798ZZ,2016-,"Dilation of Duodenum, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9130Z,2016-,"Drainage of Upper Esophagus with Drainage Device, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D913ZZ,2016-,"Drainage of Upper Esophagus, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D917ZX,2016-,"Drainage of Upper Esophagus, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D918ZX,2016-,"Drainage of Upper Esophagus, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9230Z,2016-,"Drainage of Middle Esophagus with Drainage Device, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D923ZZ,2016-,"Drainage of Middle Esophagus, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D927ZX,2016-,"Drainage of Middle Esophagus, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D928ZX,2016-,"Drainage of Middle Esophagus, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9330Z,2016-,"Drainage of Lower Esophagus with Drainage Device, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D933ZZ,2016-,"Drainage of Lower Esophagus, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D937ZX,2016-,"Drainage of Lower Esophagus, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D938ZX,2016-,"Drainage of Lower Esophagus, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9430Z,2016-,"Drainage of Esophagogastric Junction with Drainage Device, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D943ZZ,2016-,"Drainage of Esophagogastric Junction, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D947ZX,2016-,"Drainage of Esophagogastric Junction, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D948ZX,2016-,"Drainage of Esophagogastric Junction, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9530Z,2016-,"Drainage of Esophagus with Drainage Device, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D953ZZ,2016-,"Drainage of Esophagus, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D957ZX,2016-,"Drainage of Esophagus, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D958ZX,2016-,"Drainage of Esophagus, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9630Z,2016-,"Drainage of Stomach with Drainage Device, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D963ZZ,2016-,"Drainage of Stomach, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D967ZX,2016-,"Drainage of Stomach, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D968ZX,2016-,"Drainage of Stomach, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9730Z,2016-,"Drainage of Stomach, Pylorus with Drainage Device, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D973ZZ,2016-,"Drainage of Stomach, Pylorus, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D977ZX,2016-,"Drainage of Stomach, Pylorus, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D978ZX,2016-,"Drainage of Stomach, Pylorus, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D987ZX,2016-,"Drainage of Small Intestine, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D988ZX,2016-,"Drainage of Small Intestine, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9930Z,2016-,"Drainage of Duodenum with Drainage Device, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D993ZZ,2016-,"Drainage of Duodenum, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9970Z,2016-,"Drainage of Duodenum with Drainage Device, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D997ZX,2016-,"Drainage of Duodenum, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9980Z,2016-,"Drainage of Duodenum with Drainage Device, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D998ZX,2016-,"Drainage of Duodenum, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9A7ZX,2016-,"Drainage of Jejunum, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9A8ZX,2016-,"Drainage of Jejunum, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9B7ZX,2016-,"Drainage of Ileum, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9B8ZX,2016-,"Drainage of Ileum, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9C4ZX,2016-,"Drainage of Ileocecal Valve, Percutaneous Endoscopic Approach, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9C7ZX,2016-,"Drainage of Ileocecal Valve, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9C8ZX,2016-,"Drainage of Ileocecal Valve, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9E4ZX,2016-,"Drainage of Large Intestine, Percutaneous Endoscopic Approach, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9E7ZX,2016-,"Drainage of Large Intestine, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9E8ZX,2016-,"Drainage of Large Intestine, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9F4ZX,2016-,"Drainage of Right Large Intestine, Percutaneous Endoscopic Approach, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9F7ZX,2016-,"Drainage of Right Large Intestine, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9F8ZX,2016-,"Drainage of Right Large Intestine, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9G4ZX,2016-,"Drainage of Left Large Intestine, Percutaneous Endoscopic Approach, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9G7ZX,2016-,"Drainage of Left Large Intestine, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9G8ZX,2016-,"Drainage of Left Large Intestine, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9H4ZX,2016-,"Drainage of Cecum, Percutaneous Endoscopic Approach, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9H7ZX,2016-,"Drainage of Cecum, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9H8ZX,2016-,"Drainage of Cecum, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9K4ZX,2016-,"Drainage of Ascending Colon, Percutaneous Endoscopic Approach, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9K7ZX,2016-,"Drainage of Ascending Colon, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9K8ZX,2016-,"Drainage of Ascending Colon, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9L4ZX,2016-,"Drainage of Transverse Colon, Percutaneous Endoscopic Approach, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9L7ZX,2016-,"Drainage of Transverse Colon, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9L8ZX,2016-,"Drainage of Transverse Colon, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9M4ZX,2016-,"Drainage of Descending Colon, Percutaneous Endoscopic Approach, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9M7ZX,2016-,"Drainage of Descending Colon, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9M8ZX,2016-,"Drainage of Descending Colon, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9N4ZX,2016-,"Drainage of Sigmoid Colon, Percutaneous Endoscopic Approach, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9N7ZX,2016-,"Drainage of Sigmoid Colon, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0D9N8ZX,2016-,"Drainage of Sigmoid Colon, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DB14ZZ,2016-,"Excision of Upper Esophagus, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DB17ZX,2016-,"Excision of Upper Esophagus, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DB18ZX,2016-,"Excision of Upper Esophagus, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DB18ZZ,2016-,"Excision of Upper Esophagus, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DB24ZZ,2016-,"Excision of Middle Esophagus, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DB27ZX,2016-,"Excision of Middle Esophagus, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DB28ZX,2016-,"Excision of Middle Esophagus, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DB28ZZ,2016-,"Excision of Middle Esophagus, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DB34ZZ,2016-,"Excision of Lower Esophagus, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DB37ZX,2016-,"Excision of Lower Esophagus, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DB38ZX,2016-,"Excision of Lower Esophagus, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DB38ZZ,2016-,"Excision of Lower Esophagus, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DB47ZX,2016-,"Excision of Esophagogastric Junction, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DB48ZX,2016-,"Excision of Esophagogastric Junction, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DB48ZZ,2016-,"Excision of Esophagogastric Junction, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DB54ZZ,2016-,"Excision of Esophagus, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DB57ZX,2016-,"Excision of Esophagus, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DB58ZX,2016-,"Excision of Esophagus, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DB58ZZ,2016-,"Excision of Esophagus, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DB67ZX,2016-,"Excision of Stomach, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DB68ZX,2016-,"Excision of Stomach, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DB77ZX,2016-,"Excision of Stomach, Pylorus, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DB78ZX,2016-,"Excision of Stomach, Pylorus, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DB94ZZ,2016-,"Excision of Duodenum, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DB97ZX,2016-,"Excision of Duodenum, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DB98ZX,2016-,"Excision of Duodenum, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DB98ZZ,2016-,"Excision of Duodenum, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DBE7ZX,2016-,"Excision of Large Intestine, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DBE8ZX,2016-,"Excision of Large Intestine, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DBF7ZX,2016-,"Excision of Right Large Intestine, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DBF8ZX,2016-,"Excision of Right Large Intestine, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DBG7ZX,2016-,"Excision of Left Large Intestine, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DBG8ZX,2016-,"Excision of Left Large Intestine, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DBH7ZX,2016-,"Excision of Cecum, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DBH8ZX,2016-,"Excision of Cecum, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DBK7ZX,2016-,"Excision of Ascending Colon, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DBK8ZX,2016-,"Excision of Ascending Colon, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DBL7ZX,2016-,"Excision of Transverse Colon, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DBL8ZX,2016-,"Excision of Transverse Colon, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DBM7ZX,2016-,"Excision of Descending Colon, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DBM8ZX,2016-,"Excision of Descending Colon, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DBN7ZX,2016-,"Excision of Sigmoid Colon, Via Natural or Artificial Opening, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DBN8ZX,2016-,"Excision of Sigmoid Colon, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DD18ZX,2018-,"Extraction of Upper Esophagus, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DD28ZX,2018-,"Extraction of Middle Esophagus, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DD38ZX,2018-,"Extraction of Lower Esophagus, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DD48ZX,2018-,"Extraction of Esophagogastric Junction, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DD58ZX,2018-,"Extraction of Esophagus, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DD68ZX,2018-,"Extraction of Stomach, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DD78ZX,2018-,"Extraction of Stomach, Pylorus, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DD88ZX,2018-,"Extraction of Small Intestine, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DD98ZX,2018-,"Extraction of Duodenum, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DDA8ZX,2018-,"Extraction of Jejunum, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DDB8ZX,2018-,"Extraction of Ileum, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DDC8ZX,2018-,"Extraction of Ileocecal Valve, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DDE8ZX,2018-,"Extraction of Large Intestine, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DDF8ZX,2018-,"Extraction of Right Large Intestine, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DDG8ZX,2018-,"Extraction of Left Large Intestine, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DDH8ZX,2018-,"Extraction of Cecum, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DDK8ZX,2018-,"Extraction of Ascending Colon, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DDL8ZX,2018-,"Extraction of Transverse Colon, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DDM8ZX,2018-,"Extraction of Descending Colon, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DDN8ZX,2018-,"Extraction of Sigmoid Colon, Via Natural or Artificial Opening Endoscopic, Diagnostic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH00YZ,2018-,"Insertion of Other Device into Upper Intestinal Tract, Open Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH03YZ,2018-,"Insertion of Other Device into Upper Intestinal Tract, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH04YZ,2018-,"Insertion of Other Device into Upper Intestinal Tract, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH07YZ,2018-,"Insertion of Other Device into Upper Intestinal Tract, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH08YZ,2018-,"Insertion of Other Device into Upper Intestinal Tract, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH50DZ,2016-,"Insertion of Intraluminal Device into Esophagus, Open Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH50UZ,2016-,"Insertion of Feeding Device into Esophagus, Open Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH53DZ,2016-,"Insertion of Intraluminal Device into Esophagus, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH53UZ,2016-,"Insertion of Feeding Device into Esophagus, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH53YZ,2018-,"Insertion of Other Device into Esophagus, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH54DZ,2016-,"Insertion of Intraluminal Device into Esophagus, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH54UZ,2016-,"Insertion of Feeding Device into Esophagus, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH54YZ,2018-,"Insertion of Other Device into Esophagus, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH573Z,2016-,"Insertion of Infusion Device into Esophagus, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH57DZ,2016-,"Insertion of Intraluminal Device into Esophagus, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH57UZ,2016-,"Insertion of Feeding Device into Esophagus, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH57YZ,2018-,"Insertion of Other Device into Esophagus, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH583Z,2016-,"Insertion of Infusion Device into Esophagus, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH58DZ,2016-,"Insertion of Intraluminal Device into Esophagus, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH58UZ,2016-,"Insertion of Feeding Device into Esophagus, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH58YZ,2018-,"Insertion of Other Device into Esophagus, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH63YZ,2018-,"Insertion of Other Device into Stomach, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH64YZ,2018-,"Insertion of Other Device into Stomach, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH673Z,2016-,"Insertion of Infusion Device into Stomach, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH67DZ,2016-,"Insertion of Intraluminal Device into Stomach, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH67UZ,2016-,"Insertion of Feeding Device into Stomach, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH67YZ,2018-,"Insertion of Other Device into Stomach, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH683Z,2016-,"Insertion of Infusion Device into Stomach, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH68DZ,2016-,"Insertion of Intraluminal Device into Stomach, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH68UZ,2016-,"Insertion of Feeding Device into Stomach, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH68YZ,2018-,"Insertion of Other Device into Stomach, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH90DZ,2016-,"Insertion of Intraluminal Device into Duodenum, Open Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH93DZ,2016-,"Insertion of Intraluminal Device into Duodenum, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH94DZ,2016-,"Insertion of Intraluminal Device into Duodenum, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH973Z,2016-,"Insertion of Infusion Device into Duodenum, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH97DZ,2016-,"Insertion of Intraluminal Device into Duodenum, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH97UZ,2016-,"Insertion of Feeding Device into Duodenum, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH983Z,2016-,"Insertion of Infusion Device into Duodenum, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH98DZ,2016-,"Insertion of Intraluminal Device into Duodenum, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DH98UZ,2016-,"Insertion of Feeding Device into Duodenum, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DJ08ZZ,2016-,"Inspection of Upper Intestinal Tract, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DJ68ZZ,2016-,"Inspection of Stomach, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL10CZ,2016-,"Occlusion of Upper Esophagus with Extraluminal Device, Open Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL10DZ,2016-,"Occlusion of Upper Esophagus with Intraluminal Device, Open Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL10ZZ,2016-,"Occlusion of Upper Esophagus, Open Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL13CZ,2016-,"Occlusion of Upper Esophagus with Extraluminal Device, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL13DZ,2016-,"Occlusion of Upper Esophagus with Intraluminal Device, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL13ZZ,2016-,"Occlusion of Upper Esophagus, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL14CZ,2016-,"Occlusion of Upper Esophagus with Extraluminal Device, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL14DZ,2016-,"Occlusion of Upper Esophagus with Intraluminal Device, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL14ZZ,2016-,"Occlusion of Upper Esophagus, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL17DZ,2016-,"Occlusion of Upper Esophagus with Intraluminal Device, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL17ZZ,2016-,"Occlusion of Upper Esophagus, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL18DZ,2016-,"Occlusion of Upper Esophagus with Intraluminal Device, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL18ZZ,2016-,"Occlusion of Upper Esophagus, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL20CZ,2016-,"Occlusion of Middle Esophagus with Extraluminal Device, Open Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL20DZ,2016-,"Occlusion of Middle Esophagus with Intraluminal Device, Open Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL20ZZ,2016-,"Occlusion of Middle Esophagus, Open Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL23CZ,2016-,"Occlusion of Middle Esophagus with Extraluminal Device, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL23DZ,2016-,"Occlusion of Middle Esophagus with Intraluminal Device, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL23ZZ,2016-,"Occlusion of Middle Esophagus, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL24CZ,2016-,"Occlusion of Middle Esophagus with Extraluminal Device, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL24DZ,2016-,"Occlusion of Middle Esophagus with Intraluminal Device, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL24ZZ,2016-,"Occlusion of Middle Esophagus, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL27DZ,2016-,"Occlusion of Middle Esophagus with Intraluminal Device, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL27ZZ,2016-,"Occlusion of Middle Esophagus, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL28DZ,2016-,"Occlusion of Middle Esophagus with Intraluminal Device, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL28ZZ,2016-,"Occlusion of Middle Esophagus, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL30CZ,2016-,"Occlusion of Lower Esophagus with Extraluminal Device, Open Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL30DZ,2016-,"Occlusion of Lower Esophagus with Intraluminal Device, Open Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL30ZZ,2016-,"Occlusion of Lower Esophagus, Open Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL33CZ,2016-,"Occlusion of Lower Esophagus with Extraluminal Device, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL33DZ,2016-,"Occlusion of Lower Esophagus with Intraluminal Device, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL33ZZ,2016-,"Occlusion of Lower Esophagus, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL34CZ,2016-,"Occlusion of Lower Esophagus with Extraluminal Device, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL34DZ,2016-,"Occlusion of Lower Esophagus with Intraluminal Device, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL34ZZ,2016-,"Occlusion of Lower Esophagus, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL37DZ,2016-,"Occlusion of Lower Esophagus with Intraluminal Device, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL37ZZ,2016-,"Occlusion of Lower Esophagus, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL38DZ,2016-,"Occlusion of Lower Esophagus with Intraluminal Device, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL38ZZ,2016-,"Occlusion of Lower Esophagus, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL40CZ,2016-,"Occlusion of Esophagogastric Junction with Extraluminal Device, Open Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL40DZ,2016-,"Occlusion of Esophagogastric Junction with Intraluminal Device, Open Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL40ZZ,2016-,"Occlusion of Esophagogastric Junction, Open Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL43CZ,2016-,"Occlusion of Esophagogastric Junction with Extraluminal Device, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL43DZ,2016-,"Occlusion of Esophagogastric Junction with Intraluminal Device, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL43ZZ,2016-,"Occlusion of Esophagogastric Junction, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL44CZ,2016-,"Occlusion of Esophagogastric Junction with Extraluminal Device, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL44DZ,2016-,"Occlusion of Esophagogastric Junction with Intraluminal Device, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL44ZZ,2016-,"Occlusion of Esophagogastric Junction, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL47DZ,2016-,"Occlusion of Esophagogastric Junction with Intraluminal Device, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL47ZZ,2016-,"Occlusion of Esophagogastric Junction, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL48DZ,2016-,"Occlusion of Esophagogastric Junction with Intraluminal Device, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL48ZZ,2016-,"Occlusion of Esophagogastric Junction, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL50CZ,2016-,"Occlusion of Esophagus with Extraluminal Device, Open Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL50DZ,2016-,"Occlusion of Esophagus with Intraluminal Device, Open Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL50ZZ,2016-,"Occlusion of Esophagus, Open Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL53CZ,2016-,"Occlusion of Esophagus with Extraluminal Device, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL53DZ,2016-,"Occlusion of Esophagus with Intraluminal Device, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL53ZZ,2016-,"Occlusion of Esophagus, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL54CZ,2016-,"Occlusion of Esophagus with Extraluminal Device, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL54DZ,2016-,"Occlusion of Esophagus with Intraluminal Device, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL54ZZ,2016-,"Occlusion of Esophagus, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL57DZ,2016-,"Occlusion of Esophagus with Intraluminal Device, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL57ZZ,2016-,"Occlusion of Esophagus, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL58DZ,2016-,"Occlusion of Esophagus with Intraluminal Device, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DL58ZZ,2016-,"Occlusion of Esophagus, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DN97ZZ,2016-,"Release Duodenum, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DN98ZZ,2016-,"Release Duodenum, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP03YZ,2018-,"Removal of Other Device from Upper Intestinal Tract, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP04YZ,2018-,"Removal of Other Device from Upper Intestinal Tract, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP070Z,2016-,"Removal of Drainage Device from Upper Intestinal Tract, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP072Z,2016-,"Removal of Monitoring Device from Upper Intestinal Tract, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP073Z,2016-,"Removal of Infusion Device from Upper Intestinal Tract, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP07DZ,2016-,"Removal of Intraluminal Device from Upper Intestinal Tract, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP07UZ,2016-,"Removal of Feeding Device from Upper Intestinal Tract, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP07YZ,2018-,"Removal of Other Device from Upper Intestinal Tract, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP080Z,2016-,"Removal of Drainage Device from Upper Intestinal Tract, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP082Z,2016-,"Removal of Monitoring Device from Upper Intestinal Tract, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP083Z,2016-,"Removal of Infusion Device from Upper Intestinal Tract, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP08DZ,2016-,"Removal of Intraluminal Device from Upper Intestinal Tract, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP08YZ,2018-,"Removal of Other Device from Upper Intestinal Tract, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP0X0Z,2016-,"Removal of Drainage Device from Upper Intestinal Tract, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP0X2Z,2016-,"Removal of Monitoring Device from Upper Intestinal Tract, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP0X3Z,2016-,"Removal of Infusion Device from Upper Intestinal Tract, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP0XDZ,2016-,"Removal of Intraluminal Device from Upper Intestinal Tract, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP0XUZ,2016-,"Removal of Feeding Device from Upper Intestinal Tract, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP57DZ,2016-,"Removal of Intraluminal Device from Esophagus, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP58DZ,2016-,"Removal of Intraluminal Device from Esophagus, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP5X1Z,2016-,"Removal of Radioactive Element from Esophagus, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP5X2Z,2016-,"Removal of Monitoring Device from Esophagus, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP5X3Z,2016-,"Removal of Infusion Device from Esophagus, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP5XDZ,2016-,"Removal of Intraluminal Device from Esophagus, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP5XUZ,2016-,"Removal of Feeding Device from Esophagus, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP63YZ,2018-,"Removal of Other Device from Stomach, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP64YZ,2018-,"Removal of Other Device from Stomach, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP670Z,2016-,"Removal of Drainage Device from Stomach, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP672Z,2016-,"Removal of Monitoring Device from Stomach, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP673Z,2016-,"Removal of Infusion Device from Stomach, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP67DZ,2016-,"Removal of Intraluminal Device from Stomach, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP67UZ,2016-,"Removal of Feeding Device from Stomach, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP67YZ,2018-,"Removal of Other Device from Stomach, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP680Z,2016-,"Removal of Drainage Device from Stomach, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP682Z,2016-,"Removal of Monitoring Device from Stomach, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP683Z,2016-,"Removal of Infusion Device from Stomach, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP68DZ,2016-,"Removal of Intraluminal Device from Stomach, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP68UZ,2016-,"Removal of Feeding Device from Stomach, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP68YZ,2018-,"Removal of Other Device from Stomach, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP6X0Z,2016-,"Removal of Drainage Device from Stomach, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP6X2Z,2016-,"Removal of Monitoring Device from Stomach, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP6X3Z,2016-,"Removal of Infusion Device from Stomach, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP6XDZ,2016-,"Removal of Intraluminal Device from Stomach, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DP6XUZ,2016-,"Removal of Feeding Device from Stomach, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DS5XZZ,2016-,"Reposition Esophagus, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DS6XZZ,2016-,"Reposition Stomach, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DS9XZZ,2016-,"Reposition Duodenum, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DV67DZ,2016-,"Restriction of Stomach with Intraluminal Device, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DV68DZ,2016-,"Restriction of Stomach with Intraluminal Device, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW03YZ,2018-,"Revision of Other Device in Upper Intestinal Tract, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW04YZ,2018-,"Revision of Other Device in Upper Intestinal Tract, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW07YZ,2018-,"Revision of Other Device in Upper Intestinal Tract, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW08YZ,2018-,"Revision of Other Device in Upper Intestinal Tract, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW0X0Z,2016-,"Revision of Drainage Device in Upper Intestinal Tract, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW0X2Z,2016-,"Revision of Monitoring Device in Upper Intestinal Tract, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW0X3Z,2016-,"Revision of Infusion Device in Upper Intestinal Tract, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW0X7Z,2016-,"Revision of Autologous Tissue Substitute in Upper Intestinal Tract, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW0XCZ,2016-,"Revision of Extraluminal Device in Upper Intestinal Tract, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW0XDZ,2016-,"Revision of Intraluminal Device in Upper Intestinal Tract, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW0XJZ,2016-,"Revision of Synthetic Substitute in Upper Intestinal Tract, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW0XKZ,2016-,"Revision of Nonautologous Tissue Substitute in Upper Intestinal Tract, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW0XUZ,2016-,"Revision of Feeding Device in Upper Intestinal Tract, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW50YZ,2018-,"Revision of Other Device in Esophagus, Open Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW53YZ,2018-,"Revision of Other Device in Esophagus, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW54YZ,2018-,"Revision of Other Device in Esophagus, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW57YZ,2018-,"Revision of Other Device in Esophagus, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW58YZ,2018-,"Revision of Other Device in Esophagus, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW5XDZ,2016-,"Revision of Intraluminal Device in Esophagus, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW63YZ,2018-,"Revision of Other Device in Stomach, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW64YZ,2018-,"Revision of Other Device in Stomach, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW67YZ,2018-,"Revision of Other Device in Stomach, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW68YZ,2018-,"Revision of Other Device in Stomach, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW6X0Z,2016-,"Revision of Drainage Device in Stomach, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW6X2Z,2016-,"Revision of Monitoring Device in Stomach, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW6X3Z,2016-,"Revision of Infusion Device in Stomach, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW6X7Z,2016-,"Revision of Autologous Tissue Substitute in Stomach, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW6XCZ,2016-,"Revision of Extraluminal Device in Stomach, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW6XDZ,2016-,"Revision of Intraluminal Device in Stomach, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW6XJZ,2016-,"Revision of Synthetic Substitute in Stomach, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW6XKZ,2016-,"Revision of Nonautologous Tissue Substitute in Stomach, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DW6XUZ,2016-,"Revision of Feeding Device in Stomach, External Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DWD3YZ,2018-,"Revision of Other Device in Lower Intestinal Tract, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DWD4YZ,2018-,"Revision of Other Device in Lower Intestinal Tract, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DWD7YZ,2018-,"Revision of Other Device in Lower Intestinal Tract, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,0DWD8YZ,2018-,"Revision of Other Device in Lower Intestinal Tract, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G328,2016-,"Introduction of Oxazolidinones into Upper GI, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G329,2016-,"Introduction of Other Anti-infective into Upper GI, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G33Z,2016-,"Introduction of Anti-inflammatory into Upper GI, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G37Z,2016-,"Introduction of Electrolytic and Water Balance Substance into Upper GI, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G3BZ,2016-,"Introduction of Anesthetic Agent into Upper GI, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G3GC,2016-,"Introduction of Other Therapeutic Substance into Upper GI, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G3NZ,2016-,"Introduction of Analgesics, Hypnotics, Sedatives into Upper GI, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G3SF,2016-,"Introduction of Other Gas into Upper GI, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G3TZ,2016-,"Introduction of Destructive Agent into Upper GI, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G4GC,2018-,"Introduction of Other Therapeutic Substance into Upper GI, Percutaneous Endoscopic Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G728,2016-,"Introduction of Oxazolidinones into Upper GI, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G729,2016-,"Introduction of Other Anti-infective into Upper GI, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G73Z,2016-,"Introduction of Anti-inflammatory into Upper GI, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G77Z,2016-,"Introduction of Electrolytic and Water Balance Substance into Upper GI, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G7BZ,2016-,"Introduction of Anesthetic Agent into Upper GI, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G7GC,2016-,"Introduction of Other Therapeutic Substance into Upper GI, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G7NZ,2016-,"Introduction of Analgesics, Hypnotics, Sedatives into Upper GI, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G7SF,2016-,"Introduction of Other Gas into Upper GI, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G7TZ,2016-,"Introduction of Destructive Agent into Upper GI, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G828,2016-,"Introduction of Oxazolidinones into Upper GI, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G829,2016-,"Introduction of Other Anti-infective into Upper GI, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G83Z,2016-,"Introduction of Anti-inflammatory into Upper GI, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G87Z,2016-,"Introduction of Electrolytic and Water Balance Substance into Upper GI, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G8BZ,2016-,"Introduction of Anesthetic Agent into Upper GI, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G8GC,2016-,"Introduction of Other Therapeutic Substance into Upper GI, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G8NZ,2016-,"Introduction of Analgesics, Hypnotics, Sedatives into Upper GI, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G8SF,2016-,"Introduction of Other Gas into Upper GI, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E0G8TZ,2016-,"Introduction of Destructive Agent into Upper GI, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E1G38Z,2016-,"Irrigation of Upper GI using Irrigating Substance, Percutaneous Approach"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E1G78Z,2016-,"Irrigation of Upper GI using Irrigating Substance, Via Natural or Artificial Opening"
+cms/base.py,add_endoscopyPrcdr,endoscopyPrcdrCodes,pcs,exact,3E1G88Z,2016-,"Irrigation of Upper GI using Irrigating Substance, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_evtPrcdr,evtPrcdrCodes,pcs,exact,03CG3ZZ,2016-,"Extirpation of Matter from Intracranial Artery, Percutaneous Approach"
+cms/base.py,add_evtPrcdr,evtPrcdrCodes,pcs,exact,03CH3ZZ,2016-,"Extirpation of Matter from Right Common Carotid Artery, Percutaneous Approach"
+cms/base.py,add_evtPrcdr,evtPrcdrCodes,pcs,exact,03CJ3ZZ,2016-,"Extirpation of Matter from Left Common Carotid Artery, Percutaneous Approach"
+cms/base.py,add_evtPrcdr,evtPrcdrCodes,pcs,exact,03CK3ZZ,2016-,"Extirpation of Matter from Right Internal Carotid Artery, Percutaneous Approach"
+cms/base.py,add_evtPrcdr,evtPrcdrCodes,pcs,exact,03CL3ZZ,2016-,"Extirpation of Matter from Left Internal Carotid Artery, Percutaneous Approach"
+cms/base.py,add_evtPrcdr,evtPrcdrCodes,pcs,exact,03CM3ZZ,2016-,"Extirpation of Matter from Right External Carotid Artery, Percutaneous Approach"
+cms/base.py,add_evtPrcdr,evtPrcdrCodes,pcs,exact,03CN3ZZ,2016-,"Extirpation of Matter from Left External Carotid Artery, Percutaneous Approach"
+cms/base.py,add_evtPrcdr,evtPrcdrCodes,pcs,exact,03CP3ZZ,2016-,"Extirpation of Matter from Right Vertebral Artery, Percutaneous Approach"
+cms/base.py,add_evtPrcdr,evtPrcdrCodes,pcs,exact,03CQ3ZZ,2016-,"Extirpation of Matter from Left Vertebral Artery, Percutaneous Approach"
+cms/base.py,add_ichStroke,regexp_extract,cm,prefix,I61,2016-,9 codes
+cms/base.py,add_imvPrcdr,imvPrcdrCodes,pcs,exact,5A1935Z,2016-,"Respiratory Ventilation, Less than 24 Consecutive Hours"
+cms/base.py,add_imvPrcdr,imvPrcdrCodes,pcs,exact,5A1945Z,2016-,"Respiratory Ventilation, 24-96 Consecutive Hours"
+cms/base.py,add_imvPrcdr,imvPrcdrCodes,pcs,exact,5A1955Z,2016-,"Respiratory Ventilation, Greater than 96 Consecutive Hours"
+cms/base.py,add_intubationPrcdr,intubationPrcdrCodes,pcs,exact,0B717DZ,2016-,"Dilation of Trachea with Intraluminal Device, Via Natural or Artificial Opening"
+cms/base.py,add_intubationPrcdr,intubationPrcdrCodes,pcs,exact,0B718DZ,2016-,"Dilation of Trachea with Intraluminal Device, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_intubationPrcdr,intubationPrcdrCodes,pcs,exact,0BH07DZ,2016-,"Insertion of Intraluminal Device into Tracheobronchial Tree, Via Natural or Artificial Opening"
+cms/base.py,add_intubationPrcdr,intubationPrcdrCodes,pcs,exact,0BH17EZ,2016-,"Insertion of Endotracheal Airway into Trachea, Via Natural or Artificial Opening"
+cms/base.py,add_intubationPrcdr,intubationPrcdrCodes,pcs,exact,0BH18EZ,2016-,"Insertion of Endotracheal Airway into Trachea, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_intubationPrcdr,intubationPrcdrCodes,pcs,exact,0WHQ7YZ,2016-,"Insertion of Other Device into Respiratory Tract, Via Natural or Artificial Opening"
+cms/base.py,add_ishStrokeDgns,regexp_extract,cm,prefix,I63,2016-,92 codes
+cms/base.py,add_nihss,rlike,cm,prefix,R297,2017-,43 codes
+cms/base.py,add_parkinsons,rlike,cm,prefix,G20,2016-,6 codes
+cms/base.py,add_parkinsonsPrncpalDgns,regexp_extract,cm,prefix,G20,2016-,6 codes
+cms/base.py,add_pegDgns,array_contains,cm,exact,Z931,2016-,Gastrostomy status
+cms/base.py,add_pegPrcdr,pegPrcdrCodes,pcs,exact,0D16074,2016-,"Bypass Stomach to Cutaneous with Autologous Tissue Substitute, Open Approach"
+cms/base.py,add_pegPrcdr,pegPrcdrCodes,pcs,exact,0D160J4,2016-,"Bypass Stomach to Cutaneous with Synthetic Substitute, Open Approach"
+cms/base.py,add_pegPrcdr,pegPrcdrCodes,pcs,exact,0D160K4,2016-,"Bypass Stomach to Cutaneous with Nonautologous Tissue Substitute, Open Approach"
+cms/base.py,add_pegPrcdr,pegPrcdrCodes,pcs,exact,0D160Z4,2016-,"Bypass Stomach to Cutaneous, Open Approach"
+cms/base.py,add_pegPrcdr,pegPrcdrCodes,pcs,exact,0D163J4,2016-,"Bypass Stomach to Cutaneous with Synthetic Substitute, Percutaneous Approach"
+cms/base.py,add_pegPrcdr,pegPrcdrCodes,pcs,exact,0D16474,2016-,"Bypass Stomach to Cutaneous with Autologous Tissue Substitute, Percutaneous Endoscopic Approach"
+cms/base.py,add_pegPrcdr,pegPrcdrCodes,pcs,exact,0D164J4,2016-,"Bypass Stomach to Cutaneous with Synthetic Substitute, Percutaneous Endoscopic Approach"
+cms/base.py,add_pegPrcdr,pegPrcdrCodes,pcs,exact,0D164K4,2016-,"Bypass Stomach to Cutaneous with Nonautologous Tissue Substitute, Percutaneous Endoscopic Approach"
+cms/base.py,add_pegPrcdr,pegPrcdrCodes,pcs,exact,0D164Z4,2016-,"Bypass Stomach to Cutaneous, Percutaneous Endoscopic Approach"
+cms/base.py,add_pegPrcdr,pegPrcdrCodes,pcs,exact,0D16874,2016-,"Bypass Stomach to Cutaneous with Autologous Tissue Substitute, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_pegPrcdr,pegPrcdrCodes,pcs,exact,0D168J4,2016-,"Bypass Stomach to Cutaneous with Synthetic Substitute, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_pegPrcdr,pegPrcdrCodes,pcs,exact,0D168K4,2016-,"Bypass Stomach to Cutaneous with Nonautologous Tissue Substitute, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_pegPrcdr,pegPrcdrCodes,pcs,exact,0D168Z4,2016-,"Bypass Stomach to Cutaneous, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_pegPrcdr,pegPrcdrCodes,pcs,exact,0DH60UZ,2016-,"Insertion of Feeding Device into Stomach, Open Approach"
+cms/base.py,add_pegPrcdr,pegPrcdrCodes,pcs,exact,0DH63UZ,2016-,"Insertion of Feeding Device into Stomach, Percutaneous Approach"
+cms/base.py,add_pegPrcdr,pegPrcdrCodes,pcs,exact,0DH64UZ,2016-,"Insertion of Feeding Device into Stomach, Percutaneous Endoscopic Approach"
+cms/base.py,add_pegPrcdr,pegPrcdrCodes,pcs,exact,0DH67UZ,2016-,"Insertion of Feeding Device into Stomach, Via Natural or Artificial Opening"
+cms/base.py,add_pegPrcdr,pegPrcdrCodes,pcs,exact,0DH68UZ,2016-,"Insertion of Feeding Device into Stomach, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_pegPrcdr,pegPrcdrCodes,pcs,exact,0DHA0UZ,2016-,"Insertion of Feeding Device into Jejunum, Open Approach"
+cms/base.py,add_pegPrcdr,pegPrcdrCodes,pcs,exact,0DHA3UZ,2016-,"Insertion of Feeding Device into Jejunum, Percutaneous Approach"
+cms/base.py,add_pegPrcdr,pegPrcdrCodes,pcs,exact,0DHA4UZ,2016-,"Insertion of Feeding Device into Jejunum, Percutaneous Endoscopic Approach"
+cms/base.py,add_pegPrcdr,pegPrcdrCodes,pcs,exact,0DHA7UZ,2016-,"Insertion of Feeding Device into Jejunum, Via Natural or Artificial Opening"
+cms/base.py,add_pegPrcdr,pegPrcdrCodes,pcs,exact,0DHA8UZ,2016-,"Insertion of Feeding Device into Jejunum, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_pegPrcdr,pegPrcdrCodes,pcs,exact,0DW04UZ,2016-,"Revision of Feeding Device in Upper Intestinal Tract, Percutaneous Endoscopic Approach"
+cms/base.py,add_pegPrcdr,pegPrcdrCodes,pcs,exact,0DW08UZ,2016-,"Revision of Feeding Device in Upper Intestinal Tract, Via Natural or Artificial Opening Endoscopic"
+cms/base.py,add_rrtPrcdr,regexp_extract,pcs,prefix,5A1D,2016-,5 codes
+cms/base.py,add_tiaStroke,regexp_extract,cm,prefix,G45,2016-,7 codes
+cms/base.py,add_tpaDgns,tpaDgnsCodes,cm,exact,Z9282,2016-,Status post administration of tPA (rtPA) in a different facility within the last 24 hours prior to admission to current facility
+cms/base.py,add_tpaPrcdr,tpaPrcdrCodes,pcs,exact,3E03317,2016-,"Introduction of Other Thrombolytic into Peripheral Vein, Percutaneous Approach"
+cms/base.py,add_tracheostomyPrcdr,tracheostomyPrcdrCodes,pcs,exact,0B110F4,2016-,"Bypass Trachea to Cutaneous with Tracheostomy Device, Open Approach"
+cms/base.py,add_tracheostomyPrcdr,tracheostomyPrcdrCodes,pcs,exact,0B110Z4,2016-,"Bypass Trachea to Cutaneous, Open Approach"
+cms/base.py,add_tracheostomyPrcdr,tracheostomyPrcdrCodes,pcs,exact,0B113F4,2016-,"Bypass Trachea to Cutaneous with Tracheostomy Device, Percutaneous Approach"
+cms/base.py,add_tracheostomyPrcdr,tracheostomyPrcdrCodes,pcs,exact,0B113Z4,2016-,"Bypass Trachea to Cutaneous, Percutaneous Approach"
+cms/base.py,add_tracheostomyPrcdr,tracheostomyPrcdrCodes,pcs,exact,0B114F4,2016-,"Bypass Trachea to Cutaneous with Tracheostomy Device, Percutaneous Endoscopic Approach"
+cms/base.py,add_tracheostomyPrcdr,tracheostomyPrcdrCodes,pcs,exact,0B114Z4,2016-,"Bypass Trachea to Cutaneous, Percutaneous Endoscopic Approach"
+cms/base.py,get_acidosisCondition,startswith,cm,prefix,E872,2016-,5 codes
+cms/base.py,get_acuteHepaticInjuryFailureCondition,ahifDgnsCodes,cm,exact,K716,2016-,"Toxic liver disease with hepatitis, not elsewhere classified"
+cms/base.py,get_acuteHepaticInjuryFailureCondition,ahifDgnsCodes,cm,exact,K7291,2016-,"Hepatic failure, unspecified with coma"
+cms/base.py,get_acuteHepaticInjuryFailureCondition,ahifDgnsCodes,cm,exact,K759,2016-,"Inflammatory liver disease, unspecified"
+cms/base.py,get_acuteHepaticInjuryFailureCondition,ahifDgnsCodes,cm,exact,K762,2016-,Central hemorrhagic necrosis of liver
+cms/base.py,get_acuteHepaticInjuryFailureCondition,ahifDgnsCodes,cm,exact,K763,2016-,Infarction of liver
+cms/base.py,get_acuteHepaticInjuryFailureCondition,startswith,cm,prefix,K720,2016-,2 codes
+cms/base.py,get_acuteNeurologicalFailureCondition,anfDgnsCodes,cm,exact,F05,2016-,Delirium due to known physiological condition
+cms/base.py,get_acuteNeurologicalFailureCondition,anfDgnsCodes,cm,exact,F53,2016-2018,Puerperal psychosis
+cms/base.py,get_acuteNeurologicalFailureCondition,anfDgnsCodes,cm,exact,F531,2019-,Puerperal psychosis
+cms/base.py,get_acuteNeurologicalFailureCondition,anfDgnsCodes,cm,exact,G931,2016-,"Anoxic brain damage, not elsewhere classified"
+cms/base.py,get_acuteNeurologicalFailureCondition,anfDgnsCodes,cm,exact,I6783,2016-,Posterior reversible encephalopathy syndrome
+cms/base.py,get_acuteNeurologicalFailureCondition,anfDgnsCodes,cm,exact,R401,2016-,Stupor
+cms/base.py,get_acuteNeurologicalFailureCondition,anfDgnsCodes,cm,exact,R4020,2016-,Unspecified coma
+cms/base.py,get_acuteNeurologicalFailureCondition,anfDgnsCodes,cm,exact,R402A,2024-,Nontraumatic coma due to underlying condition
+cms/base.py,get_acuteNeurologicalFailureCondition,startswith,cm,prefix,F06,2016-,12 codes
+cms/base.py,get_acuteNeurologicalFailureCondition,startswith,cm,prefix,G934,2016-,7 codes
+cms/base.py,get_acuteRenalInjuryFailureCondition,arifDgnsCodes,cm,exact,N003,2016-,Acute nephritic syndrome with diffuse mesangial proliferative glomerulonephritis
+cms/base.py,get_acuteRenalInjuryFailureCondition,startswith,cm,prefix,N17,2016-,5 codes
+cms/base.py,get_acuteRespiratoryFailureCondition,arfDgnsCodes,cm,exact,J80,2016-,Acute respiratory distress syndrome
+cms/base.py,get_acuteRespiratoryFailureCondition,arfDgnsCodes,cm,exact,R0600,2016-,"Dyspnea, unspecified"
+cms/base.py,get_acuteRespiratoryFailureCondition,arfDgnsCodes,cm,exact,R0603,2018-,Acute respiratory distress
+cms/base.py,get_acuteRespiratoryFailureCondition,arfDgnsCodes,cm,exact,R0609,2016-,Other forms of dyspnea
+cms/base.py,get_acuteRespiratoryFailureCondition,arfDgnsCodes,cm,exact,R063,2016-,Periodic breathing
+cms/base.py,get_acuteRespiratoryFailureCondition,arfDgnsCodes,cm,exact,R0683,2016-,Snoring
+cms/base.py,get_acuteRespiratoryFailureCondition,arfDgnsCodes,cm,exact,R0689,2016-,Other abnormalities of breathing
+cms/base.py,get_acuteRespiratoryFailureCondition,arfDgnsCodes,cm,exact,R092,2016-,Respiratory arrest
+cms/base.py,get_acuteRespiratoryFailureCondition,startswith,cm,prefix,J960,2016-,3 codes
+cms/base.py,get_acuteRespiratoryFailureCondition,startswith,cm,prefix,J969,2016-,3 codes
+cms/base.py,get_coagulopathyCondition,ahfDgnsCodes,cm,exact,D473,2016-,Essential (hemorrhagic) thrombocythemia
+cms/base.py,get_coagulopathyCondition,ahfDgnsCodes,cm,exact,D65,2016-,Disseminated intravascular coagulation [defibrination syndrome]
+cms/base.py,get_coagulopathyCondition,ahfDgnsCodes,cm,exact,D681,2016-,Hereditary factor XI deficiency
+cms/base.py,get_coagulopathyCondition,ahfDgnsCodes,cm,exact,D688,2016-,Other specified coagulation defects
+cms/base.py,get_coagulopathyCondition,ahfDgnsCodes,cm,exact,D689,2016-,"Coagulation defect, unspecified"
+cms/base.py,get_coagulopathyCondition,ahfDgnsCodes,cm,exact,D6951,2016-,Posttransfusion purpura
+cms/base.py,get_coagulopathyCondition,ahfDgnsCodes,cm,exact,D6959,2016-,Other secondary thrombocytopenia
+cms/base.py,get_coagulopathyCondition,ahfDgnsCodes,cm,exact,D696,2016-,"Thrombocytopenia, unspecified"
+cms/base.py,get_septicShockCondition,septicShockDgnsCodes,cm,exact,R6521,2016-,Severe sepsis with septic shock
+cms/base.py,get_shockCondition,shockDgnsCodes,cm,exact,I951,2016-,Orthostatic hypotension
+cms/base.py,get_shockCondition,shockDgnsCodes,cm,exact,I952,2016-,Hypotension due to drugs
+cms/base.py,get_shockCondition,shockDgnsCodes,cm,exact,I953,2016-,Hypotension of hemodialysis
+cms/base.py,get_shockCondition,shockDgnsCodes,cm,exact,I9589,2016-,Other hypotension
+cms/base.py,get_shockCondition,shockDgnsCodes,cm,exact,I959,2016-,"Hypotension, unspecified"
+cms/base.py,get_shockCondition,shockDgnsCodes,cm,exact,R031,2016-,Nonspecific low blood-pressure reading
+cms/base.py,get_shockCondition,shockDgnsCodes,cm,exact,R6521,2016-,Severe sepsis with septic shock
+cms/base.py,get_shockCondition,startswith,cm,prefix,R57,2016-,4 codes
+cms/comorbidities.py,get_codes,Glasheen2019 cerebrovascular,cm,prefix,G45,2016-,7 codes
+cms/comorbidities.py,get_codes,Glasheen2019 cerebrovascular,cm,prefix,G46,2016-,9 codes
+cms/comorbidities.py,get_codes,Glasheen2019 cerebrovascular,cm,prefix,H340,2016-,4 codes
+cms/comorbidities.py,get_codes,Glasheen2019 cerebrovascular,cm,prefix,H341,2016-,4 codes
+cms/comorbidities.py,get_codes,Glasheen2019 cerebrovascular,cm,prefix,H342,2016-,8 codes
+cms/comorbidities.py,get_codes,Glasheen2019 cerebrovascular,cm,prefix,I60,2016-,21 codes
+cms/comorbidities.py,get_codes,Glasheen2019 cerebrovascular,cm,prefix,I61,2016-,9 codes
+cms/comorbidities.py,get_codes,Glasheen2019 cerebrovascular,cm,prefix,I62,2016-,6 codes
+cms/comorbidities.py,get_codes,Glasheen2019 cerebrovascular,cm,prefix,I63,2016-,92 codes
+cms/comorbidities.py,get_codes,Glasheen2019 cerebrovascular,cm,prefix,I64,none,0 codes
+cms/comorbidities.py,get_codes,Glasheen2019 cerebrovascular,cm,prefix,I65,2016-,11 codes
+cms/comorbidities.py,get_codes,Glasheen2019 cerebrovascular,cm,prefix,I66,2016-,15 codes
+cms/comorbidities.py,get_codes,Glasheen2019 cerebrovascular,cm,prefix,I67,2016-,17 codes
+cms/comorbidities.py,get_codes,Glasheen2019 cerebrovascular,cm,prefix,I68,2016-,3 codes
+cms/comorbidities.py,get_codes,Glasheen2019 chronicPulmonary,cm,prefix,J40,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 chronicPulmonary,cm,prefix,J41,2016-,3 codes
+cms/comorbidities.py,get_codes,Glasheen2019 chronicPulmonary,cm,prefix,J42,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 chronicPulmonary,cm,prefix,J43,2016-,5 codes
+cms/comorbidities.py,get_codes,Glasheen2019 chronicPulmonary,cm,prefix,J44,2016-,5 codes
+cms/comorbidities.py,get_codes,Glasheen2019 chronicPulmonary,cm,prefix,J45,2016-,18 codes
+cms/comorbidities.py,get_codes,Glasheen2019 chronicPulmonary,cm,prefix,J46,none,0 codes
+cms/comorbidities.py,get_codes,Glasheen2019 chronicPulmonary,cm,prefix,J47,2016-,3 codes
+cms/comorbidities.py,get_codes,Glasheen2019 chronicPulmonary,cm,prefix,J60,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 chronicPulmonary,cm,prefix,J61,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 chronicPulmonary,cm,prefix,J62,2016-,2 codes
+cms/comorbidities.py,get_codes,Glasheen2019 chronicPulmonary,cm,prefix,J63,2016-,7 codes
+cms/comorbidities.py,get_codes,Glasheen2019 chronicPulmonary,cm,prefix,J64,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 chronicPulmonary,cm,prefix,J65,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 chronicPulmonary,cm,prefix,J66,2016-,4 codes
+cms/comorbidities.py,get_codes,Glasheen2019 chronicPulmonary,cm,prefix,J67,2016-,10 codes
+cms/comorbidities.py,get_codes,Glasheen2019 chronicPulmonary,cm,prefix,J684,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 chronicPulmonary,cm,prefix,J701,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 chronicPulmonary,cm,prefix,J703,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 congestiveHeartFailure,cm,prefix,I110,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 congestiveHeartFailure,cm,prefix,I130,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 congestiveHeartFailure,cm,prefix,I132,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 congestiveHeartFailure,cm,prefix,I255,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 congestiveHeartFailure,cm,prefix,I420,2016-,4 codes
+cms/comorbidities.py,get_codes,Glasheen2019 congestiveHeartFailure,cm,prefix,I425,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 congestiveHeartFailure,cm,prefix,I426,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 congestiveHeartFailure,cm,prefix,I427,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 congestiveHeartFailure,cm,prefix,I428,2016-,3 codes
+cms/comorbidities.py,get_codes,Glasheen2019 congestiveHeartFailure,cm,prefix,I429,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 congestiveHeartFailure,cm,prefix,I43,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 congestiveHeartFailure,cm,prefix,I50,2016-,23 codes
+cms/comorbidities.py,get_codes,Glasheen2019 congestiveHeartFailure,cm,prefix,P290,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 dementia,cm,prefix,F01,2016-,25 codes
+cms/comorbidities.py,get_codes,Glasheen2019 dementia,cm,prefix,F02,2016-,25 codes
+cms/comorbidities.py,get_codes,Glasheen2019 dementia,cm,prefix,F03,2016-,25 codes
+cms/comorbidities.py,get_codes,Glasheen2019 dementia,cm,prefix,F04,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 dementia,cm,prefix,F05,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 dementia,cm,prefix,F061,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 dementia,cm,prefix,F068,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 dementia,cm,prefix,G132,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 dementia,cm,prefix,G138,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 dementia,cm,prefix,G30,2016-,4 codes
+cms/comorbidities.py,get_codes,Glasheen2019 dementia,cm,prefix,G310,2016-,2 codes
+cms/comorbidities.py,get_codes,Glasheen2019 dementia,cm,prefix,G311,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 dementia,cm,prefix,G312,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 dementia,cm,prefix,G914,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 dementia,cm,prefix,G94,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 dementia,cm,prefix,R4181,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 dementia,cm,prefix,R54,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithCC,cm,prefix,E082,2016-,3 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithCC,cm,prefix,E083,2016-,64 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithCC,cm,prefix,E084,2016-,6 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithCC,cm,prefix,E085,2016-,3 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithCC,cm,prefix,E092,2016-,3 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithCC,cm,prefix,E093,2016-,64 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithCC,cm,prefix,E094,2016-,6 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithCC,cm,prefix,E095,2016-,3 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithCC,cm,prefix,E102,2016-,3 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithCC,cm,prefix,E103,2016-,64 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithCC,cm,prefix,E104,2016-,6 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithCC,cm,prefix,E105,2016-,3 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithCC,cm,prefix,E112,2016-,3 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithCC,cm,prefix,E113,2016-,64 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithCC,cm,prefix,E114,2016-,6 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithCC,cm,prefix,E115,2016-,3 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithCC,cm,prefix,E132,2016-,3 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithCC,cm,prefix,E133,2016-,64 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithCC,cm,prefix,E134,2016-,6 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithCC,cm,prefix,E135,2016-,3 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithoutCC,cm,prefix,E080,2016-,2 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithoutCC,cm,prefix,E081,2016-,2 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithoutCC,cm,prefix,E086,2016-,12 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithoutCC,cm,prefix,E088,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithoutCC,cm,prefix,E089,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithoutCC,cm,prefix,E090,2016-,2 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithoutCC,cm,prefix,E091,2016-,2 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithoutCC,cm,prefix,E096,2016-,12 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithoutCC,cm,prefix,E098,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithoutCC,cm,prefix,E099,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithoutCC,cm,prefix,E100,none,0 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithoutCC,cm,prefix,E101,2016-,2 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithoutCC,cm,prefix,E106,2016-,12 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithoutCC,cm,prefix,E108,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithoutCC,cm,prefix,E109,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithoutCC,cm,prefix,E110,2016-,2 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithoutCC,cm,prefix,E111,2018-,2 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithoutCC,cm,prefix,E116,2016-,12 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithoutCC,cm,prefix,E118,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithoutCC,cm,prefix,E119,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithoutCC,cm,prefix,E130,2016-,2 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithoutCC,cm,prefix,E131,2016-,2 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithoutCC,cm,prefix,E136,2016-,12 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithoutCC,cm,prefix,E138,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 diabetesWithoutCC,cm,prefix,E139,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 hemiplegia,cm,prefix,G041,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 hemiplegia,cm,prefix,G114,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 hemiplegia,cm,prefix,G800,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 hemiplegia,cm,prefix,G801,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 hemiplegia,cm,prefix,G802,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 hemiplegia,cm,prefix,G81,2016-,15 codes
+cms/comorbidities.py,get_codes,Glasheen2019 hemiplegia,cm,prefix,G82,2016-,8 codes
+cms/comorbidities.py,get_codes,Glasheen2019 hemiplegia,cm,prefix,G83,2016-,24 codes
+cms/comorbidities.py,get_codes,Glasheen2019 hiv,cm,prefix,B20,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,A021,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,A072,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,A073,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,A15,2016-,7 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,A16,none,0 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,A17,2016-,7 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,A18,2016-,32 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,A19,2016-,5 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,A31,2016-,5 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,A812,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,B00,2016-,15 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,B25,2016-,5 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,B37,2016-,18 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,B38,2016-,9 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,B39,2016-,7 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,B45,2016-,7 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,B58,2016-,11 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,B59,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,C46,2016-,10 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,C53,2016-,4 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,C81,2016-,77 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,C82,2016-,99 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,C83,2016-,79 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,C84,2016-,89 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,C85,2016-,44 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,C86,2016-,21 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,C87,none,0 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,C88,2016-,18 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,C89,none,0 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,C90,2016-,12 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,C91,2016-,27 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,C92,2016-,30 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,C93,2016-,15 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,C94,2016-,16 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,C95,2016-,9 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,C96,2016-,12 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,G934,2016-,7 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,R64,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 infectionOrCancerDueToAids,cm,prefix,Z8701,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverMild,cm,prefix,B18,2016-,5 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverMild,cm,prefix,K700,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverMild,cm,prefix,K701,2016-,2 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverMild,cm,prefix,K702,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverMild,cm,prefix,K703,2016-,2 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverMild,cm,prefix,K709,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverMild,cm,prefix,K713,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverMild,cm,prefix,K714,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverMild,cm,prefix,K715,2016-,2 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverMild,cm,prefix,K717,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverMild,cm,prefix,K73,2016-,5 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverMild,cm,prefix,K74,2016-,12 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverMild,cm,prefix,K760,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverMild,cm,prefix,K762,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverMild,cm,prefix,K763,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverMild,cm,prefix,K764,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverMild,cm,prefix,K768,2016-,4 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverMild,cm,prefix,K769,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverMild,cm,prefix,Z944,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverSevere,cm,prefix,I850,2016-,2 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverSevere,cm,prefix,I864,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverSevere,cm,prefix,K704,2016-,2 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverSevere,cm,prefix,K711,2016-,2 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverSevere,cm,prefix,K721,2016-,2 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverSevere,cm,prefix,K729,2016-,2 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverSevere,cm,prefix,K765,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverSevere,cm,prefix,K766,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 liverSevere,cm,prefix,K767,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C0,2016-,43 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C1,2016-,53 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C2,2016-,29 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C30,2016-,2 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C31,2016-,6 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C32,2016-,6 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C33,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C34,2016-,16 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C37,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C38,2016-,6 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C39,2016-,2 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C40,2016-,18 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C41,2016-,6 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C43,2016-,26 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C45,2016-,5 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C46,2016-,10 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C47,2016-,13 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C48,2016-,4 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C49,2016-,20 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C50,2016-,57 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C51,2016-,5 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C52,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C53,2016-,4 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C54,2016-,6 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C55,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C56,2016-,4 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C57,2016-,14 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C58,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C60,2016-,5 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C61,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C62,2016-,9 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C63,2016-,10 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C76,2016-,11 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C801,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C81,2016-,77 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C82,2016-,99 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C83,2016-,79 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C84,2016-,89 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C85,2016-,44 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C88,2016-,18 codes
+cms/comorbidities.py,get_codes,Glasheen2019 malignancy,cm,prefix,C9,2016-,121 codes
+cms/comorbidities.py,get_codes,Glasheen2019 metastaticSolidTumor,cm,prefix,C77,2016-,8 codes
+cms/comorbidities.py,get_codes,Glasheen2019 metastaticSolidTumor,cm,prefix,C78,2016-,15 codes
+cms/comorbidities.py,get_codes,Glasheen2019 metastaticSolidTumor,cm,prefix,C79,2016-,25 codes
+cms/comorbidities.py,get_codes,Glasheen2019 metastaticSolidTumor,cm,prefix,C800,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 metastaticSolidTumor,cm,prefix,C802,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 myocardialInfraction,cm,prefix,I21,2016-,13 codes
+cms/comorbidities.py,get_codes,Glasheen2019 myocardialInfraction,cm,prefix,I22,2016-,5 codes
+cms/comorbidities.py,get_codes,Glasheen2019 myocardialInfraction,cm,prefix,I252,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 pepticUlcer,cm,prefix,K25,2016-,9 codes
+cms/comorbidities.py,get_codes,Glasheen2019 pepticUlcer,cm,prefix,K26,2016-,9 codes
+cms/comorbidities.py,get_codes,Glasheen2019 pepticUlcer,cm,prefix,K27,2016-,9 codes
+cms/comorbidities.py,get_codes,Glasheen2019 pepticUlcer,cm,prefix,K28,2016-,9 codes
+cms/comorbidities.py,get_codes,Glasheen2019 peripheralVascular,cm,prefix,I70,2016-,246 codes
+cms/comorbidities.py,get_codes,Glasheen2019 peripheralVascular,cm,prefix,I71,2016-,38 codes
+cms/comorbidities.py,get_codes,Glasheen2019 peripheralVascular,cm,prefix,I731,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 peripheralVascular,cm,prefix,I738,2016-,2 codes
+cms/comorbidities.py,get_codes,Glasheen2019 peripheralVascular,cm,prefix,I739,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 peripheralVascular,cm,prefix,I771,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 peripheralVascular,cm,prefix,I790,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 peripheralVascular,cm,prefix,I791,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 peripheralVascular,cm,prefix,I798,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 peripheralVascular,cm,prefix,K551,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 peripheralVascular,cm,prefix,K558,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 peripheralVascular,cm,prefix,K559,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 peripheralVascular,cm,prefix,Z958,2016-,6 codes
+cms/comorbidities.py,get_codes,Glasheen2019 peripheralVascular,cm,prefix,Z959,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 renalMild,cm,prefix,I129,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 renalMild,cm,prefix,I130,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 renalMild,cm,prefix,I1310,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 renalMild,cm,prefix,N03,2016-,11 codes
+cms/comorbidities.py,get_codes,Glasheen2019 renalMild,cm,prefix,N05,2016-,11 codes
+cms/comorbidities.py,get_codes,Glasheen2019 renalMild,cm,prefix,N181,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 renalMild,cm,prefix,N182,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 renalMild,cm,prefix,N183,2016-,4 codes
+cms/comorbidities.py,get_codes,Glasheen2019 renalMild,cm,prefix,N184,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 renalMild,cm,prefix,N189,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 renalMild,cm,prefix,Z940,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 renalSevere,cm,prefix,I120,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 renalSevere,cm,prefix,I1311,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 renalSevere,cm,prefix,I132,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 renalSevere,cm,prefix,N185,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 renalSevere,cm,prefix,N186,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 renalSevere,cm,prefix,N19,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 renalSevere,cm,prefix,N250,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 renalSevere,cm,prefix,Z49,2016-,4 codes
+cms/comorbidities.py,get_codes,Glasheen2019 renalSevere,cm,prefix,Z992,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 rheumatic,cm,prefix,M05,2016-,211 codes
+cms/comorbidities.py,get_codes,Glasheen2019 rheumatic,cm,prefix,M06,2016-,101 codes
+cms/comorbidities.py,get_codes,Glasheen2019 rheumatic,cm,prefix,M315,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 rheumatic,cm,prefix,M32,2016-,10 codes
+cms/comorbidities.py,get_codes,Glasheen2019 rheumatic,cm,prefix,M33,2016-,19 codes
+cms/comorbidities.py,get_codes,Glasheen2019 rheumatic,cm,prefix,M34,2016-,8 codes
+cms/comorbidities.py,get_codes,Glasheen2019 rheumatic,cm,prefix,M351,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 rheumatic,cm,prefix,M353,2016-,1 codes
+cms/comorbidities.py,get_codes,Glasheen2019 rheumatic,cm,prefix,M360,2016-,1 codes

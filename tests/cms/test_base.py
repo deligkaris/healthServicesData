@@ -452,7 +452,7 @@ def make_dgns_code_all_df(spark, codes_lists):
 # End-to-end tests for the shock pipeline (add_shockDgns + add_shock)
 # ============================================================
 
-SHOCK_CODES = ["R57", "I951", "I952", "I953", "I958", "I959", "R031", "R6521"]
+SHOCK_CODES = ["R57", "I951", "I952", "I953", "I9589", "I959", "R031", "R6521"]
 
 
 class TestShockPipeline:
@@ -484,10 +484,10 @@ class TestShockPipeline:
 
     def test_similar_but_different_codes_return_0(self, spark):
         # Codes near the shock list but genuinely not matching: none start with R57
-        # and none are among the exact codes I951/I952/I953/I958/I959/R031/R6521.
+        # and none are among the exact codes I951/I952/I953/I9589/I959/R031/R6521.
         # I950 / I954 are I95 codes outside the list; R032 is not R031.
         from cms.base import add_shockDgns, add_shock
-        df = make_dgns_code_all_df(spark, [["I950", "I954", "R032", "R56"]])
+        df = make_dgns_code_all_df(spark, [["I950", "I954", "I958", "R032", "R56"]])
         result = add_shock(add_shockDgns(df)).collect()[0]
         assert result["shock"] == 0
 
@@ -546,9 +546,9 @@ class TestAddShockPoa:
 
     def test_similar_but_different_codes_return_0(self, spark):
         # Codes near the shock list but genuinely not matching: none start with R57
-        # and none are among the exact codes I951/I952/I953/I958/I959/R031/R6521.
+        # and none are among the exact codes I951/I952/I953/I9589/I959/R031/R6521.
         from cms.base import add_shockPoa
-        df = make_septic_shock_poa_df(spark, [["I950", "I954", "R032", "R56"]])
+        df = make_septic_shock_poa_df(spark, [["I950", "I954", "I958", "R032", "R56"]])
         result = add_shockPoa(df).collect()[0]
         assert result["shockPoa"] == 0
 
@@ -679,7 +679,7 @@ class TestAddAcuteRespiratoryFailure:
 # End-to-end tests for add_acuteNeurologicalFailure
 # ============================================================
 
-ANF_DGNS_CODES = ["F05", "F06", "F53", "G931", "G934", "R401", "R402", "I6783"]
+ANF_DGNS_CODES = ["F05", "F06", "F53", "F531", "G931", "G934", "R401", "R4020", "R402A", "I6783"]
 ANF_PRCDR_CODES = ["4A0034Z", "4A00X4Z", "4A0134Z", "4A01X4Z", "4A1034Z", "4A10X4Z"]
 
 
@@ -725,11 +725,12 @@ class TestAddAcuteNeurologicalFailure:
 
     def test_similar_but_different_codes_return_0(self, spark):
         # Codes near the ANF lists but not in them.
-        # F04/F07/F54/G930/G935/R400/R403/I6782 are not in the dgns list.
+        # F04/F07/F54/G930/G935/R400/R403/I6782 are not in the dgns list, nor F530 (postpartum depression), the
+        # category R402 or the coma scale code R402142 (eyes open, spontaneous).
         # 4A0044Z is not in the prcdr list.
         from cms.base import add_acuteNeurologicalFailure
         df = make_dgns_prcdr_df(spark, [
-            (["F04", "F07", "F54", "G930", "G935", "R400", "R403", "I6782"], ["4A0044Z"])
+            (["F04", "F07", "F54", "G930", "G935", "R400", "R403", "I6782", "F530", "R402", "R402142"], ["4A0044Z"])
         ])
         result = add_acuteNeurologicalFailure(df).collect()[0]
         assert result["acuteNeurologicalFailure"] == 0

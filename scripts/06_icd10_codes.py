@@ -75,30 +75,34 @@ def get_ranges(years, newest):
             ranges.append([year, year])
     return ";".join(f"{a}-" if b == newest else f"{a}-{b}" if a != b else f"{a}" for a, b in ranges)
 
-parser = argparse.ArgumentParser()
-parser.add_argument("--out", default=os.path.join(pathToRepo, "codes"))
-args = parser.parse_args()
-os.makedirs(args.out, exist_ok=True)
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out", default=os.path.join(pathToRepo, "codes"))
+    args = parser.parse_args()
+    os.makedirs(args.out, exist_ok=True)
+    for system, urls in sources.items():
+        (years, titles, previous) = ({}, {}, None)
+        for fy in sorted(urls):
+            codes = get_codes(get_order_file(system, fy, urls[fy]))
+            if len(codes) < fewestCodes:
+                raise SystemExit(f"{system} FY{fy}: {len(codes)} valid codes, fewer than {fewestCodes}: {urls[fy]}")
+            for code, title in codes.items():
+                years.setdefault(code, set()).add(fy)
+                titles[code] = title
+            if previous is None:
+                print(f"{system} FY{fy}: {len(codes)} valid codes")
+            else:
+                print(f"{system} FY{fy}: {len(codes)} valid codes, {len(set(codes) - previous)} added, "
+                      f"{len(previous - set(codes))} removed")
+            previous = set(codes)
+        path = os.path.join(args.out, f"icd10{system}.csv")
+        with open(path, "w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f, lineterminator="\n")
+            writer.writerow(["code", "years", "title"])
+            writer.writerows([code, get_ranges(years[code], max(urls)), titles[code]] for code in sorted(years))
+        print(f"{len(years)} {system} codes of FY{min(urls)}-FY{max(urls)} written to {path}, an open range (2016-) "
+              f"meaning valid through FY{max(urls)}")
 
-for system, urls in sources.items():
-    (years, titles, previous) = ({}, {}, None)
-    for fy in sorted(urls):
-        codes = get_codes(get_order_file(system, fy, urls[fy]))
-        if len(codes) < fewestCodes:
-            raise SystemExit(f"{system} FY{fy}: {len(codes)} valid codes, fewer than {fewestCodes}: {urls[fy]}")
-        for code, title in codes.items():
-            years.setdefault(code, set()).add(fy)
-            titles[code] = title
-        if previous is None:
-            print(f"{system} FY{fy}: {len(codes)} valid codes")
-        else:
-            print(f"{system} FY{fy}: {len(codes)} valid codes, {len(set(codes) - previous)} added, "
-                  f"{len(previous - set(codes))} removed")
-        previous = set(codes)
-    path = os.path.join(args.out, f"icd10{system}.csv")
-    with open(path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f, lineterminator="\n")
-        writer.writerow(["code", "years", "title"])
-        writer.writerows([code, get_ranges(years[code], max(urls)), titles[code]] for code in sorted(years))
-    print(f"{len(years)} {system} codes of FY{min(urls)}-FY{max(urls)} written to {path}, an open range (2016-) "
-          f"meaning valid through FY{max(urls)}")
+#tests/cms/test_code_lists.py imports sources (the newest fiscal year of each table) without downloading anything
+if __name__ == "__main__":
+    main()

@@ -295,7 +295,9 @@ def add_dbsCpt(baseDF):
 def get_shockCondition(arrayCol):
     '''Returns a boolean Column that is true when arrayCol contains any shock diagnosis code.
     Any code starting with R57 matches; the remaining codes are exact matches.'''
-    shockDgnsCodes = ("I951", "I952", "I953", "I958", "I959", "R031", "R6521")
+    #reference, table 1: https://academic.oup.com/annalsats/article/19/6/1072/8418884 (Bosch et al. 2022)
+    #I9589 and I959 are its "I95.89-9, Hypotension"; I958 is a category no claim carries
+    shockDgnsCodes = ("I951", "I952", "I953", "I9589", "I959", "R031", "R6521")
     return F.exists(arrayCol, lambda x: x.isin(*shockDgnsCodes) | x.startswith("R57"))
 
 def add_shockDgns(baseDF):
@@ -305,7 +307,7 @@ def add_shockDgns(baseDF):
     return baseDF
 
 def add_shock(baseDF):
-    '''Acute organ failure: shock. Returns 1 if any of the diagnostic codes start with R57 or are I951, I952, I953, I958, I959, R031, R6521.
+    '''Acute organ failure: shock. Returns 1 if any of the diagnostic codes start with R57 or are I951, I952, I953, I9589, I959, R031, R6521.
     Reference: https://doi.org/10.1513/AnnalsATS.202111-1251RL'''
     baseDF = baseDF.withColumn("shock", F.when( F.col("shockDgns")==1, F.lit(1) ).otherwise(F.lit(0)))
     return baseDF
@@ -357,7 +359,11 @@ def add_acuteRespiratoryFailurePoa(baseDF):
 def get_acuteNeurologicalFailureCondition(arrayCol):
     '''Returns a boolean Column that is true when arrayCol contains any acute neurological failure diagnosis code.
     Any code starting with F06 or G934 matches; the remaining codes are exact matches.'''
-    anfDgnsCodes = ("F05", "F53", "G931", "R401", "R402", "I6783")
+    #reference, table 1: https://academic.oup.com/annalsats/article/19/6/1072/8418884 (Bosch et al. 2022)
+    #its "R40.1-2, Coma, stupor" is R401 (stupor) and the comas R4020 and R402A (from FY2024), the rest of the R40.2
+    #category being coma scale parts, normal ones included; its "F53, Puerperal psychosis" is F53 until FY2018 and F531
+    #from FY2019 (F530, postpartum depression, left out)
+    anfDgnsCodes = ("F05", "F53", "F531", "G931", "R401", "R4020", "R402A", "I6783")
     return F.exists(arrayCol, lambda x: x.isin(*anfDgnsCodes) | x.startswith("F06") | x.startswith("G934"))
 
 def add_acuteNeurologicalFailureDgns(baseDF):
@@ -374,7 +380,7 @@ def add_acuteNeurologicalFailurePrcdr(baseDF):
     return baseDF
 
 def add_acuteNeurologicalFailure(baseDF):
-    '''Acute neurological failure. Returns 1 if any of the diagnostic codes start with F06 or G934 or are F05, F53, G931, R401, R402, I6783 or if any of the procedure codes are 4A0034Z, 4A00X4Z, 4A0134Z, 4A01X4Z, 4A1034Z, 4A10X4Z.
+    '''Acute neurological failure. Returns 1 if any of the diagnostic codes start with F06 or G934 or are F05, F53, F531, G931, R401, R4020, R402A, I6783 or if any of the procedure codes are 4A0034Z, 4A00X4Z, 4A0134Z, 4A01X4Z, 4A1034Z, 4A10X4Z.
     Reference: https://doi.org/10.1513/AnnalsATS.202111-1251RL'''
     baseDF = add_acuteNeurologicalFailureDgns(baseDF)
     baseDF = add_acuteNeurologicalFailurePrcdr(baseDF)
