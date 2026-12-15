@@ -632,6 +632,145 @@ class TestGetLookups:
             assert df.columns == lookupColumns[k]
             assert sorted((r["DSYSRTKY"], r["THRU_DT_DAY"]) for r in df.collect()) == [(1, 10), (1, 20)]
 
+    def test_the_comorbidity_lookups_keep_every_diagnosis(self, spark):
+        # comorbidities.get_dayDgnsDF reads the 25 diagnosis columns of the ip and op lookups, the first as the principal
+        from cms.utilities import get_lookups, lookupColumns
+        from cms.comorbidities import get_dayDgnsDF
+        columns = ["DSYSRTKY", "ADMSN_DT_DAY", "THRU_DT_DAY", "shortTermInpatientOrganization"]
+        dgns = [f"ICD_DGNS_CD{i}" for i in range(1, 26)]
+        base = spark.createDataFrame([(1, 10, 12, 1) + tuple(f"D{i}" for i in range(1, 26))],
+                                     ", ".join([f"{c} int" for c in columns] + [f"{c} string" for c in dgns]))
+        lookups = get_lookups({k: base for k in lookupColumns}, spark.createDataFrame([(1,)], "DSYSRTKY int"))
+        for k in ["ipBase", "opBase"]:
+            codes = [(s["dgnsCode"], s["principal"]) for s in get_dayDgnsDF(lookups[k]).first()["dayDgnsStruct"]]
+            assert codes == [(f"D{i}", int(i == 1)) for i in range(1, 26)], k
+
+
+class TestAddPreliminaryInfo:
+    # which steps each claim type and part gets: every step is a stub that marks the dataframe it ran on, with the
+    # claimType it was given as the mark (empty when none). A step on the wrong part changes every analysis built on
+    # get_cms_data; only test_end_to_end ran this routing before, and mutation testing leaves it out
+
+    _steps = {"baseF": ["add_ssaCounty", "add_admission_date_info", "add_losDays", "add_discharge_date_info",
+                        "add_prcdrCodeAll", "add_dgnsCodeAll", "add_poaCodeAll", "add_dgnsPoaCodeAll",
+                        "add_provider_info", "add_los", "add_beneficiary_info", "add_diedInVisit",
+                        "add_dischargeHomeWithin2Days", "add_transferToIn", "add_transferFromDifferentFacility",
+                        "add_shortTermInpatientOrganization", "add_denied"],
+              "lineF": ["add_level1HCPCS_CD", "add_allowed"],
+              "mbsfF": ["add_beneficiary_info"],
+              "cmsUtilitiesF": ["add_through_date_info"]}
+
+    def _run(self, spark, monkeypatch):
+        '''add_preliminary_info on one row per part, in get_filenames' order (mbsf first); returns the marks on each
+        output, the calls of every stub and the dataframes add_probablyDead was given.'''
+        import pyspark.sql.functions as F
+        import cms.utilities as cmsUtilitiesF
+        modules = {"baseF": cmsUtilitiesF.baseF, "lineF": cmsUtilitiesF.lineF, "mbsfF": cmsUtilitiesF.mbsfF,
+                   "cmsUtilitiesF": cmsUtilitiesF}
+        calls = []
+
+        def stub(mark):
+            def step(df, *args, **kwargs):
+                calls.append((mark, df, args, kwargs))
+                return df.withColumn(mark, F.lit(kwargs.get("claimType", "")))
+            return step
+
+        for module, names in self._steps.items():
+            for name in names:
+                monkeypatch.setattr(modules[module], name, stub(f"{module}_{name}"))
+        probablyDead = []
+
+        def add_probablyDead(*dfs):
+            probablyDead.extend(dfs)
+            return dfs[0].withColumn("mbsfF_add_probablyDead", F.lit(""))
+
+        monkeypatch.setattr(cmsUtilitiesF.mbsfF, "add_probablyDead", add_probablyDead)
+        dataframes = {k: spark.createDataFrame([(1,)], "DSYSRTKY int")
+                      for k in cmsUtilitiesF.get_filenames("/cms", 2018, 2019)}
+        out = cmsUtilitiesF.add_preliminary_info(dataframes, {}, 400, firstObservableDay=10)
+        marks = {k: {c: v for c, v in df.first().asDict().items() if c != "DSYSRTKY"} for k, df in out.items()}
+        return marks, calls, probablyDead
+
+    def test_each_part_gets_its_steps(self, spark, monkeypatch):
+        (marks, _, _) = self._run(spark, monkeypatch)
+        every = {"cmsUtilitiesF_add_through_date_info": "", "firstObservableDay": 10, "lastObservableDay": 400,
+                 "baseF_add_ssaCounty": ""}
+        stay = lambda claimType: {"baseF_add_admission_date_info": claimType, "baseF_add_losDays": ""}
+        codes = {"baseF_add_prcdrCodeAll": "", "baseF_add_dgnsCodeAll": "", "baseF_add_provider_info": "",
+                 "baseF_add_shortTermInpatientOrganization": "", "baseF_add_transferToIn": ""}
+        expected = {"ipBase": {**every, **stay("ip"), **codes, "baseF_add_discharge_date_info": "ip",
+                               "baseF_add_poaCodeAll": "", "baseF_add_dgnsPoaCodeAll": "", "baseF_add_los": "",
+                               "baseF_add_beneficiary_info": "ip", "baseF_add_diedInVisit": "",
+                               "baseF_add_dischargeHomeWithin2Days": "", "baseF_add_transferFromDifferentFacility": ""},
+                    "opBase": {**every, **codes, "baseF_add_beneficiary_info": "op"},
+                    "snfBase": {**every, **stay("snf")}, "hhaBase": {**every, **stay("hha")},
+                    "hospBase": {**every, **stay("hosp")}, "carBase": {**every, "baseF_add_denied": ""},
+                    "carLine": {"lineF_add_level1HCPCS_CD": "", "lineF_add_allowed": "",
+                                "cmsUtilitiesF_add_through_date_info": ""},
+                    **{f"{t}Revenue": {} for t in ["ip", "op", "snf", "hha", "hosp"]},
+                    "mbsf": {"mbsfF_add_beneficiary_info": "", "mbsfF_add_probablyDead": ""}}
+        assert marks == expected
+
+    def test_the_claims_get_the_mbsf_with_its_beneficiary_info(self, spark, monkeypatch):
+        # mbsf comes first in get_filenames so that the ip and op claims are joined to it after its own step
+        (_, calls, _) = self._run(spark, monkeypatch)
+        given = {kwargs["claimType"]: (args[0].columns, args[2]) for (mark, _, args, kwargs) in calls
+                 if mark == "baseF_add_beneficiary_info"}
+        assert set(given) == {"ip", "op"}
+        for claimType, (mbsfColumns, lastObservableDay) in given.items():
+            assert "mbsfF_add_beneficiary_info" in mbsfColumns and lastObservableDay == 400, claimType
+
+    def test_add_probablyDead_gets_the_mbsf_and_the_five_stay_bases_after_their_steps(self, spark, monkeypatch):
+        (_, _, probablyDead) = self._run(spark, monkeypatch)
+        assert len(probablyDead) == 6
+        assert "mbsfF_add_beneficiary_info" in probablyDead[0].columns
+        assert probablyDead[1].first()["baseF_add_discharge_date_info"] == "ip"
+        assert probablyDead[2].first()["baseF_add_beneficiary_info"] == "op"
+        assert [df.first()["baseF_add_admission_date_info"] for df in probablyDead[3:]] == ["snf", "hosp", "hha"]
+
+
+class TestGetCmsDataYears:
+    # get_cms_data checks the years before it reads a file; read_data is replaced by one that stops it there
+
+    class _Read(Exception):
+        pass
+
+    def _get_cms_data(self, monkeypatch, yearI, yearF):
+        import cms.utilities as cmsUtilitiesF
+
+        def read_data(*args, **kwargs):
+            raise self._Read()
+
+        monkeypatch.setattr(cmsUtilitiesF, "read_data", read_data)
+        cmsUtilitiesF.get_cms_data("/cms", yearI, yearF, None, {})
+
+    def test_years_the_code_does_not_cover(self, monkeypatch):
+        from utilities import yearMin
+        with pytest.raises(ValueError, match="code was not designed"):
+            self._get_cms_data(monkeypatch, yearMin - 1, 2019)
+
+    def test_years_without_cms_data(self, monkeypatch):
+        from cms.utilities import yearMinWithCMSData
+        with pytest.raises(ValueError, match="CMS data not available"):
+            self._get_cms_data(monkeypatch, yearMinWithCMSData - 1, 2019)
+
+    @pytest.mark.parametrize("yearI, warned", [(2015, True), (2016, False)])
+    def test_years_before_2016_are_read_with_a_warning(self, monkeypatch, capsys, yearI, warned):
+        with pytest.raises(self._Read):
+            self._get_cms_data(monkeypatch, yearI, 2019)
+        assert ("ICD10-only codebase" in capsys.readouterr().out) == warned
+
+
+class TestCarrierFilesFrom2016:
+
+    @pytest.mark.parametrize("yearI, first", [(2015, 2016), (2016, 2016), (2017, 2017)])
+    def test_the_carrier_files_start_in_2016_at_the_earliest(self, yearI, first):
+        # the 2015 carrier files are not available
+        from cms.utilities import get_filenames
+        filenames = get_filenames("/cms", yearI, 2019)
+        for part in ["carBase", "carLine"]:
+            assert [int(p[-12:-8]) for p in filenames[part]] == list(range(first, 2020)), part
+
 
 class TestPrepAhaDF:
     # AHA CSVs are read with no inferSchema, so every raw column arrives as a string.

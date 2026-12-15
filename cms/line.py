@@ -27,7 +27,7 @@ def add_level1HCPCS_CD(lineDF):
 
     #level 1 HCPCS codes do not include any characters, only numbers
     lineDF = lineDF.withColumn("level1HCPCS_CD",
-                   F.when( (F.regexp_extract( F.col("HCPCS_CD"), '^[\d]{5}$',0) !=''), F.col("HCPCS_CD").cast('int'))
+                   F.when( (F.regexp_extract( F.col("HCPCS_CD"), r'^[\d]{5}$',0) !=''), F.col("HCPCS_CD").cast('int'))
                     .otherwise( F.lit(None) ))
 
     return lineDF
