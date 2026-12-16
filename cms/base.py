@@ -295,7 +295,7 @@ def add_dbsCpt(baseDF):
 def get_shockCondition(arrayCol):
     '''Returns a boolean Column that is true when arrayCol contains any shock diagnosis code.
     Any code starting with R57 matches; the remaining codes are exact matches.'''
-    #reference, table 1: https://academic.oup.com/annalsats/article/19/6/1072/8418884 (Bosch et al. 2022)
+    #reference, table 1: https://doi.org/10.1513/AnnalsATS.202111-1251RL (Bosch et al. 2022)
     #I9589 and I959 are its "I95.89-9, Hypotension"; I958 is a category no claim carries
     shockDgnsCodes = ("I951", "I952", "I953", "I9589", "I959", "R031", "R6521")
     return F.exists(arrayCol, lambda x: x.isin(*shockDgnsCodes) | x.startswith("R57"))
@@ -313,7 +313,8 @@ def add_shock(baseDF):
     return baseDF
 
 def add_shockPoa(baseDF):
-    '''Adds a column shockPoa for shock present on admission.'''
+    '''Adds a column shockPoa for shock present on admission.
+    Reference: https://doi.org/10.1513/AnnalsATS.202111-1251RL'''
     baseDF = baseDF.withColumn( "shockPoa",
                                 F.when( get_shockCondition(F.col("dgnsPoaCodeAll")), F.lit(1))
                                  .otherwise(F.lit(0)))
@@ -359,7 +360,7 @@ def add_acuteRespiratoryFailurePoa(baseDF):
 def get_acuteNeurologicalFailureCondition(arrayCol):
     '''Returns a boolean Column that is true when arrayCol contains any acute neurological failure diagnosis code.
     Any code starting with F06 or G934 matches; the remaining codes are exact matches.'''
-    #reference, table 1: https://academic.oup.com/annalsats/article/19/6/1072/8418884 (Bosch et al. 2022)
+    #reference, table 1: https://doi.org/10.1513/AnnalsATS.202111-1251RL (Bosch et al. 2022)
     #its "R40.1-2, Coma, stupor" is R401 (stupor) and the comas R4020 and R402A (from FY2024), the rest of the R40.2
     #category being coma scale parts, normal ones included; its "F53, Puerperal psychosis" is F53 until FY2018 and F531
     #from FY2019 (F530, postpartum depression, left out)
