@@ -67,6 +67,13 @@ def pytest_sessionstart(session):
     metrics.rows.clear()
     snapshots.report.clear()
 
+def get_shown(value):
+    '''A metric as the table prints it: a count from 1 to 10 as <11, the CMS small cell the regression report hides
+    too, since run.log leaves OSC; a rate to 4 decimals.'''
+    if isinstance(value, int) and not isinstance(value, bool) and 1 <= value <= 10:
+        return "<11"
+    return f"{value:.4f}" if isinstance(value, float) else str(value)
+
 def pytest_terminal_summary(terminalreporter):
     if snapshots.report:
         terminalreporter.section("regression snapshot")
@@ -76,7 +83,7 @@ def pytest_terminal_summary(terminalreporter):
         return
     terminalreporter.section("data metrics")
     for check, key, year, value, floor in sorted(metrics.rows, key=lambda r: (r[0], r[1], str(r[2]))):
-        shown = f"{value:.4f}" if isinstance(value, float) else str(value)
+        shown = get_shown(value)
         below = " BELOW FLOOR" if (floor is not None and value is not None and value < floor) else ""
         terminalreporter.write_line(f"{check:<24} {key:<40} {year!s:<5} {shown:>12}  floor {floor}{below}")
 

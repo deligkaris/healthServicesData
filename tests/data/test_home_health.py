@@ -4,6 +4,7 @@ no claim from date; and, to choose the dates of a home health period, the throug
 discharge status, the claim that follows, the gaps between visits, and the days each definition of a period gives.
 Report-only: every measure goes into the metrics table, by THRU_DT_YEAR unless said otherwise.'''
 import shutil
+from functools import reduce
 
 import pytest
 import pyspark.sql.functions as F
@@ -57,6 +58,16 @@ def get_hha_visits(hhaRevenue):
                       .dropna(subset=["visit"])
                       .distinct())
 
+def get_facility_admissions(cmsRaw):
+    '''The distinct (DSYSRTKY, admission, setting) of the ip, snf and hospice claims: admission their ADMSN_DT as a
+    date (hospice's is HSPCSTRT, the election, see base.add_admission_date_info), setting ip, snf or hospice.'''
+    parts = {"ipBase": "ip", "snfBase": "snf", "hospBase": "hospice"}
+    return (reduce(lambda x, y: x.unionByName(y),
+                   [cmsRaw[part].select("DSYSRTKY", as_date("ADMSN_DT").alias("admission"), F.lit(setting).alias("setting"))
+                    for part, setting in parts.items()])
+            .dropna(subset=["admission"])
+            .distinct())
+
 def add_band_shares(metrics, check, df, bands):
     '''Records by year the share of df's claims in each band, {label: condition}; the conditions exclude each other
     and cover every claim, a null condition counting as false.'''
@@ -79,6 +90,13 @@ def hhaClaims(cmsRaw, request):
     the end.'''
     path = get_tmp_path(request, "hhaClaims")
     yield utilitiesF.write_and_read_parquet(get_hha_claims(cmsRaw["hhaBase"], cmsRaw["hhaRevenue"]), path)
+    shutil.rmtree(path, ignore_errors=True)
+
+@pytest.fixture(scope="module")
+def facilityAdmissions(cmsRaw, request):
+    '''get_facility_admissions, computed once as hhaClaims is.'''
+    path = get_tmp_path(request, "facilityAdmissions")
+    yield utilitiesF.write_and_read_parquet(get_facility_admissions(cmsRaw), path)
     shutil.rmtree(path, ignore_errors=True)
 
 @pytest.fixture(scope="module")
@@ -273,10 +291,11 @@ def get_week_days(hhaVisits):
                      .select("DSYSRTKY", F.year("week").alias("year"), F.lit(7).alias("days"),
                              F.coalesce(weekBefore > 7, F.lit(True)).cast("int").alias("new")))
 
-def add_days(metrics, df, definitions):
-    '''Records by year, for each definition {name: (days column, new column)} of df: the days, the beneficiaries, the
-    days per beneficiary, the periods and the days per period.'''
-    rows = (df.groupBy("year")
+def add_days(metrics, df, definitions, years):
+    '''Records by year, the loaded years only, for each definition {name: (days column, new column)} of df: the days,
+    the beneficiaries, the days per beneficiary, the periods and the days per period.'''
+    #a year outside (a claim's first visit in the year before, a visit misdated after) holds a part of its claims only
+    rows = (df.filter(F.col("year").isin(years)).groupBy("year")
               .agg(F.countDistinct("DSYSRTKY").alias("beneficiaries"),
                    *[F.sum(c).alias(f"{i}{c}") for i, cols in enumerate(definitions.values()) for c in cols])
               .collect())
@@ -288,11 +307,81 @@ def add_days(metrics, df, definitions):
                                      ("periods", periods), ("days/period", total / periods if periods else None)]:
                 metrics.add("hha days by definition", f"{name} {measure}", r["year"], value)
 
-def test_days_by_definition(hhaClaims, hhaVisits, metricsTable):
+def test_days_by_definition(hhaClaims, hhaVisits, yearList, metricsTable):
     #the home health days of each definition of a period, overlaps counted once, by the year the claim interval, visit
     #or week that adds them starts in (a period across new year splits its days between the two)
     for end, name in claimEnds.items():
-        add_days(metricsTable, get_claim_days(hhaClaims, end), {name: ("days", "new")})
+        add_days(metricsTable, get_claim_days(hhaClaims, end), {name: ("days", "new")}, yearList)
     add_days(metricsTable, get_visit_days(hhaVisits),
-             {name: (f"days{g}", f"new{g}") for g, name in maxVisitGaps.items()})
-    add_days(metricsTable, get_week_days(hhaVisits), {"visit weeks": ("days", "new")})
+             {name: (f"days{g}", f"new{g}") for g, name in maxVisitGaps.items()}, yearList)
+    add_days(metricsTable, get_week_days(hhaVisits), {"visit weeks": ("days", "new")}, yearList)
+
+def test_still_a_patient(hhaClaims, facilityAdmissions, metricsTable):
+    #a status 30 claim's care runs to its through date: how often measuring the 14-day gap to the next claim's first
+    #visit from the through date, not the last visit, joins the two (and whether an ip, snf or hospice admission
+    #between the last visit and through would stop it), and the days that adds
+    nextClaim = Window.partitionBy("DSYSRTKY").orderBy("thruDate", "CLAIMNO")
+    claims = (hhaClaims.withColumn("hasNext", F.lead("CLAIMNO").over(nextClaim).isNotNull())
+                       .withColumn("nextFirstVisit", F.lead("firstVisit").over(nextClaim))
+                       .filter(F.col("STUS_CD") == 30))
+    admitted = (claims.select(*claimKeys, "lastVisit", "thruDate")
+                      .join(facilityAdmissions.select("DSYSRTKY", "admission"), on="DSYSRTKY")
+                      .filter((F.col("admission") > F.col("lastVisit")) & (F.col("admission") <= F.col("thruDate")))
+                      .select(*claimKeys).distinct()
+                      .withColumn("admittedBeforeThru", F.lit(True)))
+    df = claims.join(admitted, on=claimKeys, how="left_outer").fillna(False, subset=["admittedBeforeThru"])
+    (fromLast, fromThru) = (F.datediff("nextFirstVisit", "lastVisit"), F.datediff("nextFirstVisit", "thruDate"))
+    joinedOnly = (fromLast > 14) & (fromThru <= 14)
+    dated = F.col("lastVisit").isNotNull()
+    add_band_shares(metricsTable, "hha still a patient", df,
+                    {"no dated visit": ~dated,
+                     "no next claim": dated & ~F.col("hasNext"),
+                     "next without a dated visit": dated & F.col("hasNext") & F.col("nextFirstVisit").isNull(),
+                     "next <=14 days after last visit": fromLast <= 14,
+                     "joined only by through, no admission": joinedOnly & ~F.col("admittedBeforeThru"),
+                     "joined only by through, admission": joinedOnly & F.col("admittedBeforeThru"),
+                     "next >14 days after through": (fromLast > 14) & (fromThru > 14)})
+    #the days the rule adds: the gap of a claim it joins to the next, and the days from the last visit to through of
+    #one it joins to none, where no admission stops it
+    notFollowed = dated & ~F.coalesce(fromThru <= 14, F.lit(False)) & ~F.coalesce(fromLast <= 14, F.lit(False))
+    rows = (df.filter(~F.col("admittedBeforeThru"))
+              .groupBy("THRU_DT_YEAR")
+              .agg(F.sum(F.when(joinedOnly, fromLast - 1)).alias("joined"),
+                   F.sum(F.when(notFollowed, F.greatest(F.datediff("thruDate", "lastVisit"), F.lit(0)))).alias("toThru"))
+              .collect())
+    for r in sorted(rows, key=lambda r: str(r["THRU_DT_YEAR"])):
+        metricsTable.add("hha still a patient", "days added, gap joined", r["THRU_DT_YEAR"], r["joined"])
+        metricsTable.add("hha still a patient", "days added, last visit to through", r["THRU_DT_YEAR"], r["toThru"])
+
+def test_facility_stays_between_visits(hhaVisits, facilityAdmissions, metricsTable):
+    #how often a gap of at most 14 days between two visits, which the gap rule joins, holds an ip, snf or hospice
+    #admission, which the facility stay rule would split: a beneficiary's visits and admissions in day order, an
+    #admission on a visit's day after that visit, and a gap holds one when a running count of the admissions grew
+    #since the previous visit. By the year of the visit's claim
+    settings = ["ip", "snf", "hospice"]
+    visits = hhaVisits.groupBy("DSYSRTKY", "visit").agg(F.min("THRU_DT_YEAR").alias("THRU_DT_YEAR"))
+    events = (visits.select("DSYSRTKY", F.col("visit").alias("day"), F.lit(0).alias("order"), "THRU_DT_YEAR",
+                            *[F.lit(0).alias(s) for s in settings])
+                    .unionByName(facilityAdmissions.select("DSYSRTKY", F.col("admission").alias("day"),
+                                                           F.lit(1).alias("order"),
+                                                           F.lit(None).cast("int").alias("THRU_DT_YEAR"),
+                                                           *[(F.col("setting") == s).cast("int").alias(s) for s in settings])))
+    upToHere = Window.partitionBy("DSYSRTKY").orderBy("day", "order").rowsBetween(Window.unboundedPreceding, 0)
+    previous = Window.partitionBy("DSYSRTKY").orderBy("day")
+    df = (events.select("*", *[F.sum(s).over(upToHere).alias(f"{s}SoFar") for s in settings])
+                .filter(F.col("order") == 0)
+                .select("*", F.datediff("day", F.lag("day").over(previous)).alias("gap"),
+                        *[(F.col(f"{s}SoFar") > F.lag(f"{s}SoFar").over(previous)).alias(f"{s}Between") for s in settings]))
+    (joined, ip, snf, hospice) = (F.col("gap") <= 14, F.col("ipBetween"), F.col("snfBetween"), F.col("hospiceBetween"))
+    add_band_shares(metricsTable, "hha stays in visit gaps", df,
+                    {"first visit of the beneficiary": F.col("gap").isNull(),
+                     "<=14 days, ip admission between": joined & ip,
+                     "<=14 days, snf admission between": joined & ~ip & snf,
+                     "<=14 days, hospice election between": joined & ~ip & ~snf & hospice,
+                     "<=14 days, none between": joined & ~ip & ~snf & ~hospice,
+                     "over 14 days": F.col("gap") > 14})
+    rows = (df.groupBy("THRU_DT_YEAR")
+              .agg(F.sum(F.when(joined & (ip | snf | hospice), F.col("gap") - 1)).alias("days"))
+              .collect())
+    for r in sorted(rows, key=lambda r: str(r["THRU_DT_YEAR"])):
+        metricsTable.add("hha stays in visit gaps", "days in the gaps split", r["THRU_DT_YEAR"], r["days"])
