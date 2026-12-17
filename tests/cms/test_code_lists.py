@@ -2,7 +2,9 @@
 year: a code in no year never matches a claim, a code of the other system sits in the wrong list, and a code valid in
 some years only marks the claims of those years (5A15223, ECMO until FY2018, was the one code of the list until
 5A1522F/G/H were added). scripts/07_library_codes.py reads the lists off the source and writes their inventory,
-codes/library_codes.csv. Quan2005 is not checked, it is written for WHO ICD-10. No Spark.'''
+codes/library_codes.csv. Quan2005 is not checked, it is written for WHO ICD-10. A string matched against an HCPCS
+column is an HCPCS code, whatever its shape (G0406, J1100 look like ICD-10-CM codes). No Spark.'''
+import ast
 import csv
 import importlib.util
 from collections import defaultdict
@@ -109,6 +111,27 @@ def test_the_collector_finds_each_form(collected):
                ("get_shockCondition", "startswith", "R57"), ("add_pegDgns", "array_contains", "Z931"),
                ("get_codes", "Glasheen2019 cerebrovascular", "I63")}
     assert anchors <= found, f"the collector no longer finds {sorted(anchors - found)}"
+
+def test_hcpcs_codes_are_told_from_icd_by_their_column(libraryCodes):
+    #J1100 is an HCPCS code (dexamethasone injection) and an ICD-10-CM code (J11.00, influenza with pneumonia): the
+    #column it is matched on tells which
+    tree = ast.parse('F.col("HCPCS_CD").isin(["J1100"]) | F.col("ICD_DGNS_CD1").isin(["J1100"]) | '
+                     '(F.col("level1HCPCS_CD") == "G0406")', mode="eval")
+    hcpcs = libraryCodes.get_hcpcs_strings(tree)
+    assert sorted(c.value for c in libraryCodes.get_strings(tree) if id(c) in hcpcs) == ["G0406", "J1100"]
+
+def test_hcpcs_codes_of_condition_strings(libraryCodes):
+    #the conditions of cms/line.py are strings run with eval
+    condition = '''( ((F.col("level1HCPCS_CD")>=99221)&(F.col("level1HCPCS_CD")<=99223)) |
+                     F.col("HCPCS_CD").isin(["G0406","G0425"]) | F.col("PRNCPAL_DGNS_CD").isin(["I639"]) )'''
+    assert libraryCodes.get_hcpcs_values(condition) == {"G0406", "G0425"}
+    assert libraryCodes.get_hcpcs_values("not code (") == set()
+
+def test_a_prefix_on_an_hcpcs_column_is_not_read_as_icd(libraryCodes):
+    collector = libraryCodes.Collector("cms/x.py")
+    collector.visit(ast.parse('def add_xDgns(df):\n'
+                              '    return df.filter(F.col("HCPCS_CD").startswith("G04") | F.col("ICD_DGNS_CD1").startswith("G04"))'))
+    assert [(e[2], e[5]) for e in collector.entries] == [("startswith", "G04")]
 
 def test_no_code_outside_the_lists_read(collected):
     #a code list written in a form scripts/07_library_codes.py does not read would go unchecked

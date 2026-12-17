@@ -19,6 +19,9 @@ The lists are read off the source with ast, in the forms the library writes them
     - array_contains(col, "Z931"): an exact code
     - cms.comorbidities.get_codes("Glasheen2019"): prefixes (Quan2005 is not checked, it is written for WHO ICD-10)
 For the forms with no variable, the system is pcs in a function whose name ends in Prcdr and cm elsewhere.
+A string matched against an HCPCS column (F.col("HCPCS_CD").isin([...]), F.col("level1HCPCS_CD") == ..., also in the
+condition strings run with eval) is an HCPCS code, not ICD-10, even when shaped like one (G0406): neither read as a
+code list nor reported as a code outside them.
 '''
 import ast
 import csv
@@ -26,6 +29,7 @@ import importlib.util
 import os
 import re
 import sys
+import textwrap
 
 pathToRepo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 libraryFiles = (sorted(f"cms/{name}" for name in os.listdir(os.path.join(pathToRepo, "cms")) if name.endswith(".py")) +
@@ -78,6 +82,33 @@ def get_strings(node):
     '''The str constants under node, the literal parts of f-strings included.'''
     return [n for n in ast.walk(node) if isinstance(n, ast.Constant) and isinstance(n.value, str)]
 
+def is_hcpcs_column(node):
+    '''Whether node is F.col("...HCPCS...") (or col(...)), a column of HCPCS codes, eg HCPCS_CD or level1HCPCS_CD.'''
+    return (isinstance(node, ast.Call) and getattr(node.func, "attr", getattr(node.func, "id", "")) == "col"
+            and bool(node.args) and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str)
+            and "HCPCS" in node.args[0].value.upper())
+
+def get_hcpcs_strings(tree):
+    '''The ids of the str constants of tree matched against an HCPCS column: the arguments of a method called on one
+    (F.col("HCPCS_CD").isin([...]), .startswith(...)) and the other side of a comparison with one.'''
+    found = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and is_hcpcs_column(node.func.value):
+            found |= {id(c) for arg in node.args for c in get_strings(arg)}
+        elif isinstance(node, ast.Compare) and any(is_hcpcs_column(n) for n in [node.left, *node.comparators]):
+            found |= {id(c) for n in [node.left, *node.comparators] if not is_hcpcs_column(n) for c in get_strings(n)}
+    return found
+
+def get_hcpcs_values(text):
+    '''The HCPCS codes of a string that is itself code, eg a condition run with eval: the values get_hcpcs_strings finds
+    once it is parsed; none when it does not parse as an expression.'''
+    try:
+        tree = ast.parse(textwrap.dedent(text).strip(), mode="eval")
+    except (SyntaxError, ValueError):
+        return set()
+    ids = get_hcpcs_strings(tree)
+    return {c.value for c in get_strings(tree) if id(c) in ids}
+
 def get_docstrings(tree):
     '''The bare string statements (docstrings and the like), which hold codes only as text.'''
     return {id(n.value) for n in ast.walk(tree)
@@ -128,6 +159,11 @@ class Collector(ast.NodeVisitor):
     def visit_Call(self, node):
         name = getattr(node.func, "attr", getattr(node.func, "id", ""))
         args = node.args
+        #a call on an HCPCS column (the receiver of startswith, the first argument of a function) matches HCPCS codes
+        column = node.func.value if isinstance(node.func, ast.Attribute) and name == "startswith" else (args or [None])[0]
+        if is_hcpcs_column(column):
+            self.generic_visit(node)
+            return
         if name == "startswith" and args and isinstance(args[0], ast.Constant):
             self.add("startswith", self.system(), "prefix", args[0].value, args[0])
         elif name == "regexp_extract" and len(args) > 1 and isinstance(args[1], ast.Constant):
@@ -158,13 +194,15 @@ def collect():
         collector = Collector(path)
         collector.visit(tree)
         entries.update(collector.entries)
-        skipped = collector.used | get_docstrings(tree)
+        skipped = collector.used | get_docstrings(tree) | get_hcpcs_strings(tree)
         for constant in get_strings(tree):
             if id(constant) in skipped:
                 continue
-            #a whole string shaped like a code, or a quoted code inside a longer one (eg Spark SQL text)
+            #a whole string shaped like a code, or a quoted code inside a longer one (eg Spark SQL text), less the HCPCS
+            #codes of a condition string run with eval
+            hcpcs = get_hcpcs_values(constant.value) if len(constant.value) > 7 else set()
             tokens = [constant.value] + re.findall(r"""['"]([0-9A-Z]{3,7})['"]""", constant.value)
-            for token in tokens:
+            for token in [t for t in tokens if t not in hcpcs]:
                 comorbidity = path == "cms/comorbidities.py" and token.rstrip("X") in comorbidityCodes
                 if icdShape.match(token) and not comorbidity:
                     uncollected.append((path, constant.lineno, token))
