@@ -55,7 +55,7 @@ castLossAllowed = {("carLine", 2016): {"SRVC_CNT": 4},
                    ("hospBase", 2016): {"ORGNPINM": 1},
                    ("snfBase", 2015): {"ORGNPINM": 2, "AT_NPI": 1}}
 
-#claimTypePart -> schema columns allowed in some loaded years and not others (eg a J/K format difference)
+#claimTypePart -> schema columns allowed in some years on disk (2015 on) and not others (eg a J/K format difference)
 columnsMissingSomeYears = {}
 
 #the counts of bad values allowed per year loaded, the tests multiply them by the years of the run: the values the 2018-2019
@@ -79,6 +79,12 @@ quoteWrappedAllowed = {"npi": 350, "npiMedicareXw": 10}
 #is not dual as 'NA' in 2018-2019 (about 49 M beneficiaries a month), which mbsf.add_medicaidEver reads as not dual; 0.2%
 #of them have the state buy-in, test_dual_values reports it
 castLossAllowedValues = {"mbsf": {f"DUAL_{m:02d}": {"NA"} for m in range(1, 13)}}
+
+#(claimTypePart, year) of the files whose rows may differ from CMS's File Transfer Summary by at most
+#ftsRowCountTolerance (test_files.py): the CSV to parquet conversion of 2023 (02-write-parquet.ipynb) found the J format
+#files of 2015 of snf claims and revenue and of hha revenue off, all by under 0.2%
+ftsRowCountMismatch = {("snfBase", 2015), ("snfRevenue", 2015), ("hhaRevenue", 2015)}
+ftsRowCountTolerance = 0.002
 
 #(claimTypePart, year) of the files that store PROVIDER as a number (test_files.py), whose leading 0 cms.utilities.pad_zeros
 #restores, which test_provider_keeps_leading_zero checks

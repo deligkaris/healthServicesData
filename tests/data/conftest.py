@@ -1,6 +1,7 @@
 '''Fixtures of the data tests: the real datasets, loaded once per run with the library's own loaders.
 Skipped unless pytest runs with --run-data (see tests/conftest.py); at OSC run them with tests/data/run.py.'''
 import inspect
+import os
 import re
 import shutil
 
@@ -13,7 +14,7 @@ import cms.utilities as cmsUtilitiesF
 import cms.base as baseF
 import cms.mbsf as mbsfF
 from tests.data import snapshots
-from tests.data.checks import Metrics
+from tests.data.checks import Metrics, get_fts_row_counts
 
 metrics = Metrics()
 
@@ -23,6 +24,14 @@ def get_years(config):
 
 def get_cms_filenames(config):
     return cmsUtilitiesF.get_filenames(config.getoption("--cms-path"), *get_years(config))
+
+def get_cms_filenames_on_disk(config):
+    '''{claimTypePart: paths} of the files get_filenames lists from 2015, the last J format year, to the last year with
+    CMS data that exist, whatever --years loads: the checks that read only the parquet footers run on all of them.'''
+    filenames = cmsUtilitiesF.get_filenames(config.getoption("--cms-path"), cmsUtilitiesF.yearJKTransition - 1,
+                                            cmsUtilitiesF.yearMaxWithCMSData)
+    onDisk = {k: [path for path in paths if os.path.exists(path)] for k, paths in filenames.items()}
+    return {k: paths for k, paths in onDisk.items() if paths}
 
 def get_data_paths(config):
     '''The pathToData and pathToAHAData passed to get_data: the options, else get_data's own defaults.'''
@@ -43,7 +52,8 @@ def pytest_generate_tests(metafunc):
     config = metafunc.config
     if not config.getoption("--run-data"):
         #the tests are skipped, one placeholder case each keeps them reported as skipped
-        for name in ["cmsFile", "claimTypePart", "baseClaimTypePart", "externalSource", "sourcePath"]:
+        for name in ["cmsFile", "claimTypePart", "baseClaimTypePart", "externalSource", "sourcePath", "cmsFileOnDisk",
+                     "claimTypePartOnDisk"]:
             if name in metafunc.fixturenames:
                 metafunc.parametrize(name, [None], ids=["skipped"])
         return
@@ -55,6 +65,13 @@ def pytest_generate_tests(metafunc):
         metafunc.parametrize("claimTypePart", list(cmsFilenames))
     if "baseClaimTypePart" in metafunc.fixturenames:
         metafunc.parametrize("baseClaimTypePart", [k for k in cmsFilenames if k.endswith("Base")])
+    if {"cmsFileOnDisk", "claimTypePartOnDisk"} & set(metafunc.fixturenames):
+        onDisk = get_cms_filenames_on_disk(config)
+        if "cmsFileOnDisk" in metafunc.fixturenames:
+            files = [(k, get_file_year(path), path) for k, paths in onDisk.items() for path in paths]
+            metafunc.parametrize("cmsFileOnDisk", files, ids=[f"{k}-{year}" for k, year, _ in files])
+        if "claimTypePartOnDisk" in metafunc.fixturenames:
+            metafunc.parametrize("claimTypePartOnDisk", list(onDisk.items()), ids=list(onDisk))
     externalFilenames = get_external_filenames(config)
     if "externalSource" in metafunc.fixturenames:
         metafunc.parametrize("externalSource", list(externalFilenames))
@@ -118,6 +135,15 @@ def cmsFilenames(request):
 @pytest.fixture(scope="session")
 def externalFilenames(request):
     return get_external_filenames(request.config)
+
+@pytest.fixture(scope="session")
+def ftsRowCounts(request):
+    '''checks.get_fts_row_counts of --fts-path (default <--cms-path>/fts); the tests that take it skip when the folder
+    does not exist.'''
+    folder = request.config.getoption("--fts-path") or request.config.getoption("--cms-path") + "/fts"
+    if not os.path.isdir(folder):
+        pytest.skip(f"no File Transfer Summaries at {folder} (--fts-path)")
+    return get_fts_row_counts(folder)
 
 @pytest.fixture(scope="session")
 def externalData(spark, request, years):

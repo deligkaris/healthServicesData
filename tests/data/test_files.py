@@ -10,7 +10,8 @@ import cms.utilities as cmsUtilitiesF
 from cms.schemas import schemas
 from cms.longToShortXW import longToShortXW
 from tests.data.checks import get_counts
-from tests.data.thresholds import castLossAllowed, castLossAllowedValues, columnsMissingSomeYears, providerStoredAsNumber
+from tests.data.thresholds import (castLossAllowed, castLossAllowedValues, columnsMissingSomeYears, ftsRowCountMismatch,
+                                   ftsRowCountTolerance, providerStoredAsNumber)
 
 #the DUAL_01-DUAL_12 values mbsf.add_medicaidEver counts as a dual month
 dualCodes = (1, 2, 3, 4, 5, 6, 8)
@@ -31,8 +32,22 @@ def test_file_has_rows(spark, cmsFile):
     assert os.path.exists(path), f"{path} missing"
     assert spark.read.parquet(path).head(1), f"{path} has no rows"
 
-def test_long_names_have_a_crosswalk(spark, cmsFile):
+def test_rows_match_the_fts(spark, cmsFile, ftsRowCounts):
+    #CMS's File Transfer Summary gives each file's row count as delivered: a file that lost or gained rows on the way to
+    #parquet differs (02-write-parquet.ipynb found three of 2015 off); count() reads the parquet footers
     (claimTypePart, year, path) = cmsFile
+    key = (re.sub(r"_\d{4}$", "", os.path.basename(path.rstrip("/")).removesuffix(".parquet")).lower(), year)
+    assert key in ftsRowCounts, f"{path}: no File Transfer Summary for {key}, eg of those found: {sorted(ftsRowCounts)[:5]}"
+    (expected, rows) = (ftsRowCounts[key], spark.read.parquet(path).count())
+    allowed = expected * ftsRowCountTolerance if (claimTypePart, year) in ftsRowCountMismatch else 0
+    assert abs(rows - expected) <= allowed, (f"{claimTypePart} {year}: {rows} rows, the File Transfer Summary {expected} "
+                                             f"({(rows - expected) / max(expected, 1):+.4%})")
+
+#the column checks read only the parquet footers, so they run on every file from 2015 on (cmsFileOnDisk, conftest.py),
+#the J format files of 2015 among them, whatever --years loads
+
+def test_long_names_have_a_crosswalk(spark, cmsFileOnDisk):
+    (claimTypePart, year, path) = cmsFileOnDisk
     columns = spark.read.parquet(path).columns
     if "DESY_SORT_KEY" not in columns:
         return
@@ -40,20 +55,21 @@ def test_long_names_have_a_crosswalk(spark, cmsFile):
     unmapped = sorted(set(columns) - set(longToShortXW[claimTypePart]))
     assert not unmapped, f"{claimTypePart} {year}: {len(unmapped)} long names not in longToShortXW, eg {unmapped[:5]}"
 
-def test_columns_are_in_schema(spark, cmsFile):
+def test_columns_are_in_schema(spark, cmsFileOnDisk):
     #enforce_schema keeps only the schema's columns, so any other column is dropped without a word; after
     #rename_long_names, as read_and_prep_dataframe reads it (carLine's LINE_NUM of 2018-2019 is CLM_LN)
-    (claimTypePart, year, path) = cmsFile
+    (claimTypePart, year, path) = cmsFileOnDisk
     (claimType, claimPart) = cmsUtilitiesF.get_claimType_claimPart(claimTypePart)
     named = cmsUtilitiesF.rename_long_names(read_named(spark, claimTypePart, path), claimType, claimPart)
     extra = sorted(set(named.columns) - set(schemas[claimTypePart].fieldNames()))
     assert not extra, f"{claimTypePart} {year}: {len(extra)} columns not in schemas, dropped on read: {extra[:10]}"
 
-def test_columns_present_every_year(spark, cmsFilenames, claimTypePart):
-    #unionByName(allowMissingColumns=True) fills a column a year's file lacks with nulls, for every claim of that year
-    paths = cmsFilenames[claimTypePart]
+def test_columns_present_every_year(spark, claimTypePartOnDisk):
+    #unionByName(allowMissingColumns=True) fills a column a year's file lacks with nulls, for every claim of that year;
+    #over every year on disk, so a column of the K format (2016 on) the J files of 2015 lack shows too
+    (claimTypePart, paths) = claimTypePartOnDisk
     if len(paths) < 2:
-        pytest.skip("one year loaded")
+        pytest.skip("one year on disk")
     schemaColumns = set(schemas[claimTypePart].fieldNames())
     columns = {path: set(read_named(spark, claimTypePart, path).columns) & schemaColumns for path in paths}
     allColumns = set.union(*columns.values())

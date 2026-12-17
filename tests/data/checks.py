@@ -1,5 +1,8 @@
 '''Helpers the data tests share: each measures one property of a dataframe and returns numbers plus a few examples,
 so a failure message fits on one line.'''
+import os
+import re
+
 import pyspark.sql.functions as F
 
 from tests.data.thresholds import get_floor
@@ -15,6 +18,23 @@ class Metrics:
     def add(self, check, key, year, value, floor=None):
         self.rows.append((check, key, year, value, floor))
         return value
+
+def get_fts_row_counts(folder):
+    '''{(file name less its year, year): rows} of CMS's File Transfer Summaries in folder, eg ("hha_claimsk", 2019), and
+    ("mbsf", 2019) for the mbsf, whose second name part is lds: the number ending the line that holds "Exact File
+    Quantity (Rows):". A .fts file without that line is left out.'''
+    counts = {}
+    for name in os.listdir(folder):
+        match = re.fullmatch(r"([A-Za-z]+)_([A-Za-z]+)_(.*)_(\d{4})\.fts", name)
+        if not match:
+            continue
+        (kind, part, _, year) = match.groups()
+        key = kind.lower() if part.lower() == "lds" else f"{kind}_{part}".lower()
+        with open(os.path.join(folder, name), encoding="latin-1") as f:
+            rows = [line.split()[-1].replace(",", "") for line in f if "Exact File Quantity (Rows):" in line]
+        if rows:
+            counts[(key, int(year))] = int(rows[0])
+    return counts
 
 def get_duplicate_keys(df, keys):
     '''Returns how many key values sit on more than one row of df, and a few of them.'''
