@@ -246,8 +246,8 @@ def test_optimizing_get_transfers_stays_quick(cmsData):
 def test_line_flags_on_the_loaded_lines(cmsData):
     line = cmsData["carLine"].first()
     assert (line["level1HCPCS_CD"], line["allowed"]) == (99213, 1)
-    flagged = lineF.get_line_summary(lineF.add_pcpOpVisit(cmsData["carLine"], inClaim=True))
-    assert [(r["CLAIMNO"], r["pcpOpVisit"]) for r in flagged.collect()] == [(63, 1)]
+    flagged = lineF.get_line_summary(lineF.add_pcpOfficeEmService(cmsData["carLine"], inClaim=True))
+    assert [(r["CLAIMNO"], r["pcpOfficeEmService"]) for r in flagged.collect()] == [(63, 1)]
 
 #the rules the data tests check, here on the columns the code really produces
 

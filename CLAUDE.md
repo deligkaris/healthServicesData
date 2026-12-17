@@ -62,7 +62,7 @@ Function names encode their behavior:
 - **`add_x_info(df)`** -- adds multiple columns (use `printSchema()` to see what was added)
 - **`get_x()`** -- returns `x` without modifying input DataFrames
 - **`add_x(df, inClaim=True/False)`** -- revenue/line functions: `inClaim=True` adds both `x` and `xInClaim` columns; `inClaim=False` adds only `x`
-- **Complex names like `add_pcpHomeVisit`** -- imply AND condition (pcp AND home visit)
+- **Complex names like `add_pcpHomeEmService`** -- imply AND condition (pcp AND home E/M service)
 
 ### Single vs Multiple DataFrame Arguments
 

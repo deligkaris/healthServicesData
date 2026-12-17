@@ -11,7 +11,7 @@ import cms.revenue as revenueF
 import cms.line as lineF
 import cms.comorbidities as comorbiditiesF
 from utilities import icd10Day
-from tests.data.checks import get_counts, get_examples, check_rates
+from tests.data.checks import get_counts, get_examples, check_rates, examplesShown
 from tests.data.thresholds import keyFormatExceptions, icdFormatExceptions, prevalenceYearRatio
 
 ccn = r"^[0-9A-Z]{6}$"
@@ -53,8 +53,41 @@ ipFlags = ["ishStroke", "ichStroke", "tiaStroke", "septicShock", "shockDgns", "a
            "acuteNeurologicalFailure", "coagulopathy", "acuteHepaticInjuryFailure", "acuteRenalInjuryFailure",
            "acidosis", "imv", "ecmo", "rrt", "endoscopy", "intubation", "tracheostomy", "peg", "parkinsons"]
 revenueFlags = {"ipRevenue": ["ed", "icu", "mri", "ct"], "opRevenue": ["ed", "mri", "ct", "echo"]}
-lineFlags = ["pcp", "neurology", "neuropsychiatry", "geriatric", "opVisit", "alfVisit", "homeVisit", "ct", "mri",
-             "nptesVisit"]
+lineFlags = ["pcp", "neurology", "neuropsychiatry", "geriatric", "officeEmService", "hospitalEmService",
+             "domiciliaryEmService", "homeEmService", "ct", "mri", "nptesService"]
+
+#the national place of service code set and the year each code took effect, None for the codes in effect on and before
+#January 1, 2003, which the manual gives no date: Medicare Claims Processing Manual, Chapter 26, section 10.5, PDF pages
+#22-31 (Rev. 14466), https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/clm104c26.pdf
+placeOfServiceCodes = {"01": 2005, "02": 2017, "03": 2003, "04": 2003, "05": 2003, "06": 2003, "07": 2003, "08": 2003,
+                       "09": 2006, "10": 2022, "11": None, "12": None, "13": 2003, "14": 2003, "15": 2003, "16": 2008,
+                       "17": 2010, "18": 2013, "19": 2016, "20": 2003, "21": None, "22": None, "23": None, "24": None,
+                       "25": None, "26": None, "27": 2023, "31": None, "32": None, "33": None, "34": None, "41": None,
+                       "42": None, "49": 2003, "50": None, "51": None, "52": None, "53": None, "54": None, "55": None,
+                       "56": None, "57": 2003, "58": 2020, "60": None, "61": None, "62": None, "65": None, "66": None,
+                       "71": None, "72": None, "81": None, "99": None}
+
+def code_range(first, last):
+    return [str(code) for code in range(first, last + 1)]
+
+#(name, HCPCS codes, the places of service CMS ties them to): Medicare Claims Processing Manual, Chapter 12, PDF pages of
+#Rev. 13753, https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/clm104c12.pdf, unless noted
+placeOfServiceExpected = [
+    #section 30.6.11, p54
+    ("ed", code_range(99281, 99285), ["23"]),
+    #section 30.6.9, p46-52; inpatient only before 2023, when observation care joined these codes
+    ("inpatient", code_range(99221, 99223) + code_range(99231, 99233) + code_range(99238, 99239), ["21"]),
+    #section 30.6.12, p56
+    ("criticalCare", code_range(99291, 99292), ["21", "23"]),
+    #"apply only to the specific 2-digit POS 12 (Home)", the 2020 edition (Rev. 4339), section 30.6.14, p81,
+    #https://www.cms.gov/sites/default/files/2020-05/clm104c12_0.pdf
+    ("home", code_range(99341, 99345) + code_range(99347, 99350), ["12"]),
+    #section 30.6.14, p67
+    ("domiciliary", code_range(99324, 99328) + code_range(99334, 99337), ["13", "14", "33", "55"]),
+    #section 30.6.7, p41, office or other outpatient (on and off campus outpatient hospital, Chapter 26 section 10.5)
+    ("office", code_range(99201, 99205) + code_range(99211, 99215), ["11", "19", "22"]),
+    #"must be billed with POS 02", section 190.3.2, p171; POS 02 starts in 2017 (Chapter 26), so 2016 shows what came before
+    ("telehealthConsult", ["G0406", "G0407", "G0408", "G0425", "G0426", "G0427"], ["02"])]
 
 def by_col(claimTypePart):
     return "RFRNC_YR" if claimTypePart == "mbsf" else "THRU_DT_YEAR"
@@ -146,6 +179,36 @@ def test_tested_values_occur(cmsRaw, yearList, part, column, values, where):
     never = {r[by]: [groups[i] for i in range(len(groups)) if not r[f"g{i}"]] for r in rows}
     never = {year: g for year, g in never.items() if g}
     assert not never, f"{part}.{column} never equals, by year: {never} (tested in {where})"
+
+def test_place_of_service_valid(cmsRaw, metricsTable):
+    #no code reads PLCSRVC yet; the stay flags and the home and domiciliary services are to be told apart by it
+    df = cmsRaw["carLine"]
+    pos = F.col("PLCSRVC")
+    valid = F.coalesce(reduce(lambda x, y: x | y,
+                              [(pos == code) & (F.lit(True) if start is None else F.col("THRU_DT_YEAR") >= start)
+                               for code, start in placeOfServiceCodes.items()]),
+                       F.lit(False))
+    rows = (df.groupBy("THRU_DT_YEAR")
+              .agg(F.avg(valid.cast("int")).alias("valid"), F.avg(pos.isNull().cast("int")).alias("null"))
+              .collect())
+    for r in rows:
+        metricsTable.add("place of service null", "carLine", r["THRU_DT_YEAR"], r["null"])
+    #the most common values that are no code in force, so a low rate shows what the file holds instead (eg "2" for "02")
+    for r in (df.filter(pos.isNotNull() & ~valid).groupBy("PLCSRVC").count()
+                .orderBy(F.desc("count")).limit(examplesShown).collect()):
+        metricsTable.add("place of service invalid", r["PLCSRVC"], None, r["count"])
+    check_rates(metricsTable, "place of service valid", "carLine", {r["THRU_DT_YEAR"]: r["valid"] for r in rows})
+
+@pytest.mark.parametrize("name, codes, places", placeOfServiceExpected, ids=[n for n, _, _ in placeOfServiceExpected])
+def test_place_of_service_matches_hcpcs(cmsRaw, metricsTable, name, codes, places):
+    #from March 1, 2020 to the end of the public health emergency, telehealth was billed with the place of service of an
+    #in person visit and modifier 95, MLN Matters SE20011 (revised May 12, 2023), p9,
+    #https://www.cms.gov/files/document/se20011.pdf, which may move the rates of 2020-2022
+    rows = (cmsRaw["carLine"].filter(F.col("HCPCS_CD").isin(codes))
+            .groupBy("THRU_DT_YEAR")
+            .agg(F.avg(F.coalesce(F.col("PLCSRVC").isin(places), F.lit(False)).cast("int")).alias("rate"))
+            .collect())
+    check_rates(metricsTable, "place of service matches hcpcs", name, {r["THRU_DT_YEAR"]: r["rate"] for r in rows})
 
 def test_ip_flag_prevalence(cmsRaw):
     df = baseF.add_prcdrCodeAll(baseF.add_dgnsCodeAll(icd10_claims(cmsRaw["ipBase"])))

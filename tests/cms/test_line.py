@@ -33,8 +33,13 @@ def visit(specialtyCode, code, year=2018):
 flags = {
     "pcp": (specialty("01", "08", "11"), specialty("00", "02", "07", "09", "10", "12", None)),
     "pcpFromTaxonomy": (taxonomy("207Q00000X", "208D00000X", "207R00000X"), taxonomy("207QG0300X", "2084N0400X", None)),
-    "alfVisit": (hcpcs("99324", "99328", "99334", "99338"), hcpcs("99323", "99329", "99333", "99339", None)),
-    "opVisit": (hcpcs("99201", "99205", "99211", "99215"), hcpcs("99200", "99206", "99210", "99216", None)),
+    "domiciliaryEmService": (hcpcs("99324", "99328", "99334", "99338"), hcpcs("99323", "99329", "99333", "99339", None)),
+    "officeEmService": (hcpcs("99201", "99205", "99211", "99215"), hcpcs("99200", "99206", "99210", "99216", None)),
+    #99220 and 99224 are observation care, G0405 an EKG read, the other misses are no code or not E/M
+    "hospitalEmService": (hcpcs("99221", "99223", "99231", "99236", "99238", "99239", "99251", "99255", "99281", "99285",
+                                "99291", "99292", "G0406", "G0408", "G0425", "G0427"),
+                          hcpcs("99220", "99224", "99230", "99237", "99240", "99250", "99256", "99280", "99286", "99290",
+                                "99293", "G0405", "G0409", "G0424", "G0428", "99213", None)),
     "neurology": (specialty("13"), specialty("12", "14", None)),
     "neurologyFromTaxonomy": (taxonomy("2084N0400X"), taxonomy("2084B0040X", None)),
     "neuropsychiatry": (specialty("62", "68", "86"), specialty("61", "63", "67", "69", "85", "87", None)),
@@ -44,18 +49,18 @@ flags = {
     "ct": (hcpcs("70450", "70460", "70470"), hcpcs("70449", "70451", "70471", None)),
     #70552 (MRI brain with contrast) is left out here and 99341 (home visit) below: the code excludes both, which may be a gap
     "mri": (hcpcs("70551", "70553"), hcpcs("70550", "70554", None)),
-    "homeVisit": (hcpcs("99342", "99350"), hcpcs("99340", "99351", None)),
+    "homeEmService": (hcpcs("99342", "99350"), hcpcs("99340", "99351", None)),
     #the neuropsychological testing codes changed in 2019, 96116 is in both sets
-    "nptesVisit": (hcpcs("96116", "96118", "96119") + hcpcs("96116", "96121", "96132", "96133", "96136", "96137", "96138", "96139",
+    "nptesService": (hcpcs("96116", "96118", "96119") + hcpcs("96116", "96121", "96132", "96133", "96136", "96137", "96138", "96139",
                                                             year=2019),
                    hcpcs("96115", "96121", "96132") + hcpcs("96118", "96119", "96140", year=2019)),
-    "neurologyOpVisit": ([visit("13", "99213")], [visit("13", "99342"), visit("14", "99213")]),
-    "pcpOpVisit": ([visit("11", "99213")], [visit("11", "99342"), visit("13", "99213")]),
-    "pcpHomeVisit": ([visit("11", "99342")], [visit("11", "99213"), visit("13", "99342")]),
-    "pcpAlfVisit": ([visit("11", "99324")], [visit("11", "99213"), visit("13", "99324")]),
-    "geriatricOpVisit": ([visit("38", "99213")], [visit("38", "99342"), visit("13", "99213")]),
-    "neuropsychiatryOpVisit": ([visit("62", "99213")], [visit("62", "99342"), visit("13", "99213")]),
-    "neuropsychiatryNptesVisit": ([visit("62", "96132", 2019)], [visit("62", "99213", 2019), visit("13", "96132", 2019)])}
+    "neurologyOfficeEmService": ([visit("13", "99213")], [visit("13", "99342"), visit("14", "99213")]),
+    "pcpOfficeEmService": ([visit("11", "99213")], [visit("11", "99342"), visit("13", "99213")]),
+    "pcpHomeEmService": ([visit("11", "99342")], [visit("11", "99213"), visit("13", "99342")]),
+    "pcpDomiciliaryEmService": ([visit("11", "99324")], [visit("11", "99213"), visit("13", "99324")]),
+    "geriatricOfficeEmService": ([visit("38", "99213")], [visit("38", "99342"), visit("13", "99213")]),
+    "neuropsychiatryOfficeEmService": ([visit("62", "99213")], [visit("62", "99342"), visit("13", "99213")]),
+    "neuropsychiatryNptesService": ([visit("62", "96132", 2019)], [visit("62", "99213", 2019), visit("13", "96132", 2019)])}
 
 def add_flag(column):
     return getattr(lineF, f"add_{column}")
@@ -126,7 +131,7 @@ def test_line_summary_has_one_row_per_claim(spark):
     key = {"DSYSRTKY": 1, "CLAIMNO": 1, "THRU_DT": 20180101}
     lines = make_lines(spark, [{**key, **visit("11", "99342")}, {**key, **visit("13", "99213")},
                                {**key, **visit("13", "99342"), "THRU_DT": 20190101}])
-    lines = lineF.add_opVisit(lineF.add_pcp(lines, inClaim=True), inClaim=True)
+    lines = lineF.add_officeEmService(lineF.add_pcp(lines, inClaim=True), inClaim=True)
     summary = lineF.get_line_summary(lines)
-    assert set(summary.columns) == {"DSYSRTKY", "CLAIMNO", "THRU_DT", "pcp", "opVisit"}
-    assert sorted((r["THRU_DT"], r["pcp"], r["opVisit"]) for r in summary.collect()) == [(20180101, 1, 1), (20190101, 0, 0)]
+    assert set(summary.columns) == {"DSYSRTKY", "CLAIMNO", "THRU_DT", "pcp", "officeEmService"}
+    assert sorted((r["THRU_DT"], r["pcp"], r["officeEmService"]) for r in summary.collect()) == [(20180101, 1, 1), (20190101, 0, 0)]

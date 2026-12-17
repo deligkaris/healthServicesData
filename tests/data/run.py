@@ -26,8 +26,8 @@ import pytest
 import stalls
 
 ################
-yearInitial = 2018 #set the years to test
-yearFinal = 2019
+yearInitial = 2019 #set the years to test
+yearFinal = 2020
 ################
 pathToAHAData = '/users/PAS2164/deligkaris/DATA/AHA' #the complete AHA data, see sepsis-transfers.py
 pathTmp = '/users/PAS2164/deligkaris/DATA/TMP/dataTests' #the enricher tests' sampled data, removed at the end

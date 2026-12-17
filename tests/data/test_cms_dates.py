@@ -89,3 +89,22 @@ def test_hha_start_date_filled(cmsRaw, metricsTable):
             .agg(F.avg(F.col("HHSTRTDT").isNotNull().cast("int")).alias("rate"))
             .collect())
     check_rates(metricsTable, "HHSTRTDT filled", "hhaBase", {r["THRU_DT_YEAR"]: r["rate"] for r in rows})
+
+def test_line_date(cmsRaw, metricsTable):
+    #EXPNSDT2, the last expense date of a carrier line, is to date a line inside a stay, and the claim's THRU_DT when it
+    #cannot; no code reads it yet. The share equal to THRU_DT shows how much the line date adds to the claim's
+    text = F.col("EXPNSDT2").cast("string")
+    valid = (text.rlike(r"^\d{8}$")
+             & F.make_date(text.substr(1, 4).cast("int"), text.substr(5, 2).cast("int"), text.substr(7, 2).cast("int"))
+                .isNotNull())
+    rows = (cmsRaw["carLine"].groupBy("THRU_DT_YEAR")
+            .agg(F.avg(F.coalesce(valid, F.lit(False)).cast("int")).alias("valid"),
+                 F.avg(F.when(valid, (F.col("EXPNSDT2") <= F.col("THRU_DT")).cast("int"))).alias("onOrBefore"),
+                 F.avg(F.when(valid, (F.col("EXPNSDT2") == F.col("THRU_DT")).cast("int"))).alias("equal"))
+            .collect())
+    for r in rows:
+        metricsTable.add("line date = through", "carLine", r["THRU_DT_YEAR"], r["equal"])
+    check_rates(metricsTable, "line date valid", "carLine", {r["THRU_DT_YEAR"]: r["valid"] for r in rows})
+    #a year with no valid line date has no share to check here, its valid rate above is 0
+    check_rates(metricsTable, "line date <= through", "carLine",
+                {r["THRU_DT_YEAR"]: r["onOrBefore"] for r in rows if r["onOrBefore"] is not None})

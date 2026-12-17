@@ -58,31 +58,81 @@ def add_pcpFromTaxonomy(lineDF, inClaim=False):
 
     return lineDF
 
-def add_alfVisit(lineDF, inClaim=False): #alf: assisted living facility
+def add_domiciliaryEmService(lineDF, inClaim=False):
+    '''Domiciliary, rest home or custodial care E/M services (assisted living facilities, group homes): CPT 99324-99328
+    (new patient) and 99334-99338 (established patient).
+    Source: Medicare Claims Processing Manual, Chapter 12, section 30.6.14, page 67 (Rev. 13753, issued 05-07-26),
+    https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/clm104c12.pdf
+    The codes were deleted on January 1, 2023, when these services joined the home services 99341-99350 (same page).'''
 
-    alfVisitCond = '''( ((F.col("level1HCPCS_CD")>=99324)&(F.col("level1HCPCS_CD")<=99328)) |
-                        ((F.col("level1HCPCS_CD")>=99334)&(F.col("level1HCPCS_CD")<=99338)) )'''
+    #99338 is no code (in no PFS relative value file 2016-2022, the manual's range ends at 99337), so it flags nothing
+    domiciliaryEmServiceCond = '''( ((F.col("level1HCPCS_CD")>=99324)&(F.col("level1HCPCS_CD")<=99328)) |
+                                  ((F.col("level1HCPCS_CD")>=99334)&(F.col("level1HCPCS_CD")<=99338)) )'''
 
     if (inClaim):
         eachClaim = Window.partitionBy(["DSYSRTKY","CLAIMNO","THRU_DT"])
-        lineDF = (lineDF.withColumn("alfVisit", F.when( eval(alfVisitCond), 1).otherwise(0))
-                        .withColumn("alfVisitInClaim", F.max(F.col("alfVisit")).over(eachClaim)))
+        lineDF = (lineDF.withColumn("domiciliaryEmService", F.when( eval(domiciliaryEmServiceCond), 1).otherwise(0))
+                        .withColumn("domiciliaryEmServiceInClaim", F.max(F.col("domiciliaryEmService")).over(eachClaim)))
     else:
-        lineDF = lineDF.withColumn("alfVisit", F.when( eval(alfVisitCond), 1).otherwise(0))
+        lineDF = lineDF.withColumn("domiciliaryEmService", F.when( eval(domiciliaryEmServiceCond), 1).otherwise(0))
 
     return lineDF
 
-def add_opVisit(lineDF, inClaim=False):
+def add_officeEmService(lineDF, inClaim=False):
+    '''Office/outpatient E/M visits: CPT 99201-99205 (new patient) and 99211-99215 (established patient).
+    Source: Medicare Claims Processing Manual, Chapter 12, section 30.6.7, page 41 (Rev. 13753, issued 05-07-26),
+    https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/clm104c12.pdf
+    The manual lists 99202-99215 because 99201 was deleted on January 1, 2021 (CMS fact sheet, January 11, 2021,
+    page 1, https://www.cms.gov/files/document/physician-fee-schedule-pfs-payment-officeoutpatient-evaluation-and-management-em-visits-fact-sheet.pdf);
+    99201 is kept for the claims of 2020 and before. 99206-99210 do not exist.'''
 
-    opVisitCond = '''( ((F.col("level1HCPCS_CD")>=99201)&(F.col("level1HCPCS_CD")<=99205)) |
+    officeEmServiceCond = '''( ((F.col("level1HCPCS_CD")>=99201)&(F.col("level1HCPCS_CD")<=99205)) |
                      ((F.col("level1HCPCS_CD")>=99211)&(F.col("level1HCPCS_CD")<=99215)) )'''
 
     if (inClaim):
         eachClaim = Window.partitionBy(["DSYSRTKY","CLAIMNO","THRU_DT"])
-        lineDF = (lineDF.withColumn("opVisit", F.when( eval(opVisitCond), 1).otherwise(0))
-                        .withColumn("opVisitInClaim", F.max(F.col("opVisit")).over(eachClaim)))
+        lineDF = (lineDF.withColumn("officeEmService", F.when( eval(officeEmServiceCond), 1).otherwise(0))
+                        .withColumn("officeEmServiceInClaim", F.max(F.col("officeEmService")).over(eachClaim)))
     else:
-        lineDF = lineDF.withColumn("opVisit", F.when( eval(opVisitCond), 1).otherwise(0))
+        lineDF = lineDF.withColumn("officeEmService", F.when( eval(officeEmServiceCond), 1).otherwise(0))
+
+    return lineDF
+
+def add_hospitalEmService(lineDF, inClaim=False):
+    '''Hospital inpatient, emergency department, critical care and inpatient/ED telehealth consultation E/M services.
+    Source: Medicare Claims Processing Manual, Chapter 12 (Rev. 13753, issued 05-07-26), PDF pages,
+    https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/clm104c12.pdf
+      99221-99223, 99234-99236  initial hospital care, admitted and discharged the same day, section 30.6.9.1, p48-49
+      99231-99233, 99238-99239  subsequent hospital care, discharge day management, section 30.6.9.2, p52
+      99251-99255               inpatient consultations, section 30.6.10, p53
+      99281-99285               emergency department visits, section 30.6.11, p54, and p56
+      99291-99292               critical care, section 30.6.12, p56
+      G0425-G0427               ED or initial inpatient telehealth consultations, section 190.3.2, p170-171
+      G0406-G0408               follow-up inpatient telehealth consultations, section 190.3.3, p171-172'''
+
+    #every code is in the PFS relative value file of each year 2016-2022 (January releases, cms.gov), 99251-99255 with
+    #status I: not recognized for Medicare payment since 2010 (p53), consultants bill 99221-99223 instead, kept because a
+    #denied line still shows the service was done
+    #a physician the ED physician asks to see the patient bills an ED code (p56), so the office/outpatient codes
+    #99202-99215 (officeEmService) are left out
+    #left out: observation care 99217-99220 and 99224-99226 (the patient is still an outpatient), the prolonged service
+    #add-ons (they come with a base code), e-consults 99446-99452 (no service to the patient), 99499, and the critical
+    #care telehealth consultations G0508-G0509 (from 2017, not in Chapter 12)
+    #the G codes have a letter, so their level1HCPCS_CD is null and they are matched on HCPCS_CD
+    hospitalEmServiceCond = '''( ((F.col("level1HCPCS_CD")>=99221)&(F.col("level1HCPCS_CD")<=99223)) |
+                               ((F.col("level1HCPCS_CD")>=99231)&(F.col("level1HCPCS_CD")<=99236)) |
+                               ((F.col("level1HCPCS_CD")>=99238)&(F.col("level1HCPCS_CD")<=99239)) |
+                               ((F.col("level1HCPCS_CD")>=99251)&(F.col("level1HCPCS_CD")<=99255)) |
+                               ((F.col("level1HCPCS_CD")>=99281)&(F.col("level1HCPCS_CD")<=99285)) |
+                               ((F.col("level1HCPCS_CD")>=99291)&(F.col("level1HCPCS_CD")<=99292)) |
+                               F.col("HCPCS_CD").isin(["G0406","G0407","G0408","G0425","G0426","G0427"]) )'''
+
+    if (inClaim):
+        eachClaim = Window.partitionBy(["DSYSRTKY","CLAIMNO","THRU_DT"])
+        lineDF = (lineDF.withColumn("hospitalEmService", F.when( eval(hospitalEmServiceCond), 1).otherwise(0))
+                        .withColumn("hospitalEmServiceInClaim", F.max(F.col("hospitalEmService")).over(eachClaim)))
+    else:
+        lineDF = lineDF.withColumn("hospitalEmService", F.when( eval(hospitalEmServiceCond), 1).otherwise(0))
 
     return lineDF
 
@@ -167,31 +217,31 @@ def add_geriatricFromTaxonomy(lineDF, inClaim=False):
 
     return lineDF
 
-def add_neurologyOpVisit(lineDF, inClaim=False):
+def add_neurologyOfficeEmService(lineDF, inClaim=False):
 
     lineDF = add_neurology(lineDF, inClaim=False)
-    lineDF = add_opVisit(lineDF, inClaim=False)
+    lineDF = add_officeEmService(lineDF, inClaim=False)
 
     if (inClaim):
         eachClaim = Window.partitionBy(["DSYSRTKY","CLAIMNO","THRU_DT"])
-        lineDF = (lineDF.withColumn("neurologyOpVisit", F.col("neurology")*F.col("opVisit"))
-                        .withColumn("neurologyOpVisitInClaim", F.max(F.col("neurologyOpVisit")).over(eachClaim)))
+        lineDF = (lineDF.withColumn("neurologyOfficeEmService", F.col("neurology")*F.col("officeEmService"))
+                        .withColumn("neurologyOfficeEmServiceInClaim", F.max(F.col("neurologyOfficeEmService")).over(eachClaim)))
     else:
-        lineDF = lineDF.withColumn("neurologyOpVisit", F.col("neurology")*F.col("opVisit"))
+        lineDF = lineDF.withColumn("neurologyOfficeEmService", F.col("neurology")*F.col("officeEmService"))
                                 
     return lineDF
 
-def add_pcpOpVisit(lineDF, inClaim=False):
+def add_pcpOfficeEmService(lineDF, inClaim=False):
 
     lineDF = add_pcp(lineDF)
-    lineDF = add_opVisit(lineDF)
+    lineDF = add_officeEmService(lineDF)
 
     if (inClaim):
         eachClaim = Window.partitionBy(["DSYSRTKY","CLAIMNO","THRU_DT"])
-        lineDF = (lineDF.withColumn("pcpOpVisit", F.col("pcp")*F.col("opVisit"))
-                        .withColumn("pcpOpVisitInClaim", F.max(F.col("pcpOpVisit")).over(eachClaim))) 
+        lineDF = (lineDF.withColumn("pcpOfficeEmService", F.col("pcp")*F.col("officeEmService"))
+                        .withColumn("pcpOfficeEmServiceInClaim", F.max(F.col("pcpOfficeEmService")).over(eachClaim))) 
     else:
-        lineDF = lineDF.withColumn("pcpOpVisit", F.col("pcp")*F.col("opVisit"))
+        lineDF = lineDF.withColumn("pcpOfficeEmService", F.col("pcp")*F.col("officeEmService"))
 
     return lineDF
 
@@ -210,7 +260,8 @@ def add_ct(lineDF, inClaim=False):
 
 def add_mri(lineDF, inClaim=False):
 
-    #possible bug, not yet checked on cms.gov: 70552 (MRI brain with contrast) is missing, while add_ct has all 3 head codes
+    #possible bug: 70552 (MRI brain with contrast) is missing, while add_ct has all 3 head codes; 70552 is in every PFS
+    #relative value file 2016-2022 (checked on cms.gov 12/2026), not yet decided
     mriCond = 'F.col("level1HCPCS_CD").isin([70551,70553])'
 
     if (inClaim):
@@ -222,22 +273,28 @@ def add_mri(lineDF, inClaim=False):
 
     return lineDF
 
-def add_homeVisit(lineDF, inClaim=False):
+def add_homeEmService(lineDF, inClaim=False):
+    '''Home E/M services: CPT 99342-99350.
+    Source: Medicare Claims Processing Manual, Chapter 12, section 30.6.14 "Home or Residence Services (Codes 99341 -
+    99350)", page 66 (Rev. 13753, issued 05-07-26), https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/clm104c12.pdf
+    Before 2023 these were the services in a private residence, POS 12 (the 2020 edition, Rev. 4339, section 30.6.14,
+    page 81, https://www.cms.gov/sites/default/files/2020-05/clm104c12_0.pdf).'''
 
-    #possible bug, not yet checked on cms.gov: the range may need to start at 99341, a new patient home visit
-    homeVisitCond = '((F.col("level1HCPCS_CD")>=99342)&(F.col("level1HCPCS_CD")<=99350))' 
+    #possible bug: 99341 (home visit, new patient) is left out, though it is in the manual's range and in every PFS
+    #relative value file 2016-2022 (checked on cms.gov 12/2026); to be decided with the home and domiciliary change
+    homeEmServiceCond = '((F.col("level1HCPCS_CD")>=99342)&(F.col("level1HCPCS_CD")<=99350))' 
 
     if (inClaim):
         eachClaim = Window.partitionBy(["DSYSRTKY","CLAIMNO","THRU_DT"])
-        lineDF = (lineDF.withColumn("homeVisit", F.when( eval(homeVisitCond), 1).otherwise(0))
-                        .withColumn("homeVisitInClaim", F.max(F.col("homeVisit")).over(eachClaim)))
+        lineDF = (lineDF.withColumn("homeEmService", F.when( eval(homeEmServiceCond), 1).otherwise(0))
+                        .withColumn("homeEmServiceInClaim", F.max(F.col("homeEmService")).over(eachClaim)))
     else:
-        lineDF = lineDF.withColumn("homeVisit", F.when( eval(homeVisitCond), 1).otherwise(0))
+        lineDF = lineDF.withColumn("homeEmService", F.when( eval(homeEmServiceCond), 1).otherwise(0))
 
     return lineDF
 
 #source: https://www.apaservices.org/practice/reimbursement/health-codes/testing/neuropsychological-testing.pdf
-def add_nptesVisit(lineDF, inClaim=False): #nptes: neuropsychological testing evaluation services
+def add_nptesService(lineDF, inClaim=False): #nptes: neuropsychological testing evaluation services
 
     nptesUntil2018Cond = '((F.col("level1HCPCS_CD").isin([96118, 96119, 96116])) & (F.col("THRU_DT_YEAR")<=2018))'
     nptesSince2019Cond = '((F.col("level1HCPCS_CD").isin([96132, 96133, 96136, 96137, 96138, 96139, 96116, 96121])) & (F.col("THRU_DT_YEAR")>=2019))'
@@ -245,80 +302,80 @@ def add_nptesVisit(lineDF, inClaim=False): #nptes: neuropsychological testing ev
 
     if (inClaim):
         eachClaim = Window.partitionBy(["DSYSRTKY","CLAIMNO","THRU_DT"])
-        lineDF = (lineDF.withColumn("nptesVisit", F.when( eval(nptesCond), 1).otherwise(0))
-                        .withColumn("nptesVisitInClaim", F.max(F.col("nptesVisit")).over(eachClaim)))
+        lineDF = (lineDF.withColumn("nptesService", F.when( eval(nptesCond), 1).otherwise(0))
+                        .withColumn("nptesServiceInClaim", F.max(F.col("nptesService")).over(eachClaim)))
     else:
-        lineDF = lineDF.withColumn("nptesVisit", F.when( eval(nptesCond), 1).otherwise(0))
+        lineDF = lineDF.withColumn("nptesService", F.when( eval(nptesCond), 1).otherwise(0))
 
     return lineDF
 
-def add_pcpHomeVisit(lineDF, inClaim=False):
+def add_pcpHomeEmService(lineDF, inClaim=False):
 
     lineDF = add_pcp(lineDF, inClaim=False)
-    lineDF = add_homeVisit(lineDF, inClaim=False)
+    lineDF = add_homeEmService(lineDF, inClaim=False)
 
     if (inClaim):
         eachClaim = Window.partitionBy(["DSYSRTKY","CLAIMNO","THRU_DT"])
-        lineDF = (lineDF.withColumn("pcpHomeVisit", F.col("pcp")*F.col("homeVisit"))
-                        .withColumn("pcpHomeVisitInClaim", F.max(F.col("pcpHomeVisit")).over(eachClaim)))
+        lineDF = (lineDF.withColumn("pcpHomeEmService", F.col("pcp")*F.col("homeEmService"))
+                        .withColumn("pcpHomeEmServiceInClaim", F.max(F.col("pcpHomeEmService")).over(eachClaim)))
     else:
-        lineDF = lineDF.withColumn("pcpHomeVisit", F.col("pcp")*F.col("homeVisit"))
+        lineDF = lineDF.withColumn("pcpHomeEmService", F.col("pcp")*F.col("homeEmService"))
 
     return lineDF
 
-def add_pcpAlfVisit(lineDF, inClaim=False):
+def add_pcpDomiciliaryEmService(lineDF, inClaim=False):
 
     lineDF = add_pcp(lineDF, inClaim=False)
-    lineDF = add_alfVisit(lineDF, inClaim=False)
+    lineDF = add_domiciliaryEmService(lineDF, inClaim=False)
 
     if (inClaim):
         eachClaim = Window.partitionBy(["DSYSRTKY","CLAIMNO","THRU_DT"])
-        lineDF = (lineDF.withColumn("pcpAlfVisit", F.col("pcp")*F.col("alfVisit"))
-                        .withColumn("pcpAlfVisitInClaim", F.max(F.col("pcpAlfVisit")).over(eachClaim)))
+        lineDF = (lineDF.withColumn("pcpDomiciliaryEmService", F.col("pcp")*F.col("domiciliaryEmService"))
+                        .withColumn("pcpDomiciliaryEmServiceInClaim", F.max(F.col("pcpDomiciliaryEmService")).over(eachClaim)))
     else:
-        lineDF = lineDF.withColumn("pcpAlfVisit", F.col("pcp")*F.col("alfVisit"))
+        lineDF = lineDF.withColumn("pcpDomiciliaryEmService", F.col("pcp")*F.col("domiciliaryEmService"))
 
     return lineDF
 
-def add_geriatricOpVisit(lineDF, inClaim=False):
+def add_geriatricOfficeEmService(lineDF, inClaim=False):
 
     lineDF = add_geriatric(lineDF, inClaim=False)
-    lineDF = add_opVisit(lineDF, inClaim=False)
+    lineDF = add_officeEmService(lineDF, inClaim=False)
 
     if (inClaim):
         eachClaim = Window.partitionBy(["DSYSRTKY","CLAIMNO","THRU_DT"])
-        lineDF = (lineDF.withColumn("geriatricOpVisit", F.col("geriatric")*F.col("opVisit"))
-                        .withColumn("geriatricOpVisitInClaim", F.max(F.col("geriatricOpVisit")).over(eachClaim)))
+        lineDF = (lineDF.withColumn("geriatricOfficeEmService", F.col("geriatric")*F.col("officeEmService"))
+                        .withColumn("geriatricOfficeEmServiceInClaim", F.max(F.col("geriatricOfficeEmService")).over(eachClaim)))
     else:
-        lineDF = lineDF.withColumn("geriatricOpVisit", F.col("geriatric")*F.col("opVisit"))
+        lineDF = lineDF.withColumn("geriatricOfficeEmService", F.col("geriatric")*F.col("officeEmService"))
 
     return lineDF
 
-def add_neuropsychiatryOpVisit(lineDF, inClaim=False):
+def add_neuropsychiatryOfficeEmService(lineDF, inClaim=False):
 
     lineDF = add_neuropsychiatry(lineDF, inClaim=False)
-    lineDF = add_opVisit(lineDF, inClaim=False)
+    lineDF = add_officeEmService(lineDF, inClaim=False)
 
     if (inClaim):
         eachClaim = Window.partitionBy(["DSYSRTKY","CLAIMNO","THRU_DT"])
-        lineDF = (lineDF.withColumn("neuropsychiatryOpVisit", F.col("neuropsychiatry")*F.col("opVisit"))
-                        .withColumn("neuropsychiatryOpVisitInClaim", F.max(F.col("neuropsychiatryOpVisit")).over(eachClaim)))
+        lineDF = (lineDF.withColumn("neuropsychiatryOfficeEmService", F.col("neuropsychiatry")*F.col("officeEmService"))
+                        .withColumn("neuropsychiatryOfficeEmServiceInClaim", F.max(F.col("neuropsychiatryOfficeEmService")).over(eachClaim)))
     else:
-        lineDF = lineDF.withColumn("neuropsychiatryOpVisit", F.col("neuropsychiatry")*F.col("opVisit"))
+        lineDF = lineDF.withColumn("neuropsychiatryOfficeEmService", F.col("neuropsychiatry")*F.col("officeEmService"))
 
     return lineDF
 
-def add_neuropsychiatryNptesVisit(lineDF, inClaim=False):
+def add_neuropsychiatryNptesService(lineDF, inClaim=False):
  
     lineDF = add_neuropsychiatry(lineDF, inClaim=False)
-    lineDF = add_nptesVisit(lineDF, inClaim=False)
+    lineDF = add_nptesService(lineDF, inClaim=False)
 
     if (inClaim):
         eachClaim = Window.partitionBy(["DSYSRTKY","CLAIMNO","THRU_DT"])
-        lineDF = (lineDF.withColumn("neuropsychiatryNptesVisit", F.col("neuropsychiatry")*F.col("nptesVisit"))
-                        .withColumn("neuropsychiatryNptesVisitInClaim", F.max(F.col("neuropsychiatryNptesVisit")).over(eachClaim)))
+        lineDF = (lineDF.withColumn("neuropsychiatryNptesService", F.col("neuropsychiatry")*F.col("nptesService"))
+                        .withColumn("neuropsychiatryNptesServiceInClaim", F.max(F.col("neuropsychiatryNptesService")).over(eachClaim)))
     else:
-        lineDF = lineDF.withColumn("neuropsychiatryNptesVisit", F.col("neuropsychiatry")*F.col("nptesVisit"))
+        lineDF = lineDF.withColumn("neuropsychiatryNptesService", F.col("neuropsychiatry")*F.col("nptesService"))
 
     return lineDF
 

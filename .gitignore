@@ -3,6 +3,8 @@ cms/__pycache__
 .DS_Store
 .coverage
 htmlcov/
+#the report tests/mutation.py writes to the current directory unless given --out
+mutation-*.log
 
 # Claude Code personal project settings (user-specific venv/JAVA_HOME)
 .claude/settings.local.json
