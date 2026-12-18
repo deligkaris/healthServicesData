@@ -47,11 +47,12 @@ flags = {
                              + at(13, "99324", mdfr1="95") + at(13, "99324", mdfr2="G0")
                              + at(13, "99338", "99329", "99333", "99346", "99213", None)),
     "officeEmService": (hcpcs("99201", "99205", "99211", "99215"), hcpcs("99200", "99206", "99210", "99216", None)),
-    #99220 and 99224 are observation care, G0405 an EKG read, the other misses are no code or not E/M
+    #99220 and 99224 are observation care, G0405 an EKG read, the other misses are no code or not E/M (G0507 care
+    #management, G0510 not in the 2016-2022 RVU files)
     "hospitalEmService": (hcpcs("99221", "99223", "99231", "99236", "99238", "99239", "99251", "99255", "99281", "99285",
-                                "99291", "99292", "G0406", "G0408", "G0425", "G0427"),
+                                "99291", "99292", "G0406", "G0408", "G0425", "G0427", "G0508", "G0509"),
                           hcpcs("99220", "99224", "99230", "99237", "99240", "99250", "99256", "99280", "99286", "99290",
-                                "99293", "G0405", "G0409", "G0424", "G0428", "99213", None)),
+                                "99293", "G0405", "G0409", "G0424", "G0428", "G0507", "G0510", "99213", None)),
     "neurology": (specialty("13"), specialty("12", "14", None)),
     "neurologyFromTaxonomy": (taxonomy("2084N0400X"), taxonomy("2084B0040X", None)),
     "neuropsychiatry": (specialty("62", "68", "86"), specialty("61", "63", "67", "69", "85", "87", None)),
@@ -59,8 +60,7 @@ flags = {
     "geriatric": (specialty("38"), specialty("37", "39", None)),
     "geriatricFromTaxonomy": (taxonomy("207QG0300X", "207RG0300X"), taxonomy("207Q00000X", None)),
     "ct": (hcpcs("70450", "70460", "70470"), hcpcs("70449", "70451", "70471", None)),
-    #70552 (MRI brain with contrast) is left out here: the code excludes it, which may be a gap
-    "mri": (hcpcs("70551", "70553"), hcpcs("70550", "70554", None)),
+    "mri": (hcpcs("70551", "70552", "70553"), hcpcs("70550", "70554", None)),
     "homeEmService": (at(12, "99324", "99328", "99334", "99337", "99341", "99345", "99347", "99350")
                       + at(12, "99342", mdfr1="25"),
                       at(13, "99342") + at(2, "99342") + at(10, "99342") + at(None, "99342")

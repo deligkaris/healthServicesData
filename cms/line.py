@@ -151,16 +151,19 @@ def add_hospitalEmService(lineDF, inClaim=False):
       99281-99285               emergency department visits, section 30.6.11, p54, and p56
       99291-99292               critical care, section 30.6.12, p56
       G0425-G0427               ED or initial inpatient telehealth consultations, section 190.3.2, p170-171
-      G0406-G0408               follow-up inpatient telehealth consultations, section 190.3.3, p171-172'''
+      G0406-G0408               follow-up inpatient telehealth consultations, section 190.3.3, p171-172
+      G0508-G0509               critical care telehealth consultations, initial and follow-up, from 2017: not in Chapter
+                                12, added to the telehealth services by transmittal 3676 (December 16, 2016), page 3,
+                                https://www.cms.gov/Regulations-and-Guidance/Guidance/Transmittals/Downloads/R3676CP.pdf'''
 
-    #every code is in the PFS relative value file of each year 2016-2022 (January releases, cms.gov), 99251-99255 with
+    #every code is in the PFS relative value file of each year 2016-2022 (January releases, cms.gov), G0508-G0509 from
+    #2017 ("Crit care telehea consult 60" and "50"), 99251-99255 with
     #status I: not recognized for Medicare payment since 2010 (p53), consultants bill 99221-99223 instead, kept because a
     #denied line still shows the service was done
     #a physician the ED physician asks to see the patient bills an ED code (p56), so the office/outpatient codes
     #99202-99215 (officeEmService) are left out
     #left out: observation care 99217-99220 and 99224-99226 (the patient is still an outpatient), the prolonged service
-    #add-ons (they come with a base code), e-consults 99446-99452 (no service to the patient), 99499, and the critical
-    #care telehealth consultations G0508-G0509 (from 2017, not in Chapter 12)
+    #add-ons (they come with a base code), e-consults 99446-99452 (no service to the patient), and 99499
     #the G codes have a letter, so their level1HCPCS_CD is null and they are matched on HCPCS_CD
     hospitalEmServiceCond = '''( ((F.col("level1HCPCS_CD")>=99221)&(F.col("level1HCPCS_CD")<=99223)) |
                                ((F.col("level1HCPCS_CD")>=99231)&(F.col("level1HCPCS_CD")<=99236)) |
@@ -168,7 +171,7 @@ def add_hospitalEmService(lineDF, inClaim=False):
                                ((F.col("level1HCPCS_CD")>=99251)&(F.col("level1HCPCS_CD")<=99255)) |
                                ((F.col("level1HCPCS_CD")>=99281)&(F.col("level1HCPCS_CD")<=99285)) |
                                ((F.col("level1HCPCS_CD")>=99291)&(F.col("level1HCPCS_CD")<=99292)) |
-                               F.col("HCPCS_CD").isin(["G0406","G0407","G0408","G0425","G0426","G0427"]) )'''
+                               F.col("HCPCS_CD").isin(["G0406","G0407","G0408","G0425","G0426","G0427","G0508","G0509"]) )'''
 
     if (inClaim):
         eachClaim = Window.partitionBy(["DSYSRTKY","CLAIMNO","THRU_DT"])
@@ -302,10 +305,11 @@ def add_ct(lineDF, inClaim=False):
     return lineDF
 
 def add_mri(lineDF, inClaim=False):
+    '''Brain MRI: CPT 70551 (without contrast), 70552 (with contrast), 70553 (without and with contrast).
+    Source: the PFS relative value files, January releases 2016-2022, where all 3 are active every year,
+    https://www.cms.gov/medicare/payment/fee-schedules/physician/pfs-relative-value-files'''
 
-    #possible bug: 70552 (MRI brain with contrast) is missing, while add_ct has all 3 head codes; 70552 is in every PFS
-    #relative value file 2016-2022 (checked on cms.gov 12/2026), not yet decided
-    mriCond = 'F.col("level1HCPCS_CD").isin([70551,70553])'
+    mriCond = 'F.col("level1HCPCS_CD").isin([70551,70552,70553])'
 
     if (inClaim):
         eachClaim = Window.partitionBy(["DSYSRTKY","CLAIMNO","THRU_DT"])
