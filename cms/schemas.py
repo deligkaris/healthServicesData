@@ -1059,7 +1059,7 @@ schemas["carLine"] = StructType([
     StructField('ASTNT_CD', IntegerType(), True), 
     StructField('SRVC_CNT', IntegerType(), True), 
     StructField('TYPSRVCB', StringType(), True), 
-    StructField('PLCSRVC', StringType(), True), 
+    StructField('PLCSRVC', IntegerType(), True), #a number in the files, CMS writes 2 digits (02 for 2)
     StructField('LCLTY_CD', StringType(), True), 
     StructField('EXPNSDT2', IntegerType(), True), 
     StructField('HCPCS_CD', StringType(), True), 

@@ -58,14 +58,14 @@ lineFlags = ["pcp", "neurology", "neuropsychiatry", "geriatric", "officeEmServic
 
 #the national place of service code set and the year each code took effect, None for the codes in effect on and before
 #January 1, 2003, which the manual gives no date: Medicare Claims Processing Manual, Chapter 26, section 10.5, PDF pages
-#22-31 (Rev. 14466), https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/clm104c26.pdf
-placeOfServiceCodes = {"01": 2005, "02": 2017, "03": 2003, "04": 2003, "05": 2003, "06": 2003, "07": 2003, "08": 2003,
-                       "09": 2006, "10": 2022, "11": None, "12": None, "13": 2003, "14": 2003, "15": 2003, "16": 2008,
-                       "17": 2010, "18": 2013, "19": 2016, "20": 2003, "21": None, "22": None, "23": None, "24": None,
-                       "25": None, "26": None, "27": 2023, "31": None, "32": None, "33": None, "34": None, "41": None,
-                       "42": None, "49": 2003, "50": None, "51": None, "52": None, "53": None, "54": None, "55": None,
-                       "56": None, "57": 2003, "58": 2020, "60": None, "61": None, "62": None, "65": None, "66": None,
-                       "71": None, "72": None, "81": None, "99": None}
+#22-31 (Rev. 14466), https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/clm104c26.pdf; the manual
+#writes the codes with 2 digits (02), the schema reads PLCSRVC as the number the files store (2)
+placeOfServiceCodes = {1: 2005, 2: 2017, 3: 2003, 4: 2003, 5: 2003, 6: 2003, 7: 2003, 8: 2003, 9: 2006, 10: 2022, 11: None,
+                       12: None, 13: 2003, 14: 2003, 15: 2003, 16: 2008, 17: 2010, 18: 2013, 19: 2016, 20: 2003, 21: None,
+                       22: None, 23: None, 24: None, 25: None, 26: None, 27: 2023, 31: None, 32: None, 33: None, 34: None,
+                       41: None, 42: None, 49: 2003, 50: None, 51: None, 52: None, 53: None, 54: None, 55: None, 56: None,
+                       57: 2003, 58: 2020, 60: None, 61: None, 62: None, 65: None, 66: None, 71: None, 72: None, 81: None,
+                       99: None}
 
 def code_range(first, last):
     return [str(code) for code in range(first, last + 1)]
@@ -74,20 +74,20 @@ def code_range(first, last):
 #Rev. 13753, https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/clm104c12.pdf, unless noted
 placeOfServiceExpected = [
     #section 30.6.11, p54
-    ("ed", code_range(99281, 99285), ["23"]),
+    ("ed", code_range(99281, 99285), [23]),
     #section 30.6.9, p46-52; inpatient only before 2023, when observation care joined these codes
-    ("inpatient", code_range(99221, 99223) + code_range(99231, 99233) + code_range(99238, 99239), ["21"]),
+    ("inpatient", code_range(99221, 99223) + code_range(99231, 99233) + code_range(99238, 99239), [21]),
     #section 30.6.12, p56
-    ("criticalCare", code_range(99291, 99292), ["21", "23"]),
+    ("criticalCare", code_range(99291, 99292), [21, 23]),
     #"apply only to the specific 2-digit POS 12 (Home)", the 2020 edition (Rev. 4339), section 30.6.14, p81,
     #https://www.cms.gov/sites/default/files/2020-05/clm104c12_0.pdf
-    ("home", code_range(99341, 99345) + code_range(99347, 99350), ["12"]),
+    ("home", code_range(99341, 99345) + code_range(99347, 99350), [12]),
     #section 30.6.14, p67
-    ("domiciliary", code_range(99324, 99328) + code_range(99334, 99337), ["13", "14", "33", "55"]),
+    ("domiciliary", code_range(99324, 99328) + code_range(99334, 99337), [13, 14, 33, 55]),
     #section 30.6.7, p41, office or other outpatient (on and off campus outpatient hospital, Chapter 26 section 10.5)
-    ("office", code_range(99201, 99205) + code_range(99211, 99215), ["11", "19", "22"]),
+    ("office", code_range(99201, 99205) + code_range(99211, 99215), [11, 19, 22]),
     #"must be billed with POS 02", section 190.3.2, p171; POS 02 starts in 2017 (Chapter 26), so 2016 shows what came before
-    ("telehealthConsult", ["G0406", "G0407", "G0408", "G0425", "G0426", "G0427"], ["02"])]
+    ("telehealthConsult", ["G0406", "G0407", "G0408", "G0425", "G0426", "G0427"], [2])]
 
 def by_col(claimTypePart):
     return "RFRNC_YR" if claimTypePart == "mbsf" else "THRU_DT_YEAR"
@@ -193,7 +193,7 @@ def test_place_of_service_valid(cmsRaw, metricsTable):
               .collect())
     for r in rows:
         metricsTable.add("place of service null", "carLine", r["THRU_DT_YEAR"], r["null"])
-    #the most common values that are no code in force, so a low rate shows what the file holds instead (eg "2" for "02")
+    #the most common values that are no code in force, so a low rate shows what the file holds instead
     for r in (df.filter(pos.isNotNull() & ~valid).groupBy("PLCSRVC").count()
                 .orderBy(F.desc("count")).limit(examplesShown).collect()):
         metricsTable.add("place of service invalid", r["PLCSRVC"], None, r["count"])

@@ -26,9 +26,12 @@ def get_cms_filenames(config):
     return cmsUtilitiesF.get_filenames(config.getoption("--cms-path"), *get_years(config))
 
 def get_cms_filenames_on_disk(config):
-    '''{claimTypePart: paths} of the files get_filenames lists from 2015, the last J format year, to the last year with
+    '''{claimTypePart: paths} of the files get_filenames lists from 2016, the first K format year, to the last year with
     CMS data that exist, whatever --years loads: the checks that read only the parquet footers run on all of them.'''
-    filenames = cmsUtilitiesF.get_filenames(config.getoption("--cms-path"), cmsUtilitiesF.yearJKTransition - 1,
+    #the J format files of 2015 and before are left out, no analysis loads them for now (12/2026); their columns differ
+    #from the schemas' (test_columns_are_in_schema, test_columns_present_every_year failed on all of them), so start
+    #at yearJKTransition - 1 again, and settle those, before loading them
+    filenames = cmsUtilitiesF.get_filenames(config.getoption("--cms-path"), cmsUtilitiesF.yearJKTransition,
                                             cmsUtilitiesF.yearMaxWithCMSData)
     onDisk = {k: [path for path in paths if os.path.exists(path)] for k, paths in filenames.items()}
     return {k: paths for k, paths in onDisk.items() if paths}

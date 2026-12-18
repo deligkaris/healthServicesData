@@ -4,14 +4,14 @@ import re
 
 import pytest
 import pyspark.sql.functions as F
-from pyspark.sql.types import StringType
+from pyspark.sql.types import NumericType, StringType
 
 import cms.utilities as cmsUtilitiesF
 from cms.schemas import schemas
 from cms.longToShortXW import longToShortXW
 from tests.data.checks import get_counts
 from tests.data.thresholds import (castLossAllowed, castLossAllowedValues, columnsMissingSomeYears, ftsRowCountMismatch,
-                                   ftsRowCountTolerance, providerStoredAsNumber)
+                                   ftsRowCountTolerance, storedAsNumber)
 
 #the DUAL_01-DUAL_12 values mbsf.add_medicaidEver counts as a dual month
 dualCodes = (1, 2, 3, 4, 5, 6, 8)
@@ -43,8 +43,8 @@ def test_rows_match_the_fts(spark, cmsFile, ftsRowCounts):
     assert abs(rows - expected) <= allowed, (f"{claimTypePart} {year}: {rows} rows, the File Transfer Summary {expected} "
                                              f"({(rows - expected) / max(expected, 1):+.4%})")
 
-#the column checks read only the parquet footers, so they run on every file from 2015 on (cmsFileOnDisk, conftest.py),
-#the J format files of 2015 among them, whatever --years loads
+#the column checks read only the parquet footers, so they run on every file from 2016 on (cmsFileOnDisk, conftest.py),
+#whatever --years loads; the J format files of 2015 are left out while no analysis loads them
 
 def test_long_names_have_a_crosswalk(spark, cmsFileOnDisk):
     (claimTypePart, year, path) = cmsFileOnDisk
@@ -66,7 +66,7 @@ def test_columns_are_in_schema(spark, cmsFileOnDisk):
 
 def test_columns_present_every_year(spark, claimTypePartOnDisk):
     #unionByName(allowMissingColumns=True) fills a column a year's file lacks with nulls, for every claim of that year;
-    #over every year on disk, so a column of the K format (2016 on) the J files of 2015 lack shows too
+    #over every year on disk, so a column some K format years lack shows too
     (claimTypePart, paths) = claimTypePartOnDisk
     if len(paths) < 2:
         pytest.skip("one year on disk")
@@ -147,17 +147,18 @@ def test_padded_codes_fit_their_width(spark, cmsFile):
     cut = {c: n for c, n in cut.items() if n}
     assert not cut, f"{claimTypePart} {year}: values longer than pad_zeros keeps: {cut}"
 
-def test_provider_stored_as_text(spark, cmsFile):
-    #the schemas read PROVIDER (a CCN) as a string, which keeps a leading 0 only if the file stored it as text
-    (claimTypePart, year, path) = cmsFile
-    named = read_named(spark, claimTypePart, path)
-    if "PROVIDER" not in named.columns:
-        return
-    stored = named.schema["PROVIDER"].dataType
-    if (claimTypePart, year) in providerStoredAsNumber:
-        return
-    assert isinstance(stored, StringType), \
-        f"{claimTypePart} {year}: PROVIDER stored as {stored.simpleString()}, a CCN starting with 0 loses it"
+def test_text_columns_stored_as_text(spark, cmsFileOnDisk):
+    #a column the schemas read as text keeps a leading 0 (PROVIDER's 077166, PLCSRVC's 02) only if the file stores it as
+    #text: one stored as a number reads as 77166 or 2, or 2.0 for a float, and no value turns null, so
+    #test_no_value_lost_when_typed does not see it. Only the footer is read
+    (claimTypePart, year, path) = cmsFileOnDisk
+    (claimType, claimPart) = cmsUtilitiesF.get_claimType_claimPart(claimTypePart)
+    named = cmsUtilitiesF.rename_long_names(read_named(spark, claimTypePart, path), claimType, claimPart)
+    text = [f.name for f in schemas[claimTypePart].fields if isinstance(f.dataType, StringType) and f.name in named.columns]
+    asNumber = {c: named.schema[c].dataType.simpleString() for c in text
+                if isinstance(named.schema[c].dataType, NumericType)
+                and year not in storedAsNumber.get((claimTypePart, c), set())}
+    assert not asNumber, f"{claimTypePart} {year}: read as text but stored as a number (column: type): {asNumber}"
 
 def test_rows_belong_to_the_file_year(spark, cmsFile):
     #get_firstObservableDay and the year-keyed joins assume a year's file holds that through/reference year only

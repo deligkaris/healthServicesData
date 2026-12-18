@@ -2,7 +2,11 @@
 Set each from the metrics table a run prints (its check and key columns name the entry), with a # reason.'''
 
 #minimum rate, keyed "<check> <key>" as the metrics table prints them; a rate with no entry must only be >= 0
-rateFloors = {}
+rateFloors = {
+    #valid 1.0000 and <= through 0.9996, in 2019 and 2020 alike
+    "line date valid carLine": 0.999,
+    "line date <= through carLine": 0.999,
+}
 
 def get_floor(check, key):
     return rateFloors.get(f"{check} {key}", 0.0)
@@ -55,7 +59,7 @@ castLossAllowed = {("carLine", 2016): {"SRVC_CNT": 4},
                    ("hospBase", 2016): {"ORGNPINM": 1},
                    ("snfBase", 2015): {"ORGNPINM": 2, "AT_NPI": 1}}
 
-#claimTypePart -> schema columns allowed in some years on disk (2015 on) and not others (eg a J/K format difference)
+#claimTypePart -> schema columns allowed in some years on disk (2016 on) and not others
 columnsMissingSomeYears = {}
 
 #the counts of bad values allowed per year loaded, the tests multiply them by the years of the run: the values the 2018-2019
@@ -86,9 +90,10 @@ castLossAllowedValues = {"mbsf": {f"DUAL_{m:02d}": {"NA"} for m in range(1, 13)}
 ftsRowCountMismatch = {("snfBase", 2015), ("snfRevenue", 2015), ("hhaRevenue", 2015)}
 ftsRowCountTolerance = 0.002
 
-#(claimTypePart, year) of the files that store PROVIDER as a number (test_files.py), whose leading 0 cms.utilities.pad_zeros
-#restores, which test_provider_keeps_leading_zero checks
-providerStoredAsNumber = {("hhaBase", 2018), ("hhaBase", 2019)}
+#(claimTypePart, column) -> the years whose file stores as a number a column the schemas read as text
+#(test_text_columns_stored_as_text, test_files.py), each with what makes it harmless:
+#hha PROVIDER: cms.utilities.pad_zeros restores the leading 0 of a CCN, which test_provider_keeps_leading_zero checks
+storedAsNumber = {("hhaBase", "PROVIDER"): {2018, 2019, 2020}}
 
 #claimTypePart -> added columns allowed to be all null in a year (test_pipeline.py)
 nullableAddedColumns = {}
