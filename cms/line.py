@@ -182,6 +182,24 @@ def add_hospitalEmService(lineDF, inClaim=False):
 
     return lineDF
 
+def add_cardiology(lineDF, inClaim=False):
+    '''Lines of a cardiologist: provider specialty 06 (cardiology), 21 (cardiac electrophysiology), C3 (interventional
+    cardiology, from January 2015) or C7 (advanced heart failure and transplant cardiology, from October 2017).
+    Source: Medicare Claims Processing Manual, Chapter 26, section 10.8.2, pages 42-43, and the transmittal history of the
+    chapter, pages 67 and 69 (Rev. 13765), https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/clm104c26.pdf'''
+
+    #78 (cardiac surgery) is a surgeon and 31 (intensive cardiac rehabilitation) a program, not cardiologists
+    cardiologyCond = 'F.col("HCFASPCL").isin(["06","21","C3","C7"])'
+
+    if (inClaim):
+        eachClaim = Window.partitionBy(["DSYSRTKY","CLAIMNO","THRU_DT"])
+        lineDF = (lineDF.withColumn("cardiology", F.when( eval(cardiologyCond), 1).otherwise(0))
+                        .withColumn("cardiologyInClaim", F.max(F.col("cardiology")).over(eachClaim)))
+    else:
+        lineDF = lineDF.withColumn("cardiology", F.when( eval(cardiologyCond), 1).otherwise(0))
+
+    return lineDF
+
 def add_neurology(lineDF, inClaim=False):
 
     neurologyCond = 'F.col("HCFASPCL")=="13"'
@@ -274,7 +292,41 @@ def add_neurologyOfficeEmService(lineDF, inClaim=False):
                         .withColumn("neurologyOfficeEmServiceInClaim", F.max(F.col("neurologyOfficeEmService")).over(eachClaim)))
     else:
         lineDF = lineDF.withColumn("neurologyOfficeEmService", F.col("neurology")*F.col("officeEmService"))
-                                
+
+    return lineDF
+
+#the specialty and the service are taken from the same line: a claim can hold the lines of several providers of a group,
+#so the claim level flags of one provider's specialty and another's service would pair up
+def add_neurologyHospitalEmService(lineDF, inClaim=False):
+    '''Lines of a neurologist (add_neurology) that are a hospital, ED, critical care or telehealth consultation E/M service
+    (add_hospitalEmService).'''
+
+    lineDF = add_neurology(lineDF, inClaim=False)
+    lineDF = add_hospitalEmService(lineDF, inClaim=False)
+
+    if (inClaim):
+        eachClaim = Window.partitionBy(["DSYSRTKY","CLAIMNO","THRU_DT"])
+        lineDF = (lineDF.withColumn("neurologyHospitalEmService", F.col("neurology")*F.col("hospitalEmService"))
+                        .withColumn("neurologyHospitalEmServiceInClaim", F.max(F.col("neurologyHospitalEmService")).over(eachClaim)))
+    else:
+        lineDF = lineDF.withColumn("neurologyHospitalEmService", F.col("neurology")*F.col("hospitalEmService"))
+
+    return lineDF
+
+def add_cardiologyHospitalEmService(lineDF, inClaim=False):
+    '''Lines of a cardiologist (add_cardiology) that are a hospital, ED, critical care or telehealth consultation E/M
+    service (add_hospitalEmService).'''
+
+    lineDF = add_cardiology(lineDF, inClaim=False)
+    lineDF = add_hospitalEmService(lineDF, inClaim=False)
+
+    if (inClaim):
+        eachClaim = Window.partitionBy(["DSYSRTKY","CLAIMNO","THRU_DT"])
+        lineDF = (lineDF.withColumn("cardiologyHospitalEmService", F.col("cardiology")*F.col("hospitalEmService"))
+                        .withColumn("cardiologyHospitalEmServiceInClaim", F.max(F.col("cardiologyHospitalEmService")).over(eachClaim)))
+    else:
+        lineDF = lineDF.withColumn("cardiologyHospitalEmService", F.col("cardiology")*F.col("hospitalEmService"))
+
     return lineDF
 
 def add_pcpOfficeEmService(lineDF, inClaim=False):

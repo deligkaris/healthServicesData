@@ -39,7 +39,9 @@ valuesTested = [("ipBase", "STUS_CD", [1, 2, 5, 20], "base.add_diedInVisit, add_
                 ("ipBase", "DRG_CD", [61, 62, 63, 23, 24], "base.add_ishStrokeDrg, add_evtDrg"),
                 ("carBase", "PMTDNLCD", [("0", "00")], "base.add_denied"),
                 ("carLine", "PRCNGIND", ["A"], "line.add_allowed"),
-                ("carLine", "HCFASPCL", ["01", "08", "11", "13", "38", "62", "68", "86"], "line.add_pcp ... add_geriatric"),
+                #C7 starts in October 2017
+                ("carLine", "HCFASPCL", ["01", "06", "08", "11", "13", "21", "38", "62", "68", "86", "C3", "C7"],
+                 "line.add_pcp ... add_geriatric, add_cardiology"),
                 #POS 10 starts in 2022
                 ("carLine", "PLCSRVC", [2, 12, 13, 14, 33, 55], "line.add_telehealth, add_homeEmService, add_domiciliaryEmService"),
                 ("mbsf", "V_DOD_SW", ["V"], "mbsf.add_death_date_info"),
@@ -55,8 +57,9 @@ ipFlags = ["ishStroke", "ichStroke", "tiaStroke", "septicShock", "shockDgns", "a
            "acuteNeurologicalFailure", "coagulopathy", "acuteHepaticInjuryFailure", "acuteRenalInjuryFailure",
            "acidosis", "imv", "ecmo", "rrt", "endoscopy", "intubation", "tracheostomy", "peg", "parkinsons"]
 revenueFlags = {"ipRevenue": ["ed", "icu", "mri", "ct"], "opRevenue": ["ed", "mri", "ct", "echo"]}
-lineFlags = ["pcp", "neurology", "neuropsychiatry", "geriatric", "officeEmService", "hospitalEmService",
-             "domiciliaryEmService", "homeEmService", "telehealth", "ct", "mri", "nptesService"]
+lineFlags = ["pcp", "cardiology", "neurology", "neuropsychiatry", "geriatric", "officeEmService", "hospitalEmService",
+             "domiciliaryEmService", "homeEmService", "telehealth", "neurologyHospitalEmService",
+             "cardiologyHospitalEmService", "ct", "mri", "nptesService"]
 
 #the national place of service code set and the year each code took effect, None for the codes in effect on and before
 #January 1, 2003, which the manual gives no date: Medicare Claims Processing Manual, Chapter 26, section 10.5, PDF pages

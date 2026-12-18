@@ -53,6 +53,8 @@ flags = {
                                 "99291", "99292", "G0406", "G0408", "G0425", "G0427", "G0508", "G0509"),
                           hcpcs("99220", "99224", "99230", "99237", "99240", "99250", "99256", "99280", "99286", "99290",
                                 "99293", "G0405", "G0409", "G0424", "G0428", "G0507", "G0510", "99213", None)),
+    "cardiology": (specialty("06", "21", "C3", "C7"),
+                   specialty("05", "07", "20", "22", "78", "31", "C2", "C4", "C6", "C8", None)),
     "neurology": (specialty("13"), specialty("12", "14", None)),
     "neurologyFromTaxonomy": (taxonomy("2084N0400X"), taxonomy("2084B0040X", None)),
     "neuropsychiatry": (specialty("62", "68", "86"), specialty("61", "63", "67", "69", "85", "87", None)),
@@ -75,6 +77,11 @@ flags = {
                                                             year=2019),
                    hcpcs("96115", "96121", "96132") + hcpcs("96118", "96119", "96140", year=2019)),
     "neurologyOfficeEmService": ([visit("13", "99213")], [visit("13", "99342"), visit("14", "99213")]),
+    #95816 is an EEG read and 93010 an ECG read, a specialist's line that is no E/M service
+    "neurologyHospitalEmService": ([visit("13", "99223"), visit("13", "G0425"), visit("13", "99291")],
+                                   [visit("13", "99213"), visit("13", "95816"), visit("11", "99223"), visit("14", "G0425")]),
+    "cardiologyHospitalEmService": ([visit("06", "99223"), visit("21", "99291"), visit("C3", "G0508"), visit("C7", "99232")],
+                                    [visit("06", "93010"), visit("06", "99213"), visit("78", "99223"), visit("11", "99291")]),
     "pcpOfficeEmService": ([visit("11", "99213")], [visit("11", "99342"), visit("13", "99213")]),
     "pcpHomeEmService": ([visit("11", "99342", place=12)],
                          [visit("11", "99213", place=12), visit("13", "99342", place=12), visit("11", "99342", place=13)]),
@@ -158,3 +165,11 @@ def test_line_summary_has_one_row_per_claim(spark):
     summary = lineF.get_line_summary(lines)
     assert set(summary.columns) == {"DSYSRTKY", "CLAIMNO", "THRU_DT", "pcp", "officeEmService"}
     assert sorted((r["THRU_DT"], r["pcp"], r["officeEmService"]) for r in summary.collect()) == [(20180101, 1, 1), (20190101, 0, 0)]
+
+def test_specialist_hospital_em_service_is_one_line_not_one_claim(spark):
+    #one claim of a group: a neurologist's EEG read and an internist's initial hospital care
+    key = {"DSYSRTKY": 1, "CLAIMNO": 1, "THRU_DT": 20180101}
+    lines = make_lines(spark, [{**key, **visit("13", "95816")}, {**key, **visit("11", "99223")}])
+    row = lineF.add_neurologyHospitalEmService(lineF.add_neurology(lineF.add_hospitalEmService(lines, inClaim=True),
+                                                                   inClaim=True), inClaim=True).first()
+    assert (row["neurologyInClaim"], row["hospitalEmServiceInClaim"], row["neurologyHospitalEmServiceInClaim"]) == (1, 1, 0)
