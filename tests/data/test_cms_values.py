@@ -40,6 +40,8 @@ valuesTested = [("ipBase", "STUS_CD", [1, 2, 5, 20], "base.add_diedInVisit, add_
                 ("carBase", "PMTDNLCD", [("0", "00")], "base.add_denied"),
                 ("carLine", "PRCNGIND", ["A"], "line.add_allowed"),
                 ("carLine", "HCFASPCL", ["01", "08", "11", "13", "38", "62", "68", "86"], "line.add_pcp ... add_geriatric"),
+                #POS 10 starts in 2022
+                ("carLine", "PLCSRVC", [2, 12, 13, 14, 33, 55], "line.add_telehealth, add_homeEmService, add_domiciliaryEmService"),
                 ("mbsf", "V_DOD_SW", ["V"], "mbsf.add_death_date_info"),
                 ("mbsf", "BUYIN1", ["3", "C"], "mbsf.add_allPartAB"),
                 ("mbsf", "HMO_MO", [0], "mbsf.add_hmo"),
@@ -54,7 +56,7 @@ ipFlags = ["ishStroke", "ichStroke", "tiaStroke", "septicShock", "shockDgns", "a
            "acidosis", "imv", "ecmo", "rrt", "endoscopy", "intubation", "tracheostomy", "peg", "parkinsons"]
 revenueFlags = {"ipRevenue": ["ed", "icu", "mri", "ct"], "opRevenue": ["ed", "mri", "ct", "echo"]}
 lineFlags = ["pcp", "neurology", "neuropsychiatry", "geriatric", "officeEmService", "hospitalEmService",
-             "domiciliaryEmService", "homeEmService", "ct", "mri", "nptesService"]
+             "domiciliaryEmService", "homeEmService", "telehealth", "ct", "mri", "nptesService"]
 
 #the national place of service code set and the year each code took effect, None for the codes in effect on and before
 #January 1, 2003, which the manual gives no date: Medicare Claims Processing Manual, Chapter 26, section 10.5, PDF pages
@@ -209,6 +211,22 @@ def test_place_of_service_matches_hcpcs(cmsRaw, metricsTable, name, codes, place
             .agg(F.avg(F.coalesce(F.col("PLCSRVC").isin(places), F.lit(False)).cast("int")).alias("rate"))
             .collect())
     check_rates(metricsTable, "place of service matches hcpcs", name, {r["THRU_DT_YEAR"]: r["rate"] for r in rows})
+
+#the telehealth modifiers of line.telehealthCond
+telehealthModifiers = ["95", "GT", "GQ", "G0", "93", "FQ"]
+
+def test_telehealth_markers(cmsRaw, metricsTable):
+    #which of line.add_telehealth's markers each year uses: the places of service, and the modifiers in either of the
+    #line's 2 modifier columns; recorded, not checked
+    df = cmsRaw["carLine"]
+    markers = {**{f"POS {p}": F.col("PLCSRVC") == p for p in [2, 10]},
+               **{f"modifier {m}": (F.col("MDFR_CD1") == m) | (F.col("MDFR_CD2") == m) for m in telehealthModifiers}}
+    rows = (df.groupBy("THRU_DT_YEAR")
+              .agg(*[F.avg(F.coalesce(c, F.lit(False)).cast("int")).alias(name) for name, c in markers.items()])
+              .collect())
+    for r in rows:
+        for name in markers:
+            metricsTable.add("telehealth marker", name, r["THRU_DT_YEAR"], r[name])
 
 def test_ip_flag_prevalence(cmsRaw):
     df = baseF.add_prcdrCodeAll(baseF.add_dgnsCodeAll(icd10_claims(cmsRaw["ipBase"])))

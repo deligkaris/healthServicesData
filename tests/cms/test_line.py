@@ -26,14 +26,26 @@ def taxonomy(*codes):
 def hcpcs(*codes, year=2018):
     return [{"HCPCS_CD": code, "THRU_DT_YEAR": year} for code in codes]
 
-def visit(specialtyCode, code, year=2018):
-    return {"HCFASPCL": specialtyCode, "HCPCS_CD": code, "THRU_DT_YEAR": year}
+def visit(specialtyCode, code, year=2018, place=None):
+    return {"HCFASPCL": specialtyCode, "HCPCS_CD": code, "THRU_DT_YEAR": year, "PLCSRVC": place}
+
+def at(place, *codes, mdfr1=None, mdfr2=None):
+    '''Lines of the codes at a place of service, with the first 2 modifiers.'''
+    return [{"HCPCS_CD": code, "PLCSRVC": place, "MDFR_CD1": mdfr1, "MDFR_CD2": mdfr2, "THRU_DT_YEAR": 2018}
+            for code in codes]
+
+telehealthModifiers = ["95", "GT", "GQ", "G0", "93", "FQ"]
 
 #column -> (lines that set it, lines just outside its codes)
 flags = {
     "pcp": (specialty("01", "08", "11"), specialty("00", "02", "07", "09", "10", "12", None)),
     "pcpFromTaxonomy": (taxonomy("207Q00000X", "208D00000X", "207R00000X"), taxonomy("207QG0300X", "2084N0400X", None)),
-    "domiciliaryEmService": (hcpcs("99324", "99328", "99334", "99338"), hcpcs("99323", "99329", "99333", "99339", None)),
+    #the residence codes of both families at an in person place; the misses are other places, telehealth or no code
+    "domiciliaryEmService": (at(13, "99324") + at(14, "99337") + at(33, "99341") + at(55, "99350")
+                             + at(13, "99328", mdfr1="25"),
+                             at(12, "99324") + at(11, "99324") + at(2, "99324") + at(None, "99324")
+                             + at(13, "99324", mdfr1="95") + at(13, "99324", mdfr2="G0")
+                             + at(13, "99338", "99329", "99333", "99346", "99213", None)),
     "officeEmService": (hcpcs("99201", "99205", "99211", "99215"), hcpcs("99200", "99206", "99210", "99216", None)),
     #99220 and 99224 are observation care, G0405 an EKG read, the other misses are no code or not E/M
     "hospitalEmService": (hcpcs("99221", "99223", "99231", "99236", "99238", "99239", "99251", "99255", "99281", "99285",
@@ -47,17 +59,28 @@ flags = {
     "geriatric": (specialty("38"), specialty("37", "39", None)),
     "geriatricFromTaxonomy": (taxonomy("207QG0300X", "207RG0300X"), taxonomy("207Q00000X", None)),
     "ct": (hcpcs("70450", "70460", "70470"), hcpcs("70449", "70451", "70471", None)),
-    #70552 (MRI brain with contrast) is left out here and 99341 (home visit) below: the code excludes both, which may be a gap
+    #70552 (MRI brain with contrast) is left out here: the code excludes it, which may be a gap
     "mri": (hcpcs("70551", "70553"), hcpcs("70550", "70554", None)),
-    "homeEmService": (hcpcs("99342", "99350"), hcpcs("99340", "99351", None)),
+    "homeEmService": (at(12, "99324", "99328", "99334", "99337", "99341", "99345", "99347", "99350")
+                      + at(12, "99342", mdfr1="25"),
+                      at(13, "99342") + at(2, "99342") + at(10, "99342") + at(None, "99342")
+                      + at(12, "99342", mdfr1="95") + at(12, "99342", mdfr2="GT")
+                      + at(12, "99323", "99329", "99333", "99338", "99340", "99346", "99351", "99213", None)),
+    "telehealth": (at(2, "99213") + at(10, "99213") + [line for m in telehealthModifiers
+                                                       for line in at(11, "99213", mdfr1=m) + at(11, "99213", mdfr2=m)],
+                   at(12, "99213") + at(11, "99213", mdfr1="25") + at(11, "99213", mdfr2="GA") + at(3, "99213")
+                   + at(None, None)),
     #the neuropsychological testing codes changed in 2019, 96116 is in both sets
     "nptesService": (hcpcs("96116", "96118", "96119") + hcpcs("96116", "96121", "96132", "96133", "96136", "96137", "96138", "96139",
                                                             year=2019),
                    hcpcs("96115", "96121", "96132") + hcpcs("96118", "96119", "96140", year=2019)),
     "neurologyOfficeEmService": ([visit("13", "99213")], [visit("13", "99342"), visit("14", "99213")]),
     "pcpOfficeEmService": ([visit("11", "99213")], [visit("11", "99342"), visit("13", "99213")]),
-    "pcpHomeEmService": ([visit("11", "99342")], [visit("11", "99213"), visit("13", "99342")]),
-    "pcpDomiciliaryEmService": ([visit("11", "99324")], [visit("11", "99213"), visit("13", "99324")]),
+    "pcpHomeEmService": ([visit("11", "99342", place=12)],
+                         [visit("11", "99213", place=12), visit("13", "99342", place=12), visit("11", "99342", place=13)]),
+    "pcpDomiciliaryEmService": ([visit("11", "99324", place=13)],
+                                [visit("11", "99213", place=13), visit("13", "99324", place=13),
+                                 visit("11", "99324", place=12)]),
     "geriatricOfficeEmService": ([visit("38", "99213")], [visit("38", "99342"), visit("13", "99213")]),
     "neuropsychiatryOfficeEmService": ([visit("62", "99213")], [visit("62", "99342"), visit("13", "99213")]),
     "neuropsychiatryNptesService": ([visit("62", "96132", 2019)], [visit("62", "99213", 2019), visit("13", "96132", 2019)])}

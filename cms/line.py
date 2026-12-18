@@ -23,6 +23,20 @@ import re
 #the THRU_DT (RESDAC videos refer to the use of CMS RIF not the LDS ones)
 #this is why every window over each claim I make, I include "DSYSRTKY","CLAIMNO","THRU_DT"
 
+#the E/M codes of a residence, the home and the domiciliary (assisted living facility, group home) families, merged into
+#99341-99350 on January 1, 2023; CMS tells home from domiciliary by the place of service (Medicare Claims Processing
+#Manual, Chapter 12, section 30.6.14, page 67), see add_homeEmService and add_domiciliaryEmService
+residenceEmCodesCond = '''( ((F.col("level1HCPCS_CD")>=99324)&(F.col("level1HCPCS_CD")<=99328)) |
+                            ((F.col("level1HCPCS_CD")>=99334)&(F.col("level1HCPCS_CD")<=99337)) |
+                            ((F.col("level1HCPCS_CD")>=99341)&(F.col("level1HCPCS_CD")<=99345)) |
+                            ((F.col("level1HCPCS_CD")>=99347)&(F.col("level1HCPCS_CD")<=99350)) )'''
+
+#a service furnished by telehealth, see add_telehealth; the LDS line keeps only its first 2 modifiers, so a telehealth
+#modifier in position 3 or 4 is missed
+telehealthCond = '''( F.col("PLCSRVC").isin([2, 10]) |
+                      F.col("MDFR_CD1").isin(["95", "GT", "GQ", "G0", "93", "FQ"]) |
+                      F.col("MDFR_CD2").isin(["95", "GT", "GQ", "G0", "93", "FQ"]) )'''
+
 def add_level1HCPCS_CD(lineDF):
 
     #level 1 HCPCS codes do not include any characters, only numbers
@@ -58,23 +72,52 @@ def add_pcpFromTaxonomy(lineDF, inClaim=False):
 
     return lineDF
 
-def add_domiciliaryEmService(lineDF, inClaim=False):
-    '''Domiciliary, rest home or custodial care E/M services (assisted living facilities, group homes): CPT 99324-99328
-    (new patient) and 99334-99338 (established patient).
-    Source: Medicare Claims Processing Manual, Chapter 12, section 30.6.14, page 67 (Rev. 13753, issued 05-07-26),
-    https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/clm104c12.pdf
-    The codes were deleted on January 1, 2023, when these services joined the home services 99341-99350 (same page).'''
-
-    #99338 is no code (in no PFS relative value file 2016-2022, the manual's range ends at 99337), so it flags nothing
-    domiciliaryEmServiceCond = '''( ((F.col("level1HCPCS_CD")>=99324)&(F.col("level1HCPCS_CD")<=99328)) |
-                                  ((F.col("level1HCPCS_CD")>=99334)&(F.col("level1HCPCS_CD")<=99338)) )'''
+def add_telehealth(lineDF, inClaim=False):
+    '''Services furnished by telehealth, wherever the patient was: place of service 02 (from 2017) or 10 (the patient at
+    home, from 2022), or a telehealth modifier among the line's first 2: 95 (the COVID-19 public health emergency, with
+    the place of service of an in person visit), GT (interactive audio and video, on professional claims until 2018), GQ
+    (asynchronous, the Alaska and Hawaii demonstrations), G0 (acute stroke, from 2019), 93 and FQ (audio only, from 2022).
+    Sources:
+      place of service  Medicare Claims Processing Manual, Chapter 26, section 10.5, pages 22 and 24 (Rev. 14466),
+                        https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/clm104c26.pdf
+      95                MLN Matters SE20011, page 9, https://www.cms.gov/files/document/se20011.pdf
+      GT                MLN Matters MM10583, page 1, https://www.cms.gov/sites/default/files/repo-new/21/mm10583.pdf
+      GQ, G0            Medicare Claims Processing Manual, Chapter 12, section 190, pages 182 and 175 (Rev. 13753),
+                        https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/clm104c12.pdf
+      93                CMS memo of May 4, 2022, page 1,
+                        https://www.cms.gov/files/document/hpmsmemorapsandedssubmissionupdate042722g.pdf
+      FQ                transmittal 11175 (January 14, 2022), page 1, https://www.cms.gov/files/document/r11175otn.pdf'''
 
     if (inClaim):
         eachClaim = Window.partitionBy(["DSYSRTKY","CLAIMNO","THRU_DT"])
-        lineDF = (lineDF.withColumn("domiciliaryEmService", F.when( eval(domiciliaryEmServiceCond), 1).otherwise(0))
+        lineDF = (lineDF.withColumn("telehealth", F.when( eval(telehealthCond), 1).otherwise(0))
+                        .withColumn("telehealthInClaim", F.max(F.col("telehealth")).over(eachClaim)))
+    else:
+        lineDF = lineDF.withColumn("telehealth", F.when( eval(telehealthCond), 1).otherwise(0))
+
+    return lineDF
+
+def add_domiciliaryEmService(lineDF, inClaim=False):
+    '''In person domiciliary, rest home or custodial care E/M services: the home and domiciliary E/M codes (CPT
+    99324-99328, 99334-99337, 99341-99345, 99347-99350) at place of service 13 (assisted living facility), 14 (group
+    home), 33 (custodial care facility) or 55 (residential substance abuse treatment facility), not furnished by
+    telehealth (add_telehealth).
+    Source: Medicare Claims Processing Manual, Chapter 12, section 30.6.14, page 67 (Rev. 13753, issued 05-07-26),
+    https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/clm104c12.pdf'''
+
+    #the place of service, not the code family, tells domiciliary from home, so the flag means the same before and after
+    #the domiciliary codes 99324-99337 were merged into the home codes on January 1, 2023 (page 67)
+    domiciliaryPlaceCond = 'F.col("PLCSRVC").isin([13, 14, 33, 55])'
+    #telehealth is null on a line with no place of service and no modifier, so it is made false before it is negated
+    domiciliaryEmService = (eval(residenceEmCodesCond) & eval(domiciliaryPlaceCond)
+                            & ~F.coalesce(eval(telehealthCond), F.lit(False)))
+
+    if (inClaim):
+        eachClaim = Window.partitionBy(["DSYSRTKY","CLAIMNO","THRU_DT"])
+        lineDF = (lineDF.withColumn("domiciliaryEmService", F.when( domiciliaryEmService, 1).otherwise(0))
                         .withColumn("domiciliaryEmServiceInClaim", F.max(F.col("domiciliaryEmService")).over(eachClaim)))
     else:
-        lineDF = lineDF.withColumn("domiciliaryEmService", F.when( eval(domiciliaryEmServiceCond), 1).otherwise(0))
+        lineDF = lineDF.withColumn("domiciliaryEmService", F.when( domiciliaryEmService, 1).otherwise(0))
 
     return lineDF
 
@@ -274,22 +317,25 @@ def add_mri(lineDF, inClaim=False):
     return lineDF
 
 def add_homeEmService(lineDF, inClaim=False):
-    '''Home E/M services: CPT 99342-99350.
+    '''In person home E/M services: the home and domiciliary E/M codes (CPT 99324-99328, 99334-99337, 99341-99345,
+    99347-99350) at place of service 12 (home), not furnished by telehealth (add_telehealth).
     Source: Medicare Claims Processing Manual, Chapter 12, section 30.6.14 "Home or Residence Services (Codes 99341 -
-    99350)", page 66 (Rev. 13753, issued 05-07-26), https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/clm104c12.pdf
-    Before 2023 these were the services in a private residence, POS 12 (the 2020 edition, Rev. 4339, section 30.6.14,
-    page 81, https://www.cms.gov/sites/default/files/2020-05/clm104c12_0.pdf).'''
+    99350)", pages 66-67 (Rev. 13753, issued 05-07-26), https://www.cms.gov/Regulations-and-Guidance/Guidance/Manuals/downloads/clm104c12.pdf
+    Before 2023 the home codes were the services in a private residence, POS 12 only (the 2020 edition, Rev. 4339,
+    section 30.6.14, page 81, https://www.cms.gov/sites/default/files/2020-05/clm104c12_0.pdf).'''
 
-    #possible bug: 99341 (home visit, new patient) is left out, though it is in the manual's range and in every PFS
-    #relative value file 2016-2022 (checked on cms.gov 12/2026); to be decided with the home and domiciliary change
-    homeEmServiceCond = '((F.col("level1HCPCS_CD")>=99342)&(F.col("level1HCPCS_CD")<=99350))' 
+    #the place of service, not the code family, tells home from domiciliary, so the flag means the same before and after
+    #the domiciliary codes 99324-99337 were merged into the home codes on January 1, 2023 (page 67)
+    homePlaceCond = 'F.col("PLCSRVC")==12'
+    #telehealth is null on a line with no place of service and no modifier, so it is made false before it is negated
+    homeEmService = eval(residenceEmCodesCond) & eval(homePlaceCond) & ~F.coalesce(eval(telehealthCond), F.lit(False))
 
     if (inClaim):
         eachClaim = Window.partitionBy(["DSYSRTKY","CLAIMNO","THRU_DT"])
-        lineDF = (lineDF.withColumn("homeEmService", F.when( eval(homeEmServiceCond), 1).otherwise(0))
+        lineDF = (lineDF.withColumn("homeEmService", F.when( homeEmService, 1).otherwise(0))
                         .withColumn("homeEmServiceInClaim", F.max(F.col("homeEmService")).over(eachClaim)))
     else:
-        lineDF = lineDF.withColumn("homeEmService", F.when( eval(homeEmServiceCond), 1).otherwise(0))
+        lineDF = lineDF.withColumn("homeEmService", F.when( homeEmService, 1).otherwise(0))
 
     return lineDF
 
