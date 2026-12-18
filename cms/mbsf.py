@@ -115,6 +115,15 @@ def add_medicaidEver(mbsfDF):
                     .drop("dualArray", "dualArrayFiltered"))
     return mbsfDF
 
+def add_fivePercentSample(mbsfDF):
+    '''1 for a beneficiary in CMS's 5 percent sample that year, SAMPLE_GROUP 01 or 04 (read as 1 and 4), else 0.
+    Source: "Medicare 1, 5, or 20% strict sample group indicator", values 01, 04, 15, null, the 5% sample 01 and 04,
+    https://bluebutton.cms.gov/resources/variables/sample_group/'''
+    #the 5% carrier files hold the beneficiaries of that year's sample, a strict sample drawn each year (a beneficiary
+    #can enter or leave it), so a stay is observed in them only if the beneficiary is in the sample every year it touches
+    mbsfDF = mbsfDF.withColumn("fivePercentSample", F.when(F.col("SAMPLE_GROUP").isin([1, 4]), 1).otherwise(0))
+    return mbsfDF
+
 def add_enrollment_info(mbsfDF):
     mbsfDF = add_rfrncYrMonthsInYearsPrior(mbsfDF)
     mbsfDF = add_allPartAB(mbsfDF)
@@ -493,6 +502,7 @@ def add_beneficiary_info(mbsfDF, dataDICT):
     mbsfDF = add_region(mbsfDF)
     mbsfDF = add_rucc_info(mbsfDF, dataDICT["ersRucc"])
     mbsfDF = add_enrollment_info(mbsfDF)
+    mbsfDF = add_fivePercentSample(mbsfDF)
     mbsfDF = add_willDie(mbsfDF)
     mbsfDF = add_sdoh_info(mbsfDF, dataDICT["sdoh"])
     mbsfDF = add_maPenetration(mbsfDF, dataDICT["maPenetration"])

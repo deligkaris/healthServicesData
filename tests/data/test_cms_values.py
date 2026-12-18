@@ -45,6 +45,7 @@ valuesTested = [("ipBase", "STUS_CD", [1, 2, 5, 20], "base.add_diedInVisit, add_
                 #POS 10 starts in 2022
                 ("carLine", "PLCSRVC", [2, 12, 13, 14, 33, 55], "line.add_telehealth, add_homeEmService, add_domiciliaryEmService"),
                 ("mbsf", "V_DOD_SW", ["V"], "mbsf.add_death_date_info"),
+                ("mbsf", "SAMPLE_GROUP", [1, 4], "mbsf.add_fivePercentSample"),
                 ("mbsf", "BUYIN1", ["3", "C"], "mbsf.add_allPartAB"),
                 ("mbsf", "HMO_MO", [0], "mbsf.add_hmo"),
                 ("mbsf", "DUAL_01", [(1, 2, 3, 4, 5, 6, 8)], "mbsf.add_medicaidEver"),

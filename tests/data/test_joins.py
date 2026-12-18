@@ -71,3 +71,24 @@ def test_ma_penetration_matches_without_padding(cmsPreliminary, externalData, me
     gains = {(r[by], "states 01-09" if r["states01to09"] else "other states"):
              (round(r["asStored"], 4), round(r["padded"], 4)) for r in rows if r["padded"] > r["asStored"]}
     assert not gains, f"{part}: more rows match maPenetration once its FIPS is 0-padded, as stored -> padded: {gains}"
+
+def test_carrier_lines_are_the_five_percent_sample(cmsRaw, metricsTable):
+    #the carrier files are CMS's 5% sample (mbsf.add_fivePercentSample, SAMPLE_GROUP 01 or 04): each line's beneficiary
+    #should be in the sample of its claim's year; the sample's share of the mbsf, about 0.05, is recorded
+    mbsf = cmsRaw["mbsf"]
+    inSample = F.col("SAMPLE_GROUP").isin([1, 4])
+    rates = get_match_rate(cmsRaw["carLine"], ["DSYSRTKY", "THRU_DT_YEAR"], mbsf.filter(inSample),
+                           ["DSYSRTKY", "RFRNC_YR"], "THRU_DT_YEAR")
+    check_rates(metricsTable, "carrier lines in the 5% sample", "carLine", rates)
+    for r in mbsf.groupBy("RFRNC_YR").agg(F.avg(F.coalesce(inSample, F.lit(False)).cast("int")).alias("rate")).collect():
+        metricsTable.add("5% sample share", "mbsf", r["RFRNC_YR"], r["rate"])
+
+def test_five_percent_ip_claims_have_a_carrier_claim(cmsData, metricsTable):
+    #an FFS beneficiary of the 5% sample with an inpatient stay should have a carrier claim that year (the physicians who
+    #saw the patient bill Part B); a low share would be a hole in the carrier sample the stays' specialist columns rely on
+    sample = (cmsData["mbsf"].filter(F.col("fivePercentSample") == 1)
+              .select("DSYSRTKY", F.col("RFRNC_YR").alias("THRU_DT_YEAR")))
+    ipClaims = cmsData["ipBase"].select("DSYSRTKY", "THRU_DT_YEAR").join(sample, ["DSYSRTKY", "THRU_DT_YEAR"], "left_semi")
+    rates = get_match_rate(ipClaims, ["DSYSRTKY", "THRU_DT_YEAR"], cmsData["carBase"], ["DSYSRTKY", "THRU_DT_YEAR"],
+                           "THRU_DT_YEAR")
+    check_rates(metricsTable, "5% ip claims with a carrier claim", "ipBase", rates)

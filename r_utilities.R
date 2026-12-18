@@ -261,6 +261,7 @@ get_data_dictionary <- function() {
     "mbsfMedianDistanceTrauma","County median distance (mi) to nearest trauma center",
     # the mbsf frame of get_cms_data, one row per beneficiary and year; the claims get some of these with an mbsf prefix
     "anyEsrd",         "ESRD that year: ESRD_IND Y, OREC or CREC 2 or 3, or a monthly MDCR_STUS_CD 11, 21 or 31 (0/1; mbsfAnyEsrd on claims)",
+    "fivePercentSample","In CMS's 5% beneficiary sample that year, the beneficiaries of the 5% carrier files: SAMPLE_GROUP 01 or 04 (0/1)",
     "continuousFfs",   "FFS (ffs) in every loaded year, and January Part A and B coverage (BUYIN1) never lost from one year to the next (0/1; the same on all of the beneficiary's rows)",
     "continuousRfrncYr","No gap between the beneficiary's mbsf years (0/1; the same on all of the beneficiary's rows)",
     "continuousFfsAndRfrncYr","ffs that year, continuousFfs and continuousRfrncYr all 1 (0/1)",

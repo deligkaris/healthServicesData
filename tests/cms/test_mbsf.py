@@ -765,3 +765,10 @@ def test_county_joins_keep_a_beneficiary_with_no_match(spark, function):
                                  "DSYSRTKY int, ssaCounty string, fipsCounty string, RFRNC_YR int")
     got = {r["DSYSRTKY"]: r[column] for r in getattr(mbsfF, function)(mbsf, lookup).collect()}
     assert set(got) == {1, 2} and got[1] is not None and got[2] is None
+
+#mbsf.add_fivePercentSample: the 5% sample is SAMPLE_GROUP 01 or 04, read as integers; 15 is the rest of the 20% sample
+@pytest.mark.parametrize("group, expected", [(1, 1), (4, 1), (15, 0), (None, 0), (2, 0), (5, 0)])
+def test_fivePercentSample_takes_groups_1_and_4(spark, group, expected):
+    from cms.mbsf import add_fivePercentSample
+    mbsf = spark.createDataFrame([(group,)], "SAMPLE_GROUP int")
+    assert add_fivePercentSample(mbsf).first()["fivePercentSample"] == expected
