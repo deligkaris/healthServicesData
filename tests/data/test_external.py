@@ -101,10 +101,17 @@ def test_no_quote_wrapped_values(externalData, externalSource):
     strCols = [f.name for f in df.schema.fields if isinstance(f.dataType, StringType)]
     if not strCols:
         return
-    wrapped = reduce(lambda x, y: x | y, [F.col(f"`{c}`").rlike(r"^(['\"]).*\1$") for c in strCols])
+    isWrapped = {c: F.col(f"`{c}`").rlike(r"^(['\"]).*\1$") for c in strCols}
+    wrapped = reduce(lambda x, y: x | y, isWrapped.values())
     number = df.filter(wrapped).count()
     allowed = quoteWrappedAllowed.get(externalSource, 0)
-    assert number <= allowed, f"{externalSource}: {number} rows with a value wrapped in quotes, {allowed} allowed"
+    #the columns, not the values: run.log leaves OSC and some sources are licensed
+    columns = {}
+    if number > allowed:
+        counts = df.agg(*[F.sum(w.cast("int")).alias(c) for c, w in isWrapped.items()]).first().asDict()
+        columns = {c: n for c, n in counts.items() if n}
+    assert number <= allowed, (f"{externalSource}: {number} rows with a value wrapped in quotes, {allowed} allowed; "
+                               f"(column: rows) {columns}")
 
 @pytest.mark.parametrize("source", list(expectedColumns))
 def test_expected_columns(externalData, source):

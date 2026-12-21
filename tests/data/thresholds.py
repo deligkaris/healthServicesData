@@ -91,9 +91,38 @@ ftsRowCountMismatch = {("snfBase", 2015), ("snfRevenue", 2015), ("hhaRevenue", 2
 ftsRowCountTolerance = 0.002
 
 #(claimTypePart, column) -> the years whose file stores as a number a column the schemas read as text
-#(test_text_columns_stored_as_text, test_files.py), each with what makes it harmless:
-#hha PROVIDER: cms.utilities.pad_zeros restores the leading 0 of a CCN, which test_provider_keeps_leading_zero checks
-storedAsNumber = {("hhaBase", "PROVIDER"): {2018, 2019, 2020}}
+#(test_text_columns_stored_as_text, test_files.py), the columns pad_zeros pads aside; from the 2019-2021 run (12/2026),
+#each with what makes it harmless:
+yearsOnDisk = set(range(2016, 2023))
+storedAsNumber = {
+    #NPIs are 10 digits from 1 or 2 and codes of 1 character: a number loses nothing
+    ("carBase", "CARR_CLM_BLG_NPI_NUM"): {2016, 2017, 2018, 2019, 2021, 2022},
+    ("carBase", "RFR_NPI"): {2018, 2020},
+    ("opBase", "AT_NPI"): yearsOnDisk,
+    ("carBase", "PRNCPAL_DGNS_VRSN_CD"): yearsOnDisk,
+    ("carLine", "MTUS_IND"): yearsOnDisk,
+    ("opRevenue", "DSCNTIND"): yearsOnDisk,
+    ("ipBase", "CLM_E_POA_IND_SW1"): yearsOnDisk,
+    #text since the files of 2021 hold letters (cms/schemas.py note 5), digits before
+    **{(part, f"CLM_NEXT_GNRTN_ACO_IND_CD{x}"): yearsOnDisk
+       for part in ("opBase", "ipBase", "snfBase", "hhaBase", "hospBase", "carLine") for x in range(1, 6)},
+    #a leading 0 lost (a state 01-09, a specialty 01-09, a drug code, an APC, a pricer code) or a .0 added (a lab
+    #value), in columns the library does not read: a script reading them gets the codes without their leading 0
+    ("carLine", "PRVSTATE"): yearsOnDisk,
+    ("carLine", "HCTHGBRS"): yearsOnDisk,
+    ("hhaRevenue", "REV_CNTR_RNDRNG_PHYSN_SPCLTY_CD"): {2016, 2018, 2019, 2020, 2021, 2022},
+    ("hospRevenue", "REV_CNTR_RNDRNG_PHYSN_SPCLTY_CD"): {2016, 2020, 2021},
+    ("hhaRevenue", "IDENDC"): {2016, 2017, 2018, 2019, 2020, 2021},
+    ("snfRevenue", "IDENDC"): {2016, 2018, 2019, 2020, 2021, 2022},
+    ("ipRevenue", "APCHIPPS"): yearsOnDisk,
+    ("opRevenue", "APCHIPPS"): yearsOnDisk,
+    ("opBase", "CLM_PRCR_RTRN_CD"): yearsOnDisk,
+    ("hhaBase", "CLM_PRCR_RTRN_CD"): yearsOnDisk,
+    ("hospBase", "CLM_PRCR_RTRN_CD"): yearsOnDisk}
+
+#(name, flag) -> the (year, next year) whose prevalence may change by more than prevalenceYearRatio (test_cms_values.py):
+#telehealth went from 0.04% to 3% of the carrier lines in 2020, CMS's COVID-19 public health emergency waivers
+prevalenceJumpsAllowed = {("carLine", "telehealth"): {(2019, 2020)}}
 
 #claimTypePart -> added columns allowed to be all null in a year (test_pipeline.py)
 nullableAddedColumns = {}

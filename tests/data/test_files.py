@@ -150,10 +150,12 @@ def test_padded_codes_fit_their_width(spark, cmsFile):
 def test_text_columns_stored_as_text(spark, cmsFileOnDisk):
     #a column the schemas read as text keeps a leading 0 (PROVIDER's 077166, PLCSRVC's 02) only if the file stores it as
     #text: one stored as a number reads as 77166 or 2, or 2.0 for a float, and no value turns null, so
-    #test_no_value_lost_when_typed does not see it. Only the footer is read
+    #test_no_value_lost_when_typed does not see it. The columns pad_zeros pads come out of it as text, as they do in
+    #read_and_prep_dataframe (test_provider_keeps_leading_zero and the pad width test check them). Only the footer is read
     (claimTypePart, year, path) = cmsFileOnDisk
     (claimType, claimPart) = cmsUtilitiesF.get_claimType_claimPart(claimTypePart)
     named = cmsUtilitiesF.rename_long_names(read_named(spark, claimTypePart, path), claimType, claimPart)
+    named = cmsUtilitiesF.pad_zeros(named, claimType=claimType, claimPart=claimPart)
     text = [f.name for f in schemas[claimTypePart].fields if isinstance(f.dataType, StringType) and f.name in named.columns]
     asNumber = {c: named.schema[c].dataType.simpleString() for c in text
                 if isinstance(named.schema[c].dataType, NumericType)

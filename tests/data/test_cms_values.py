@@ -13,7 +13,7 @@ import cms.comorbidities as comorbiditiesF
 from utilities import icd10Day
 from tests.data.checks import (get_counts, get_examples, check_rates, examplesShown, get_part_shown,
                                read_hcpcs_inventory, get_hcpcs_years, get_hcpcs_findings)
-from tests.data.thresholds import keyFormatExceptions, icdFormatExceptions, prevalenceYearRatio
+from tests.data.thresholds import keyFormatExceptions, icdFormatExceptions, prevalenceJumpsAllowed, prevalenceYearRatio
 
 ccn = r"^[0-9A-Z]{6}$"
 npi = r"^\d{10}$"
@@ -116,7 +116,8 @@ def check_prevalence(name, prevalence):
     for (y0, y1) in zip(years, years[1:]):
         for f, p1 in prevalence[y1].items():
             p0 = prevalence[y0][f]
-            if p0 and p1 and max(p0 / p1, p1 / p0) > prevalenceYearRatio:
+            allowed = (y0, y1) in prevalenceJumpsAllowed.get((name, f), set())
+            if p0 and p1 and max(p0 / p1, p1 / p0) > prevalenceYearRatio and not allowed:
                 jumps[f"{f} {y0}->{y1}"] = f"{p0:.2e}->{p1:.2e}"
     assert not never and not jumps, f"{name}: never fire {never}; change over {prevalenceYearRatio}x {jumps}"
 

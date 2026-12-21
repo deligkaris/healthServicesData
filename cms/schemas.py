@@ -13,6 +13,9 @@ from pyspark.sql.types import StructType, StructField, StringType, IntegerType, 
 #        exception: hhaBase included 1 row where ORGNPINM was found to not be an integer in 2016 and 1 row in 2015
 #        exception: hospBase included 1 row where ORGNPINM was found to not be an integer in 2016
 #        exception: snfBase included 2 rows ORGNPINM was not an int in 2015, and 1 row for AT_NPI
+#note 5: CLM_NEXT_GNRTN_ACO_IND_CD1-CD5 are text, CHAR(1), 0-9 and A-H, the letters from April 2021 (CCW codebook of the
+#        Original Medicare claims, references/sources.csv ccw-codebook-ffs-claims, page 91): the files of 2021 hold B to E,
+#        which an IntegerType made null
 
 schemas = dict()
 
@@ -242,11 +245,11 @@ schemas["opBase"] = StructType([
     StructField('CLM_PRCR_RTRN_CD', StringType(), True), 
     StructField('CLM_OP_TRANS_TYPE_CD', StringType(), True),
     StructField('CLM_OP_ESRD_MTHD_CD', IntegerType(), True), 
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD1', IntegerType(), True), 
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD2', IntegerType(), True),
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD3', IntegerType(), True), 
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD4', IntegerType(), True),
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD5', IntegerType(), True), 
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD1', StringType(), True), 
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD2', StringType(), True),
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD3', StringType(), True), 
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD4', StringType(), True),
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD5', StringType(), True), 
     StructField('ACO_ID_NUM', StringType(), True)])
 
 schemas["opRevenue"]=StructType([
@@ -516,11 +519,11 @@ schemas["ipBase"] = StructType([
     StructField('CLM_SITE_NTRL_PYMT_IPPS_AMT', DoubleType(), True),
     StructField('CLM_FULL_STD_PYMT_AMT', DoubleType(), True),
     StructField('CLM_SS_OUTLIER_STD_PYMT_AMT', DoubleType(), True), 
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD1', IntegerType(), True), 
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD2', IntegerType(), True), 
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD3', IntegerType(), True), 
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD4', IntegerType(), True), 
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD5', IntegerType(), True), 
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD1', StringType(), True), 
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD2', StringType(), True), 
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD3', StringType(), True), 
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD4', StringType(), True), 
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD5', StringType(), True), 
     StructField('ACO_ID_NUM', StringType(), True)] )
 
 schemas["ipRevenue"]=StructType([
@@ -561,7 +564,7 @@ schemas["snfBase"] = StructType([
     StructField('FREQ_CD', StringType(), True), 
     StructField('FI_NUM', IntegerType(), True), 
     StructField('NOPAY_CD', StringType(), True), 
-    StructField('PMT_AMT', StringType(), True), 
+    StructField('PMT_AMT', DoubleType(), True), 
     StructField('PRPAYAMT', DoubleType(), True), 
     StructField('PRPAY_CD', StringType(), True), 
     StructField('ACTIONCD', IntegerType(), True), 
@@ -705,11 +708,11 @@ schemas["snfBase"] = StructType([
     StructField('CLM_TRTMT_AUTHRZTN_NUM', StringType(), True),
     StructField('CLM_PRCR_RTRN_CD', IntegerType(), True), 
     StructField('NCH_PROFNL_CMPNT_CHRG_AMT', DoubleType(), True), 
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD1', IntegerType(), True), 
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD2', IntegerType(), True), 
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD3', IntegerType(), True), 
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD4', IntegerType(), True), 
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD5', IntegerType(), True), 
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD1', StringType(), True), 
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD2', StringType(), True), 
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD3', StringType(), True), 
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD4', StringType(), True), 
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD5', StringType(), True), 
     StructField('ACO_ID_NUM', StringType(), True)])
 
 schemas["snfRevenue"] = StructType([
@@ -823,11 +826,11 @@ schemas["hhaBase"] = StructType([
     StructField('DSCHRGDT', IntegerType(), True), 
     StructField('CLM_TRTMT_AUTHRZTN_NUM', StringType(), True), 
     StructField('CLM_PRCR_RTRN_CD', StringType(), True), 
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD1', IntegerType(), True),
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD2', IntegerType(), True),
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD3', IntegerType(), True), 
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD4', IntegerType(), True), 
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD5', IntegerType(), True), 
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD1', StringType(), True),
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD2', StringType(), True),
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD3', StringType(), True), 
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD4', StringType(), True), 
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD5', StringType(), True), 
     StructField('ACO_ID_NUM', StringType(), True)])
 
 schemas["hhaRevenue"] = StructType([
@@ -947,11 +950,11 @@ schemas["hospBase"] = StructType([
     StructField('ACTIONCD', IntegerType(), True), 
     StructField('CLM_TRTMT_AUTHRZTN_NUM', StringType(), True), 
     StructField('CLM_PRCR_RTRN_CD', StringType(), True),
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD1', IntegerType(), True), 
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD2', IntegerType(), True), 
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD3', IntegerType(), True), 
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD4', IntegerType(), True), 
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD5', IntegerType(), True), 
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD1', StringType(), True), 
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD2', StringType(), True), 
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD3', StringType(), True), 
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD4', StringType(), True), 
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD5', StringType(), True), 
     StructField('ACO_ID_NUM', StringType(), True)])
 
 schemas["hospRevenue"] = StructType([
@@ -1107,9 +1110,9 @@ schemas["carLine"] = StructType([
     StructField('THRPY_CAP_IND_CD3', StringType(), True), 
     StructField('THRPY_CAP_IND_CD4', StringType(), True), 
     StructField('THRPY_CAP_IND_CD5', StringType(), True), 
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD1', IntegerType(), True), 
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD2', IntegerType(), True), 
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD3', IntegerType(), True), 
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD4', IntegerType(), True), 
-    StructField('CLM_NEXT_GNRTN_ACO_IND_CD5', IntegerType(), True)])
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD1', StringType(), True), 
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD2', StringType(), True), 
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD3', StringType(), True), 
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD4', StringType(), True), 
+    StructField('CLM_NEXT_GNRTN_ACO_IND_CD5', StringType(), True)])
 
