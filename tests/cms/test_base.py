@@ -2991,7 +2991,8 @@ def test_days_at_home_groups_at_each_cut_off(spark):
                                  "DSYSRTKY int, CLAIMNO int, ADMSN_DT_DAY int, THRU_DT_DAY int, DEATH_DT_DAY int, STUS_CD int, "
                                  "`90DaysAfterAdmissionDateDead` int, `365DaysAfterAdmissionDateDead` int")
     empty = spark.createDataFrame([], "DSYSRTKY int, ADMSN_DT_DAY int, THRU_DT_DAY int")
-    out = {r["CLAIMNO"]: r for r in add_days_at_home_info(base, empty, empty, empty, empty, lastObservableDay=10**6).collect()}
+    noPeriods = spark.createDataFrame([], "DSYSRTKY int, ADMSN_DT_DAY int, THRU_DT_DAY int, hhaVisitDays array<int>")
+    out = {r["CLAIMNO"]: r for r in add_days_at_home_info(base, empty, noPeriods, empty, empty, lastObservableDay=10**6).collect()}
     for claim, row in out.items():
         for kind in ("homeDays", "homeDaysIndependent"):
             (d90, d365) = (row[f"{kind}90"], row[f"{kind}365"])
@@ -3212,3 +3213,21 @@ def test_death_date_is_the_latest_mbsf_year_of_each_beneficiary(spark):
     base = spark.createDataFrame([(1, 1), (2, 2), (3, 3)], "CLAIMNO int, DSYSRTKY int")
     out = {r["CLAIMNO"]: r["DEATH_DT_DAY"] for r in add_death_date_info(base, mbsf).collect()}
     assert out == {1: 3650, 2: 3000, 3: None}
+
+
+def test_days_at_home_needs_the_hha_periods(spark):
+    #the hha claims' ADMSN_DT is HHSTRTDT, null on most claims from 2020: passed in place of the periods they would
+    #leave most home health out of homeDaysIndependent without a word
+    from cms.base import add_days_at_home_info
+    base = spark.createDataFrame([(1, 1, 1000, 1005, None, 1, 0, 0)],
+                                 "DSYSRTKY int, CLAIMNO int, ADMSN_DT_DAY int, THRU_DT_DAY int, DEATH_DT_DAY int, STUS_CD int, "
+                                 "`90DaysAfterAdmissionDateDead` int, `365DaysAfterAdmissionDateDead` int")
+    claims = spark.createDataFrame([(1, 1010, 1020)], "DSYSRTKY int, ADMSN_DT_DAY int, THRU_DT_DAY int")
+    with pytest.raises(ValueError, match="get_hhaPeriods"):
+        add_days_at_home_info(base, claims, claims, claims, claims, lastObservableDay=10**6)
+    periods = spark.createDataFrame([(1, 1010, 1020, [1010, 1020])],
+                                    "DSYSRTKY int, ADMSN_DT_DAY int, THRU_DT_DAY int, hhaVisitDays array<int>")
+    empty = claims.limit(0)
+    row = add_days_at_home_info(base, empty, periods, empty, empty, lastObservableDay=10**6).first()
+    #the period's 11 days, 1010 to 1020, are away from independent living only
+    assert (row["homeDays90"], row["homeDaysIndependent90"], row["homeDaysIndependent365"]) == (90, 79, 354)

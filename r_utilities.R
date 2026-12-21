@@ -296,8 +296,8 @@ get_data_dictionary <- function() {
     "losAtallMinusHha365","Days spent in SNF/hospice/inpatient within 365d of admission (NULL if window unobserved)",
     "losDaysAtallMinusHha90","Array of the individual days counted by losAtallMinusHha90, in no particular order",
     "losDaysAtallMinusHha365","Array of the individual days counted by losAtallMinusHha365, in no particular order",
-    "losAtall90","Days spent in SNF/hospice/inpatient/HHA within 90d of admission (NULL if window unobserved)",
-    "losAtall365","Days spent in SNF/hospice/inpatient/HHA within 365d of admission (NULL if window unobserved)",
+    "losAtall90","Days spent in SNF/hospice/inpatient or a home health period within 90d of admission (NULL if window unobserved)",
+    "losAtall365","Days spent in SNF/hospice/inpatient or a home health period within 365d of admission (NULL if window unobserved)",
     "losDaysAtall90","Array of the individual days counted by losAtall90, in no particular order",
     "losDaysAtall365","Array of the individual days counted by losAtall365, in no particular order",
     "homeDays90",      "Days at home in 90d after admission (0 if died in visit; up to death date if died in window)",
@@ -308,6 +308,7 @@ get_data_dictionary <- function() {
     "homeDaysIndependent90Group","homeDaysIndependent90 grouped (0=0,1=<=30,2=<=60,3=<=90)",
     "homeDaysIndependent365","Days at home in 365d after admission, HHA days also excluded",
     "homeDaysIndependent365Group","homeDaysIndependent365 grouped (0=0,1=<=122,2=<=244,3=<=365)",
+    "hhaVisitDays",    "Home health period (stays.get_hhaPeriods, visits at most 14 days apart, split at an ip/snf/hospice admission; ADMSN_DT_DAY its first visit, THRU_DT_DAY its last day of care): its visit days, sorted cumulative day numbers",
 
     # ---- revenue-center flags ----
     "ed",              "Emergency-dept revenue center present (0/1)",

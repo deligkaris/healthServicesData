@@ -1987,13 +1987,18 @@ def get_homeDays(X, losColumn, lastObservableDay):
               .when( F.col("ADMSN_DT_DAY") + X > F.lit(lastObservableDay), F.lit(None).cast('int'))
               .otherwise( X - F.col(losColumn) ))
 
-def add_days_at_home_info(baseDF, snfDF, hhaDF, hospDF, ipDF, lastObservableDay):
+def add_days_at_home_info(baseDF, snfDF, hhaPeriodsDF, hospDF, ipDF, lastObservableDay):
     '''lastObservableDay makes the homeDays columns (and therefore their Group columns) NULL for admissions
     whose window extends past the end of the loaded data. See get_homeDays.
+    hhaPeriodsDF is stays.get_hhaPeriods(cmsDFS), the home health periods homeDaysIndependent counts, not the hha claims.
     Assumes the facility claims are cleaned, see add_los_at_X_info.'''
+    #the hha claims' ADMSN_DT is HHSTRTDT, null on most claims from 2020, and add_los_at_X_info drops a claim with no
+    #admission day: passed here they would leave out most home health without a word
+    if "hhaVisitDays" not in hhaPeriodsDF.columns:
+        raise ValueError("add_days_at_home_info: hhaPeriodsDF is stays.get_hhaPeriods(cmsDFS), not the hha claims")
     #here I am using the definition of Fonarow2016, with the difference that I am including hospice
     snfDF, hhaDF, hospDF, ipDF = [df.select(F.col("DSYSRTKY"), F.col("ADMSN_DT_DAY"), F.col("THRU_DT_DAY"))
-                                  for df in (snfDF, hhaDF, hospDF, ipDF)]
+                                  for df in (snfDF, hhaPeriodsDF, hospDF, ipDF)]
     allDF = reduce(lambda x,y: x.unionByName(y,allowMissingColumns=False), [snfDF, hospDF, ipDF])
     baseDF = add_los_at_X_info(baseDF, allDF, lastObservableDay, X="allMinusHha")
     #baseDF = add_los_total_info(baseDF, X="allMinusHha")

@@ -2988,6 +2988,18 @@ class TestAddComorbidityInfoTransfers:
 _FULLY_OBSERVED_DAY = 100000
 
 
+def _hha_periods_df(spark, rows):
+    '''stays.get_hhaPeriods-shaped periods (DSYSRTKY, ADMSN_DT_DAY, THRU_DT_DAY), their first and last days visits.'''
+    return spark.createDataFrame([(b, a, t, sorted({a, t})) for b, a, t in rows],
+                                 "DSYSRTKY int, ADMSN_DT_DAY int, THRU_DT_DAY int, hhaVisitDays array<int>")
+
+def _date_of_day(day):
+    '''The yyyymmdd int of a day number, the inverse of utilities.get_dayNumber.'''
+    import datetime
+    from utilities import daysInYearsPriorDict
+    year = max(y for y, prior in daysInYearsPriorDict.items() if prior < day)
+    return int((datetime.date(year, 1, 1) + datetime.timedelta(day - daysInYearsPriorDict[year] - 1)).strftime("%Y%m%d"))
+
 class TestAddDaysAtHomeInfoTransfers:
 
     def test_columns_added_and_to_prefix_restored(self, spark):
@@ -3022,7 +3034,7 @@ class TestAddDaysAtHomeInfoTransfers:
         ])
         empty = spark.createDataFrame([], schema=small_schema)
         # lastObservableDay far past the admission day, so nothing is right-censored.
-        result = add_days_at_home_info(transfers_df, empty, empty, empty, empty, _FULLY_OBSERVED_DAY)
+        result = add_days_at_home_info(transfers_df, empty, _hha_periods_df(spark, []), empty, empty, _FULLY_OBSERVED_DAY)
         # to* columns should still be named to* after the round-trip.
         for c in ("toDSYSRTKY", "toCLAIMNO", "toADMSN_DT_DAY", "toTHRU_DT_DAY",
                   "toDEATH_DT_DAY", "toSTUS_CD",
@@ -3066,7 +3078,7 @@ class TestAddDaysAtHomeInfoTransfers:
         ])
         empty = spark.createDataFrame([], schema=small_schema)
         result = add_days_at_home_info(spark.createDataFrame(rows, schema=transfers_schema),
-                                       empty, empty, empty, empty, lastObservableDay=lastObservableDay)
+                                       empty, _hha_periods_df(spark, []), empty, empty, lastObservableDay=lastObservableDay)
         return result.collect()[0]
 
     def test_truncated_window_is_null(self, spark):
@@ -3180,9 +3192,7 @@ class TestAddDaysAtHomeInfoTransfers:
         snf_df = spark.createDataFrame(
             [{"DSYSRTKY": 2, "ADMSN_DT_DAY": 1010, "THRU_DT_DAY": 1014}],
             schema=small_schema)
-        hha_df = spark.createDataFrame(
-            [{"DSYSRTKY": 3, "ADMSN_DT_DAY": 1010, "THRU_DT_DAY": 1016}],
-            schema=small_schema)
+        hha_df = _hha_periods_df(spark, [(3, 1010, 1016)])
         empty = spark.createDataFrame([], schema=small_schema)
         result = add_days_at_home_info(transfers_df, snf_df, hha_df, empty, empty, _FULLY_OBSERVED_DAY)
 
@@ -3235,8 +3245,8 @@ class TestTransfersOnLookups:
     def _inputs(self, spark):
         # one transfer of each type (beneficiaries 1, 2); every beneficiary, 99 (no transfer) included, has an inpatient
         # CHF claim 100 days before the from discharge, outpatient COPD claims 50 and 40 days before it (an outpatient
-        # code counts on 2 claims), and a SNF/HHA/hospice stay after the to admission; the full bases also carry a
-        # column no reader uses
+        # code counts on 2 claims), and a SNF/HHA/hospice stay after the to admission (HHA visits on its first and last
+        # day); the full bases also carry a column no reader uses
         from utilities import icd10Day
         fromThru = icd10Day + 1000
         transfers = spark.createDataFrame([_transfer_row(TransferType.inpatientToInpatient, 1, fromThru),
@@ -3249,7 +3259,12 @@ class TestTransfersOnLookups:
         stay = [(b, fromThru + 10, fromThru + 20, []) for b in beneficiaries]
         cmsDFS = {"ipBase":   base([(b, fromThru - 105, fromThru - 100, ["I500"]) for b in beneficiaries]),
                   "opBase":   base([(b, None, fromThru - d, ["J449"]) for b in beneficiaries for d in (50, 40)]),
-                  "snfBase":  base(stay), "hhaBase": base(stay), "hospBase": base(stay)}
+                  "snfBase":  base(stay), "hospBase": base(stay),
+                  "hhaBase": spark.createDataFrame([(b, b, _date_of_day(fromThru + 20), fromThru + 20, 1, "x") for b in beneficiaries],
+                                                   "DSYSRTKY int, CLAIMNO int, THRU_DT int, THRU_DT_DAY int, STUS_CD int, EXTRA string"),
+                  "hhaRevenue": spark.createDataFrame([(b, b, _date_of_day(fromThru + 20), 551, _date_of_day(fromThru + d), "x")
+                                                      for b in beneficiaries for d in (10, 20)],
+                                                     "DSYSRTKY int, CLAIMNO int, THRU_DT int, REV_CNTR int, REV_DT int, EXTRA string")}
         return transfers, cmsDFS
 
     def _lookups(self, transfers, cmsDFS):
@@ -3286,9 +3301,10 @@ class TestTransfersOnLookups:
         transfers = self._with_days_at_home_columns(transfers)
         lookups = self._lookups(transfers, cmsDFS)
         def run(bases):
-            return self._byType(add_days_at_home_info(transfers, bases["snfBase"], bases["hhaBase"], bases["hospBase"],
+            return self._byType(add_days_at_home_info(transfers, bases["snfBase"], bases["hhaPeriods"], bases["hospBase"],
                                                       bases["ipBase"], _FULLY_OBSERVED_DAY))
-        full = run(cmsDFS)
+        from cms.stays import get_hhaPeriods
+        full = run({**cmsDFS, "hhaPeriods": get_hhaPeriods(cmsDFS)})
         assert run(lookups) == full
         # the stays after the admission were counted
         for r in full.values():
@@ -3323,7 +3339,7 @@ class TestTransfersOnLookups:
         transfers = self._with_days_at_home_columns(transfers)
         lookups = self._lookups(transfers, cmsDFS)
         both = add_comorbidity_info(transfers, lookups["ipBase"], lookups["opBase"], lookbackFromReceiving=lookbackFromReceiving)
-        both = add_days_at_home_info(both, lookups["snfBase"], lookups["hhaBase"], lookups["hospBase"], lookups["ipBase"],
+        both = add_days_at_home_info(both, lookups["snfBase"], lookups["hhaPeriods"], lookups["hospBase"], lookups["ipBase"],
                                      _FULLY_OBSERVED_DAY)
         bundle = self._byType(add_comorbidity_and_days_at_home_info(transfers, lookups, _FULLY_OBSERVED_DAY,
                                                                     lookbackFromReceiving=lookbackFromReceiving))

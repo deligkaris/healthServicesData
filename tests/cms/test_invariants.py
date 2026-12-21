@@ -156,6 +156,30 @@ class TestSameOutputInAnyOrder:
         result = in_every_order(spark, stays, _prep_ipBase(spark, ipRows), _prep_snfBase(spark, snfRows), ignore=otherStays)
         assert len(result) == 6
 
+    def test_hha_periods(self, spark):
+        from cms.stays import get_hhaPeriods
+        from tests.cms.test_stays import _day
+        #beneficiary 1: two agencies' claims with visits on the same days and a visit line repeated, a still a patient
+        #claim whose care to through starts on a visit day another claim has too, and an admission on a visit day,
+        #after it: [1 March-9 April], [12 April]; beneficiary 2: visits 14 and 16 days apart and an admission between two
+        #visits 10 days apart: [1-15 March], [25 March], [10 April]
+        claims = [(1, 1, 20190320, 30), (1, 2, 20190315, 1), (1, 3, 20190415, 1), (2, 4, 20190415, 1)]
+        lines = [(1, 1, 20190320, 551, 20190301), (1, 1, 20190320, 551, 20190310), (1, 1, 20190320, 421, 20190310),
+                 (1, 2, 20190315, 571, 20190310), (1, 2, 20190315, 571, 20190301), (1, 3, 20190415, 551, 20190402),
+                 (1, 3, 20190415, 551, 20190409), (1, 3, 20190415, 551, 20190412), (2, 4, 20190415, 551, 20190301),
+                 (2, 4, 20190415, 551, 20190315), (2, 4, 20190415, 551, 20190325), (2, 4, 20190415, 551, 20190410),
+                 (2, 4, 20190415, 23, 20190301)]
+        hha = spark.createDataFrame([(b, c, t, _day(t), st) for b, c, t, st in claims],
+                                    "DSYSRTKY int, CLAIMNO int, THRU_DT int, THRU_DT_DAY int, STUS_CD int")
+        revenue = spark.createDataFrame(lines, "DSYSRTKY int, CLAIMNO int, THRU_DT int, REV_CNTR int, REV_DT int")
+        admissions = spark.createDataFrame([(1, _day(20190409)), (2, _day(20190320)), (2, _day(20190320))],
+                                           "DSYSRTKY int, ADMSN_DT_DAY int")
+        none = admissions.limit(0)
+        result = in_every_order(spark, lambda h, r, ip: get_hhaPeriods({"hhaBase": h, "hhaRevenue": r, "ipBase": ip,
+                                                                        "snfBase": none, "hospBase": none}),
+                                hha, revenue, admissions)
+        assert len(result) == 5
+
     def test_node_and_dyad_columns_and_their_priors(self, spark):
         from cms.transfers import add_node_and_dyad_info, add_node_distance_info
         #the same dyads many times over two years, so the windows over a provider-year and a dyad-year hold ties, and the

@@ -12,6 +12,12 @@ import re
 #maybe I should rethink how to to do the base and revenue summary join
 #for now implement filters either on base or on claims
 
+def get_hhaVisitCondition():
+    '''The home health revenue lines of a visit: 042x-044x physical, occupational and speech therapy, 055x-057x skilled
+    nursing, medical social services and home health aide (Medicare Claims Processing Manual ch. 10 section 40.2, page 55:
+    "Each service visit (revenue codes 042x, 043x, 044x, 055x, 056x and 057x) must be reported as a separate line").'''
+    return F.col("REV_CNTR").between(420, 449) | F.col("REV_CNTR").between(550, 579)
+
 def add_icu(revenueDF, inClaim=False):
     '''
     https://resdac.org/cms-data/variables/intensive-care-unit-icu-indicator-code

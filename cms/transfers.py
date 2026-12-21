@@ -673,8 +673,9 @@ def add_prior_hospitalization_info(transfersDF, ipBaseDF):
                                "add_prior_hospitalization_info",
                                lambda df: baseF.add_prior_hospitalization_info(df, ipBaseDF, claimType="ip"))
 
-def add_days_at_home_info(transfersDF, snfBaseDF, hhaBaseDF, hospBaseDF, ipBaseDF, lastObservableDay):
+def add_days_at_home_info(transfersDF, snfBaseDF, hhaPeriodsDF, hospBaseDF, ipBaseDF, lastObservableDay):
     '''For the transfers dataframe, this function adds columns about the number of days the patients stayed home.
+    hhaPeriodsDF is staysF.get_hhaPeriods(cmsDFS), see baseF.add_days_at_home_info.
     baseF.add_days_at_home_info reads its date/status columns by canonical (un-prefixed) name, so we rename only
     the specific to-side columns it consults, then restore them after the call. Output columns it adds
     (homeDays90, homeDays365, etc.) describe the receiving stay and are kept un-prefixed.
@@ -690,7 +691,7 @@ def add_days_at_home_info(transfersDF, snfBaseDF, hhaBaseDF, hospBaseDF, ipBaseD
         "to365DaysAfterAdmissionDateDead":  "365DaysAfterAdmissionDateDead",
     }
     transfersDF = _rename_columns(transfersDF, toToCanonical)
-    transfersDF = baseF.add_days_at_home_info(transfersDF, snfBaseDF, hhaBaseDF, hospBaseDF, ipBaseDF, lastObservableDay)
+    transfersDF = baseF.add_days_at_home_info(transfersDF, snfBaseDF, hhaPeriodsDF, hospBaseDF, ipBaseDF, lastObservableDay)
     transfersDF = _rename_columns(transfersDF, {dst: src for src, dst in toToCanonical.items()})
     return transfersDF
 
@@ -727,12 +728,12 @@ def add_comorbidity_and_days_at_home_info(transfersDF, lookups, lastObservableDa
                                           lookbackFromReceiving=False):
     '''Adds add_comorbidity_info (on each transfer's first inpatient admission, lookbackFromReceiving passed to it)
     and add_days_at_home_info (on the to stay) to transfersDF. lookups is get_lookups(transfersDF, cmsDFS), or the
-    full bases keyed like cmsDFS.'''
+    full bases keyed like cmsDFS with "hhaPeriods" staysF.get_hhaPeriods(cmsDFS).'''
     #both read lookups["ipBase"] and add_days_at_home_info counts over the lookups, so materialize them first
     #(eg utilitiesF.write_and_read_parquet) or each read re-scans the bases
     transfersDF = add_comorbidity_info(transfersDF, lookups["ipBase"], lookups["opBase"], method=method,
                                        lookbackFromReceiving=lookbackFromReceiving)
-    transfersDF = add_days_at_home_info(transfersDF, lookups["snfBase"], lookups["hhaBase"], lookups["hospBase"],
+    transfersDF = add_days_at_home_info(transfersDF, lookups["snfBase"], lookups["hhaPeriods"], lookups["hospBase"],
                                         lookups["ipBase"], lastObservableDay)
     return transfersDF
 

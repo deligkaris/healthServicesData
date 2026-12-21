@@ -2,7 +2,8 @@
 ADMSN_DT that add_losDays starts the span from, against the dates of the revenue lines (REV_DT), the LDS files having
 no claim from date; and, to choose the dates of a home health period, the through date against the last visit by
 discharge status, the claim that follows, the gaps between visits, and the days each definition of a period gives.
-Report-only: every measure goes into the metrics table, by THRU_DT_YEAR unless said otherwise.'''
+Report-only: every measure goes into the metrics table, by THRU_DT_YEAR unless said otherwise. The periods
+days at home counts, stays.get_hhaPeriods, are reported beside the definitions they were chosen from.'''
 import shutil
 from functools import reduce
 
@@ -10,6 +11,7 @@ import pytest
 import pyspark.sql.functions as F
 from pyspark.sql.window import Window
 
+import cms.stays as staysF
 import utilities as utilitiesF
 
 claimKeys = ["DSYSRTKY", "CLAIMNO", "THRU_DT"]
@@ -315,6 +317,17 @@ def test_days_by_definition(hhaClaims, hhaVisits, yearList, metricsTable):
     add_days(metricsTable, get_visit_days(hhaVisits),
              {name: (f"days{g}", f"new{g}") for g, name in maxVisitGaps.items()}, yearList)
     add_days(metricsTable, get_week_days(hhaVisits), {"visit weeks": ("days", "new")}, yearList)
+
+def test_periods_days_at_home_counts(cmsRaw, yearList, metricsTable):
+    #stays.get_hhaPeriods, the periods homeDaysIndependent counts: the visits <=14 days apart above, split at an ip, snf
+    #or hospice admission, a still a patient claim's care to its through date. By the year of the period's first visit,
+    #which holds the whole period (the other definitions split a period across new year)
+    first = F.col("ADMSN_DT_DAY")
+    year = reduce(lambda later, yearPrior: F.when(first > yearPrior[1], yearPrior[0]).otherwise(later),
+                  sorted(utilitiesF.daysInYearsPriorDict.items()), F.lit(None))
+    periods = staysF.get_hhaPeriods(cmsRaw).select("DSYSRTKY", year.alias("year"),
+                                                   (F.col("THRU_DT_DAY") - first + 1).alias("days"), F.lit(1).alias("new"))
+    add_days(metricsTable, periods, {"get_hhaPeriods": ("days", "new")}, yearList)
 
 def test_still_a_patient(hhaClaims, facilityAdmissions, metricsTable):
     #a status 30 claim's care runs to its through date: how often measuring the 14-day gap to the next claim's first

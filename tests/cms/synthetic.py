@@ -167,6 +167,10 @@ def get_cohort():
         "opRevenue": {2019: revenue_lines(6, 62, 20190815, 450)},
         "snfBase": {2019: [facility_claim(2, 22, postAcute, 20190505, 20190515)]},
         "hhaBase": {2019: [{**facility_claim(2, 23, postAcute, None, 20190530), "HHSTRTDT": 20190516}]},
+        #visits on 16, 23 and 30 May, the HIPPS line, and a visit dated after the claim's through date
+        "hhaRevenue": {2019: [{**line, "REV_DT": date} for line, date in
+                              zip(revenue_lines(2, 23, 20190530, 23, 551, 421, 571, 551),
+                                  (20190516, 20190516, 20190523, 20190530, 20190602))]},
         "hospBase": {2019: [{**facility_claim(4, 43, postAcute, None, 20190401), "HSPCSTRT": 20190301}]},
         "carBase": {2019: [{"DSYSRTKY": 6, "CLAIMNO": 63, "THRU_DT": 20190720, "STATE_CD": ssaState, "CNTY_CD": ssaCounty, "PMTDNLCD": "1"}]},
         "carLine": {2019: [{"DSYSRTKY": 6, "CLAIMNO": 63, "THRU_DT": 20190720, "CLM_LN": 1, "HCFASPCL": "11", "HCPCS_CD": "99213", "PRCNGIND": "A"}]}}

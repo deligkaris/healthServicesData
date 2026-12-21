@@ -616,21 +616,35 @@ class TestPrintElapsed:
 
 class TestGetLookups:
 
+    def _hha(self, spark, beneficiaries):
+        '''hhaBase and hhaRevenue of a claim through 20 March 2019 for each beneficiary, visits on 1 and 10 March, each
+        with a column no reader uses.'''
+        from tests.cms.test_stays import _day
+        return {"hhaBase": spark.createDataFrame([(b, b, 20190320, _day(20190320), 1, "x") for b in beneficiaries],
+                                                 "DSYSRTKY int, CLAIMNO int, THRU_DT int, THRU_DT_DAY int, STUS_CD int, EXTRA string"),
+                "hhaRevenue": spark.createDataFrame([(b, b, 20190320, 551, d, "x") for b in beneficiaries
+                                                     for d in (20190301, 20190310)],
+                                                    "DSYSRTKY int, CLAIMNO int, THRU_DT int, REV_CNTR int, REV_DT int, EXTRA string")}
+
     def test_keeps_the_beneficiaries_claims_and_the_lookup_columns(self, spark):
         from cms.utilities import get_lookups, lookupColumns
+        from tests.cms.test_stays import _day
         # every base has every lookup column plus one no reader uses; 2 claims of beneficiary 1, 1 of beneficiary 2
         schema = StructType([StructField(c, IntegerType(), True) for c in ("DSYSRTKY", "ADMSN_DT_DAY", "THRU_DT_DAY")] +
                             [StructField(f"ICD_DGNS_CD{i}", StringType(), True) for i in range(1, 26)] +
                             [StructField("shortTermInpatientOrganization", IntegerType(), True),
                              StructField("EXTRA", StringType(), True)])
         rows = [(b, d, d) + (None,) * 25 + (1, "x") for b, d in [(1, 10), (1, 20), (2, 10)]]
-        cmsDFS = {k: spark.createDataFrame(rows, schema=schema) for k in lookupColumns}
+        cmsDFS = {**{k: spark.createDataFrame(rows, schema=schema) for k in lookupColumns}, **self._hha(spark, (1, 2))}
         # a beneficiary listed twice does not duplicate claims
         lookups = get_lookups(cmsDFS, spark.createDataFrame([(1,), (1,)], "DSYSRTKY int"))
-        assert set(lookups) == set(lookupColumns)
-        for k, df in lookups.items():
-            assert df.columns == lookupColumns[k]
-            assert sorted((r["DSYSRTKY"], r["THRU_DT_DAY"]) for r in df.collect()) == [(1, 10), (1, 20)]
+        assert set(lookups) == set(lookupColumns) | {"hhaPeriods"}
+        for k in lookupColumns:
+            assert lookups[k].columns == lookupColumns[k]
+            assert sorted((r["DSYSRTKY"], r["THRU_DT_DAY"]) for r in lookups[k].collect()) == [(1, 10), (1, 20)]
+        # the periods of beneficiary 1 only, from their visits
+        assert [tuple(r) for r in lookups["hhaPeriods"].collect()] == [
+            (1, _day(20190301), _day(20190310), [_day(20190301), _day(20190310)])]
 
     def test_the_comorbidity_lookups_keep_every_diagnosis(self, spark):
         # comorbidities.get_dayDgnsDF reads the 25 diagnosis columns of the ip and op lookups, the first as the principal
@@ -640,7 +654,8 @@ class TestGetLookups:
         dgns = [f"ICD_DGNS_CD{i}" for i in range(1, 26)]
         base = spark.createDataFrame([(1, 10, 12, 1) + tuple(f"D{i}" for i in range(1, 26))],
                                      ", ".join([f"{c} int" for c in columns] + [f"{c} string" for c in dgns]))
-        lookups = get_lookups({k: base for k in lookupColumns}, spark.createDataFrame([(1,)], "DSYSRTKY int"))
+        lookups = get_lookups({**{k: base for k in lookupColumns}, **self._hha(spark, (1,))},
+                              spark.createDataFrame([(1,)], "DSYSRTKY int"))
         for k in ["ipBase", "opBase"]:
             codes = [(s["dgnsCode"], s["principal"]) for s in get_dayDgnsDF(lookups[k]).first()["dayDgnsStruct"]]
             assert codes == [(f"D{i}", int(i == 1)) for i in range(1, 26)], k
@@ -703,7 +718,8 @@ class TestAddPreliminaryInfo:
                                "baseF_add_beneficiary_info": "ip", "baseF_add_diedInVisit": "",
                                "baseF_add_dischargeHomeWithin2Days": "", "baseF_add_transferFromDifferentFacility": ""},
                     "opBase": {**every, **codes, "baseF_add_beneficiary_info": "op"},
-                    "snfBase": {**every, **stay("snf")}, "hhaBase": {**every, **stay("hha")},
+                    #no hha losDays: its ADMSN_DT, HHSTRTDT, is null on most claims from 2020 (stays.get_hhaPeriods)
+                    "snfBase": {**every, **stay("snf")}, "hhaBase": {**every, "baseF_add_admission_date_info": "hha"},
                     "hospBase": {**every, **stay("hosp")}, "carBase": {**every, "baseF_add_denied": ""},
                     "carLine": {"lineF_add_level1HCPCS_CD": "", "lineF_add_allowed": "",
                                 "cmsUtilitiesF_add_through_date_info": ""},
@@ -1010,3 +1026,18 @@ class TestPrepMaPenetrationDF:
                                    ["FIPS", "Penetration", "Year"])
         rows = {r["FIPS"]: r["Penetration"] for r in prep_maPenetrationDF(df).collect()}
         assert rows == {"01001": 45, "06037": 52, "39049": 40}
+
+
+def test_day_number_counts_as_the_through_date_does(spark):
+    #get_dayNumber of a date equals the THRU_DT_DAY add_through_date_info gives it; a value that is no date, or of a year
+    #outside daysInYearsPriorDict, is null
+    from cms.utilities import add_through_date_info
+    from utilities import daysInYearsPriorDict, get_dayNumber
+    dates = [20190101, 20191231, 20200229, 20200301, 20210101]
+    df = spark.createDataFrame([(d,) for d in dates], "THRU_DT int")
+    out = add_through_date_info(df).select("THRU_DT_DAY", get_dayNumber("THRU_DT").alias("day")).collect()
+    assert [r["day"] for r in out] == [r["THRU_DT_DAY"] for r in out]
+    assert out[0]["day"] == daysInYearsPriorDict[2019] + 1 and out[2]["day"] + 1 == out[3]["day"]
+    outside = max(daysInYearsPriorDict) + 1
+    bad = spark.createDataFrame([(v,) for v in (20190230, 2019030, None, outside * 10000 + 101)], "REV_DT int")
+    assert [r[0] for r in bad.select(get_dayNumber("REV_DT")).collect()] == [None] * 4

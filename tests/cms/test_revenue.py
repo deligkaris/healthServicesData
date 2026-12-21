@@ -94,3 +94,10 @@ def test_revenue_info_is_one_row_per_claim_with_inClaim(spark):
     lines = make_lines(spark, [{**key, "REV_CNTR": 200}, {**key, "REV_CNTR": 450}])
     assert [(r["icu"], r["ed"]) for r in revenueF.get_revenue_info(lines).collect()] == [(1, 1)]
     assert sorted((r["icu"], r["ed"]) for r in revenueF.get_revenue_info(lines, inClaim=False).collect()) == [(0, 1), (1, 0)]
+
+
+def test_hha_visit_lines_are_042x_to_044x_and_055x_to_057x(spark):
+    codes = [23, 419, 420, 449, 450, 549, 550, 579, 580, None]
+    df = spark.createDataFrame([(c,) for c in codes], "REV_CNTR int")
+    out = {r["REV_CNTR"]: r["visit"] for r in df.select("REV_CNTR", revenueF.get_hhaVisitCondition().alias("visit")).collect()}
+    assert {c for c, v in out.items() if v} == {420, 449, 550, 579}

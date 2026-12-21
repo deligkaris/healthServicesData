@@ -73,6 +73,14 @@ def get_daysInYearsPrior():
 def get_monthsInYearsPrior():
     return F.create_map([F.lit(x) for x in chain(*monthsInYearsPriorDict.items())])
 
+def get_dayNumber(column):
+    '''The day number of a yyyymmdd date column, as THRU_DT_DAY and ADMSN_DT_DAY count it (see daysInYearsPriorDict);
+    null for a value that is no date or whose year is outside the dict.'''
+    text = F.col(column).cast("string")
+    date = F.when(text.rlike(r"^\d{8}$"), F.make_date(text.substr(1, 4).cast("int"), text.substr(5, 2).cast("int"),
+                                                       text.substr(7, 2).cast("int")))
+    return (get_daysInYearsPrior()[F.year(date)] + F.dayofyear(date)).cast("int")
+
 def add_column_prior(df, column, who, when, gapFill=None, observed=None):
     '''Adds the column's value from the prior year, keyed by `who` and ordered by `when`.
     Generic across grains: `who` is the partition identity and `when` is the year column.

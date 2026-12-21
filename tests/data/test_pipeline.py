@@ -27,7 +27,7 @@ def on_ip_stays(enrich):
 enrichers = {
     "base.add_los_at_X_info": lambda d, last: (d["ipBase"], baseF.add_los_at_X_info(d["ipBase"], d["hospBase"], last)),
     "base.add_days_at_home_info": lambda d, last: (d["ipBase"], baseF.add_days_at_home_info(
-        d["ipBase"], d["snfBase"], d["hhaBase"], d["hospBase"], d["ipBase"], last)),
+        d["ipBase"], d["snfBase"], staysF.get_hhaPeriods(d), d["hospBase"], d["ipBase"], last)),
     "base.add_prior_hospitalization_info": lambda d, last: (d["ipBase"],
                                                             baseF.add_prior_hospitalization_info(d["ipBase"], d["ipBase"])),
     "claims.get_claims": lambda d, last: (d["ipBase"], claimsF.get_claims(

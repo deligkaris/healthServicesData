@@ -3587,3 +3587,120 @@ def _neighbour(admission, through):
     ids=["oneDayInside", "oneDayWentThere", "oneDayCameFrom", "opCameFrom", "opInside", "opNextDay"])
 def test_source_and_destination_look_one_day_out(spark, probe, neighbour, claimType, expected):
     assert _source_and_destination(spark, probe, [_neighbour(*neighbour)], claimType) == expected
+
+
+# ============================================================
+# get_hhaPeriods: the home health periods of care built from the visit lines
+# ============================================================
+
+def _day(yyyymmdd):
+    '''The day number of a yyyymmdd int, as THRU_DT_DAY counts it.'''
+    import datetime
+    from utilities import daysInYearsPriorDict
+    d = datetime.date(yyyymmdd // 10000, yyyymmdd // 100 % 100, yyyymmdd % 100)
+    return daysInYearsPriorDict[d.year] + d.timetuple().tm_yday
+
+def _hha_periods(spark, claims, lines, ip=(), snf=(), hosp=(), maxGap=14):
+    '''get_hhaPeriods on claims (beneficiary, claim, through, STUS_CD), visit lines (beneficiary, claim, through,
+    REV_CNTR, REV_DT) and the ip, snf and hospice admissions (beneficiary, yyyymmdd); the periods as sorted
+    (beneficiary, first day, last day, visit days) with the dates as yyyymmdd.'''
+    import datetime
+    from cms.stays import get_hhaPeriods
+    hha = spark.createDataFrame([(b, c, t, _day(t), s) for b, c, t, s in claims],
+                                "DSYSRTKY int, CLAIMNO int, THRU_DT int, THRU_DT_DAY int, STUS_CD int")
+    revenue = spark.createDataFrame(list(lines), "DSYSRTKY int, CLAIMNO int, THRU_DT int, REV_CNTR int, REV_DT int")
+    admissions = lambda rows: spark.createDataFrame([(b, _day(d)) for b, d in rows], "DSYSRTKY int, ADMSN_DT_DAY int")
+    out = get_hhaPeriods({"hhaBase": hha, "hhaRevenue": revenue, "ipBase": admissions(ip), "snfBase": admissions(snf),
+                          "hospBase": admissions(hosp)}, maxGap=maxGap)
+    dates = [datetime.date(2019, 1, 1) + datetime.timedelta(i) for i in range(365)]
+    days = {_day(int(d.strftime("%Y%m%d"))): int(d.strftime("%Y%m%d")) for d in dates}
+    return sorted((r["DSYSRTKY"], days[r["ADMSN_DT_DAY"]], days[r["THRU_DT_DAY"]], [days[v] for v in r["hhaVisitDays"]])
+                  for r in out.collect())
+
+def _visits(beneficiary, claim, through, *dates, code=551):
+    return [(beneficiary, claim, through, code, d) for d in dates]
+
+def test_hha_periods_columns(spark):
+    from cms.stays import get_hhaPeriods
+    empty = lambda schema: spark.createDataFrame([], schema)
+    out = get_hhaPeriods({"hhaBase": empty("DSYSRTKY int, CLAIMNO int, THRU_DT int, THRU_DT_DAY int, STUS_CD int"),
+                          "hhaRevenue": empty("DSYSRTKY int, CLAIMNO int, THRU_DT int, REV_CNTR int, REV_DT int"),
+                          **{k: empty("DSYSRTKY int, ADMSN_DT_DAY int") for k in ("ipBase", "snfBase", "hospBase")}})
+    assert out.columns == ["DSYSRTKY", "ADMSN_DT_DAY", "THRU_DT_DAY", "hhaVisitDays"]
+
+def test_hha_visits_at_most_maxGap_days_apart_are_one_period(spark):
+    #14 days from 1 to 15 March join, 15 days from 15 to 30 March do not
+    claims = [(1, 1, 20190331, 1)]
+    lines = _visits(1, 1, 20190331, 20190301, 20190315, 20190330)
+    assert _hha_periods(spark, claims, lines) == [(1, 20190301, 20190315, [20190301, 20190315]),
+                                                 (1, 20190330, 20190330, [20190330])]
+    assert _hha_periods(spark, claims, lines, maxGap=15) == [(1, 20190301, 20190330, [20190301, 20190315, 20190330])]
+
+def test_hha_periods_join_claims_and_agencies(spark):
+    #two agencies' claims over the same days, a visit day on both counted once, and a claim following within 14 days
+    claims = [(1, 1, 20190320, 1), (1, 2, 20190325, 1), (1, 3, 20190415, 1)]
+    lines = (_visits(1, 1, 20190320, 20190301, 20190310) + _visits(1, 2, 20190325, 20190310, 20190324) +
+             _visits(1, 3, 20190415, 20190407))
+    assert _hha_periods(spark, claims, lines) == [(1, 20190301, 20190407, [20190301, 20190310, 20190324, 20190407])]
+
+def test_hha_periods_of_each_beneficiary_apart(spark):
+    claims = [(1, 1, 20190320, 1), (2, 1, 20190320, 1)]
+    lines = _visits(1, 1, 20190320, 20190301) + _visits(2, 1, 20190320, 20190305)
+    assert _hha_periods(spark, claims, lines) == [(1, 20190301, 20190301, [20190301]), (2, 20190305, 20190305, [20190305])]
+
+def test_hha_only_visit_lines_count(spark):
+    #042x-044x and 055x-057x are visits, the codes next to them and the HIPPS line 0023 are not
+    claims = [(1, 1, 20190331, 1)]
+    visits = {420: 20190302, 449: 20190304, 550: 20190306, 579: 20190308}
+    others = {419: 20190303, 450: 20190305, 549: 20190307, 580: 20190309, 23: 20190301}
+    lines = [(1, 1, 20190331, code, d) for code, d in {**visits, **others}.items()]
+    assert _hha_periods(spark, claims, lines) == [(1, 20190302, 20190308, sorted(visits.values()))]
+
+def test_hha_visit_after_its_claims_through_is_left_out(spark):
+    claims = [(1, 1, 20190310, 1)]
+    lines = _visits(1, 1, 20190310, 20190301, 20190310, 20190311)
+    assert _hha_periods(spark, claims, lines) == [(1, 20190301, 20190310, [20190301, 20190310])]
+
+def test_hha_lines_without_a_claim_or_a_date_give_no_period(spark):
+    #a claim the base dropped (eg not FFS) keeps none of its visits; a line with no date, or none a date, dates nothing
+    claims = [(1, 1, 20190310, 1)]
+    lines = _visits(2, 2, 20190310, 20190301) + _visits(1, 1, 20190310, None, 2019030)
+    assert _hha_periods(spark, claims, lines) == []
+
+@pytest.mark.parametrize("part", ["ip", "snf", "hosp"])
+def test_hha_admission_between_visits_splits_the_period(spark, part):
+    claims = [(1, 1, 20190331, 1)]
+    lines = _visits(1, 1, 20190331, 20190301, 20190306)
+    assert _hha_periods(spark, claims, lines, **{part: [(1, 20190303)]}) == [(1, 20190301, 20190301, [20190301]),
+                                                                            (1, 20190306, 20190306, [20190306])]
+
+def test_hha_admission_on_a_visit_day_follows_the_visit(spark):
+    #the visit of the admission day ends the period before; an admission before the first visit, or another
+    #beneficiary's, splits nothing
+    claims = [(1, 1, 20190331, 1)]
+    lines = _visits(1, 1, 20190331, 20190301, 20190306, 20190310)
+    assert _hha_periods(spark, claims, lines, ip=[(1, 20190306), (1, 20190220), (2, 20190308)]) == [
+        (1, 20190301, 20190306, [20190301, 20190306]), (1, 20190310, 20190310, [20190310])]
+
+def test_hha_still_a_patient_claim_reaches_its_through_date(spark):
+    #last visit 10 March, through 20 March: the next visit, 2 April, is 23 days after the last visit but 13 after
+    #through, so a status 30 claim joins it and a discharged one does not
+    lines = _visits(1, 1, 20190320, 20190301, 20190310) + _visits(1, 2, 20190430, 20190402)
+    assert _hha_periods(spark, [(1, 1, 20190320, 30), (1, 2, 20190430, 1)], lines) == [
+        (1, 20190301, 20190402, [20190301, 20190310, 20190402])]
+    assert _hha_periods(spark, [(1, 1, 20190320, 1), (1, 2, 20190430, 1)], lines) == [
+        (1, 20190301, 20190310, [20190301, 20190310]), (1, 20190402, 20190402, [20190402])]
+    #with no claim after it, its period ends on through
+    assert _hha_periods(spark, [(1, 1, 20190320, 30)], _visits(1, 1, 20190320, 20190301, 20190310)) == [
+        (1, 20190301, 20190320, [20190301, 20190310])]
+
+@pytest.mark.parametrize("admission, through", [(20190310, 20190310), (20190315, 20190310), (20190320, 20190310),
+                                                (20190321, 20190320), (20190305, 20190320)],
+                         ids=["onTheLastVisit", "betweenThem", "onThrough", "afterThrough", "beforeTheLastVisit"])
+def test_hha_still_a_patient_claim_stops_at_an_admission(spark, admission, through):
+    #an admission from the last visit's day (10 March) to through (20 March) means the patient left for the facility:
+    #the care ends at the last visit; one after through, or before the last visit, leaves through
+    claims = [(1, 1, 20190320, 30)]
+    lines = _visits(1, 1, 20190320, 20190301, 20190310)
+    periods = _hha_periods(spark, claims, lines, ip=[(1, admission)])
+    assert periods[-1][2] == through
