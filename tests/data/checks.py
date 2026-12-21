@@ -29,7 +29,8 @@ def get_fts_row_counts(folder):
     Quantity (Rows):". A .fts file without that line is left out.'''
     counts = {}
     for name in os.listdir(folder):
-        match = re.fullmatch(r"([A-Za-z]+)_([A-Za-z]+)_(.*)_(\d{4})\.fts", name)
+        #.fts or .FTS, as the folder's own name is FTS at OSC
+        match = re.fullmatch(r"([A-Za-z]+)_([A-Za-z]+)_(.*)_(\d{4})\.fts", name, re.IGNORECASE)
         if not match:
             continue
         (kind, part, _, year) = match.groups()

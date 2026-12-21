@@ -12,8 +12,9 @@ def test_fts_row_counts_are_read_by_file_and_year(tmp_path):
     write(tmp_path, "car_linek_lds_100_2018.fts", "Exact File Quantity (Rows):   95,948,309\nother line\n")
     #the mbsf's second name part is lds, so its key is the type alone, as the parquet file is mbsf_2017
     write(tmp_path, "mbsf_lds_100_2017.fts", "Exact File Quantity (Rows): 61405844\n")
+    write(tmp_path, "ip_claimsk_lds_2020.FTS", "Exact File Quantity (Rows): 7\n")
     assert get_fts_row_counts(tmp_path) == {("hha_claimsk", 2019): 6387400, ("car_linek", 2018): 95948309,
-                                            ("mbsf", 2017): 61405844}
+                                            ("mbsf", 2017): 61405844, ("ip_claimsk", 2020): 7}
 
 def test_files_without_a_row_count_or_not_fts_are_left_out(tmp_path):
     write(tmp_path, "snf_claimsj_lds_2015.fts", "File Name: snf_claimsj_lds_2015\nno count here\n")

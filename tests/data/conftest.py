@@ -141,9 +141,9 @@ def externalFilenames(request):
 
 @pytest.fixture(scope="session")
 def ftsRowCounts(request):
-    '''checks.get_fts_row_counts of --fts-path (default <--cms-path>/fts); the tests that take it skip when the folder
+    '''checks.get_fts_row_counts of --fts-path (default <--cms-path>/FTS); the tests that take it skip when the folder
     does not exist.'''
-    folder = request.config.getoption("--fts-path") or request.config.getoption("--cms-path") + "/fts"
+    folder = request.config.getoption("--fts-path") or request.config.getoption("--cms-path") + "/FTS"
     if not os.path.isdir(folder):
         pytest.skip(f"no File Transfer Summaries at {folder} (--fts-path)")
     return get_fts_row_counts(folder)

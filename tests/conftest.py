@@ -11,7 +11,7 @@ def pytest_addoption(parser):
     group.addoption("--run-data", action="store_true", help="run only tests/data, which are skipped otherwise")
     group.addoption("--cms-path", default="/fs/ess/PAS2164/CMS", help="CMS root, as passed to get_cms_data")
     group.addoption("--fts-path", default=None,
-                    help="CMS's File Transfer Summaries (.fts), each file's row count as delivered (default: <--cms-path>/fts)")
+                    help="CMS's File Transfer Summaries (.fts), each file's row count as delivered (default: <--cms-path>/FTS)")
     group.addoption("--data-path", default=None, help="non-CMS data root (default: get_data's pathToData)")
     group.addoption("--aha-path", default=None, help="AHA root (default: get_data's pathToAHAData)")
     group.addoption("--years", nargs=2, type=int, default=[2018, 2019], metavar=("YEARI", "YEARF"))
