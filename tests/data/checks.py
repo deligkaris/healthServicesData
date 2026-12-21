@@ -1,13 +1,17 @@
 '''Helpers the data tests share: each measures one property of a dataframe and returns numbers plus a few examples,
 so a failure message fits on one line.'''
+import csv
+import importlib.util
 import os
 import re
+from pathlib import Path
 
 import pyspark.sql.functions as F
 
 from tests.data.thresholds import get_floor
 
 examplesShown = 5
+repoRoot = Path(__file__).resolve().parents[2]
 
 class Metrics:
     '''The rates the data tests measure, printed as one table at the end of the run (see conftest.py) so the floors
@@ -105,3 +109,39 @@ def check_band(metrics, check, key, values, band):
     if outside:
         return f"{check} {key}: {len(outside)} outside {band}, eg {outside[:examplesShown]}"
     return None
+
+def get_part_shown(count, total):
+    '''A count that is part of a printed total, as the metrics table may print it: "masked" when it or the rest of the
+    total is from 1 to 10, since either gives the other.'''
+    return "masked" if 1 <= count <= 10 or 1 <= total - count <= 10 else count
+
+def read_hcpcs_inventory():
+    '''(the rows of codes/library_hcpcs.csv, the first and the newest calendar year of the relative value files it was
+    written from, codes/hcpcs_sources.csv).'''
+    with open(repoRoot / "codes" / "library_hcpcs.csv", newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    with open(repoRoot / "codes" / "hcpcs_sources.csv", newline="", encoding="utf-8") as f:
+        years = [int(row["year"]) for row in csv.DictReader(f)]
+    return rows, min(years), max(years)
+
+def get_hcpcs_years(rows, newest):
+    '''{file: {code: the calendar years the inventory lists it in}} of the rows of codes/library_hcpcs.csv, the years
+    read as scripts/07_library_codes.py reads them ("2016-2018;2021-" with newest 2026), none the empty set.'''
+    spec = importlib.util.spec_from_file_location("library_codes", repoRoot / "scripts" / "07_library_codes.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    codeYears = {}
+    for row in rows:
+        years = set() if row["years"] == "none" else module.get_years(row["years"], newest)
+        codeYears.setdefault(row["file"], {})[row["code"]] = years
+    return codeYears
+
+def get_hcpcs_findings(counts, codeYears, yearList):
+    '''(absent, outside) of counts {(code, year): lines} against codeYears {code: its years}, in the years of
+    yearList: absent the sorted (code, year) the inventory lists with no line, outside {(code, year): lines} of the
+    codes with lines in a year it does not list them.'''
+    absent = sorted((code, year) for code, years in codeYears.items() for year in yearList
+                    if year in years and not counts.get((code, year)))
+    outside = {(code, year): lines for (code, year), lines in counts.items()
+               if lines and code in codeYears and year in yearList and year not in codeYears[code]}
+    return absent, outside

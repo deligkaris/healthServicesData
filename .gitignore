@@ -8,3 +8,8 @@ mutation-*.log
 
 # Claude Code personal project settings (user-specific venv/JAVA_HOME)
 .claude/settings.local.json
+
+# the reference documents and their text, built on each machine by scripts/08_references.py from references/sources.csv
+# (no document content in git: size, and not every document is ours to republish)
+references/documents/
+references/text/

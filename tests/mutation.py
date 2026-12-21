@@ -37,8 +37,8 @@ compareSwaps = {ast.Lt: ("<", "<="), ast.LtE: ("<=", "<"), ast.Gt: (">", ">="), 
 #the calls whose list arguments are keys, each one dropped in turn; other lists of constants lose their first and last
 keyCalls = {"partitionBy", "groupBy", "orderBy"}
 listCalls = {"isin"} | keyCalls
-#the copies leave these out
-ignored = shutil.ignore_patterns(".git", "htmlcov", "__pycache__", "*.pyc", ".coverage", "mutation-*")
+#the copies leave these out (references/ holds over 100 MB of documents, not in git, that no mutant's tests read)
+ignored = shutil.ignore_patterns(".git", "htmlcov", "__pycache__", "*.pyc", ".coverage", "mutation-*", "references")
 
 @dataclass
 class Mutant:

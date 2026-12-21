@@ -11,7 +11,8 @@ import cms.revenue as revenueF
 import cms.line as lineF
 import cms.comorbidities as comorbiditiesF
 from utilities import icd10Day
-from tests.data.checks import get_counts, get_examples, check_rates, examplesShown
+from tests.data.checks import (get_counts, get_examples, check_rates, examplesShown, get_part_shown,
+                               read_hcpcs_inventory, get_hcpcs_years, get_hcpcs_findings)
 from tests.data.thresholds import keyFormatExceptions, icdFormatExceptions, prevalenceYearRatio
 
 ccn = r"^[0-9A-Z]{6}$"
@@ -231,6 +232,78 @@ def test_telehealth_markers(cmsRaw, metricsTable):
     for r in rows:
         for name in markers:
             metricsTable.add("telehealth marker", name, r["THRU_DT_YEAR"], r[name])
+
+def get_consultation_counts(lineDF):
+    '''By year, of the carrier lines of line.add_hospitalEmService: emLines, and of those with an inpatient consultation
+    code 99251-99255: lines, allowed (line processing indicator A) and otherPayer (a primary payer code, Medicare
+    secondary). lineDF with level1HCPCS_CD.'''
+    consultation = F.col("level1HCPCS_CD").between(99251, 99255)
+    count = lambda condition: F.sum(F.coalesce(condition, F.lit(False)).cast("int"))
+    rows = (lineF.add_hospitalEmService(lineDF).filter(F.col("hospitalEmService") == 1)
+                 .groupBy("THRU_DT_YEAR")
+                 .agg(F.count("*").alias("emLines"), count(consultation).alias("lines"),
+                      count(consultation & (F.trim(F.col("PRCNGIND")) == "A")).alias("allowed"),
+                      count(consultation & (F.trim(F.col("LPRPAYCD")) != "")).alias("otherPayer"))
+                 .collect())
+    return {r["THRU_DT_YEAR"]: r.asDict() for r in rows}
+
+def test_inpatient_consultation_lines(cmsRaw, metricsTable):
+    #line.add_hospitalEmService keeps 99251-99255, which Medicare has not paid since 2010 (status I in the relative
+    #value files, codes/library_hcpcs.csv): how many lines carry them, whether Medicare allowed them (LINE_PRCSG_IND_CD
+    #A, CCW Medicare FFS Claims codebook version L, V 1.18, page 238) or another payer was primary (LINE_BENE_PRMRY_PYR_CD
+    #not blank, page 213), and their share of the flag's lines; recorded, not checked
+    counts = get_consultation_counts(lineF.add_level1HCPCS_CD(cmsRaw["carLine"]))
+    for year, c in counts.items():
+        metricsTable.add("inpatient consultation", "lines 99251-99255", year, c["lines"])
+        metricsTable.add("inpatient consultation", "allowed", year, get_part_shown(c["allowed"], c["lines"]))
+        metricsTable.add("inpatient consultation", "another primary payer", year,
+                         get_part_shown(c["otherPayer"], c["lines"]))
+        #the share with the flag's line count gives the count
+        share = "masked" if 1 <= c["lines"] <= 10 else c["lines"] / c["emLines"]
+        metricsTable.add("inpatient consultation", "share of hospitalEmService lines", year, share)
+
+#where the HCPCS lists of each module are matched: the carrier lines, and the outpatient revenue lines revenue.add_echo
+#runs on (revenueFlags)
+hcpcsParts = {"cms/line.py": "carLine", "cms/revenue.py": "opRevenue"}
+
+def test_hcpcs_lists_have_a_part():
+    #the lists of a module not in hcpcsParts would not be counted below
+    unassigned = sorted({row["file"] for row in read_hcpcs_inventory()[0]} - set(hcpcsParts))
+    assert not unassigned, f"modules with HCPCS lists in codes/library_hcpcs.csv and no part in hcpcsParts: {unassigned}"
+
+def get_hcpcs_counts(df, codes):
+    '''{(HCPCS code, THRU_DT_YEAR): lines of df} of the codes.'''
+    rows = df.filter(F.col("HCPCS_CD").isin(sorted(codes))).groupBy("THRU_DT_YEAR", "HCPCS_CD").count().collect()
+    return {(r["HCPCS_CD"], r["THRU_DT_YEAR"]): r["count"] for r in rows if r["THRU_DT_YEAR"] is not None}
+
+@pytest.mark.parametrize("file, part", list(hcpcsParts.items()), ids=list(hcpcsParts.values()))
+def test_hcpcs_codes_by_year(cmsRaw, yearList, metricsTable, file, part):
+    #each HCPCS code of the library against the calendar years CMS's relative value files list it in
+    #(codes/library_hcpcs.csv), by the claim's through year, the one the library's year conditions use: a flag of
+    #several codes fires even when one of them matches nothing. Recorded and reported, not failed: a rare code can be
+    #absent from the 5% carrier file and still be right
+    (rows, first, newest) = read_hcpcs_inventory()
+    codeYears = get_hcpcs_years(rows, newest).get(file, {})
+    #a year of data the relative value files read do not reach says nothing about a code
+    loaded = [year for year in yearList if first <= year <= newest]
+    counts = get_hcpcs_counts(cmsRaw[part], codeYears)
+    (absent, outside) = get_hcpcs_findings(counts, codeYears, loaded)
+    lists = {}
+    for row in rows:
+        if row["file"] == file:
+            lists.setdefault(row["list"], set()).add(row["code"])
+    totals = {(name, year): sum(counts.get((code, year), 0) for code in codes)
+              for name, codes in lists.items() for year in loaded}
+    for (name, year), total in totals.items():
+        metricsTable.add("hcpcs code lines", f"{part} {name}", year, total)
+    for (code, year), lines in outside.items():
+        #masked when it, or the rest of a list's total, is a small cell
+        parts = [get_part_shown(lines, totals[(name, year)]) for name, codes in lists.items() if code in codes]
+        metricsTable.add("hcpcs code lines", f"{part} {code} outside its years", year,
+                         "masked" if "masked" in parts else lines)
+    if absent:
+        warnings.warn(f"{part}: HCPCS codes of the library with no line in a year the relative value files list them "
+                      f"(code, year): {absent}")
 
 def test_ip_flag_prevalence(cmsRaw):
     df = baseF.add_prcdrCodeAll(baseF.add_dgnsCodeAll(icd10_claims(cmsRaw["ipBase"])))

@@ -1,0 +1,88 @@
+file,function,list,match,code,years,status
+cms/line.py,<module>,residenceEmCodesCond,range 99324-99328,99324,2016-2022,A
+cms/line.py,<module>,residenceEmCodesCond,range 99324-99328,99325,2016-2022,A
+cms/line.py,<module>,residenceEmCodesCond,range 99324-99328,99326,2016-2022,A
+cms/line.py,<module>,residenceEmCodesCond,range 99324-99328,99327,2016-2022,A
+cms/line.py,<module>,residenceEmCodesCond,range 99324-99328,99328,2016-2022,A
+cms/line.py,<module>,residenceEmCodesCond,range 99334-99337,99334,2016-2022,A
+cms/line.py,<module>,residenceEmCodesCond,range 99334-99337,99335,2016-2022,A
+cms/line.py,<module>,residenceEmCodesCond,range 99334-99337,99336,2016-2022,A
+cms/line.py,<module>,residenceEmCodesCond,range 99334-99337,99337,2016-2022,A
+cms/line.py,<module>,residenceEmCodesCond,range 99341-99345,99341,2016-,A
+cms/line.py,<module>,residenceEmCodesCond,range 99341-99345,99342,2016-,A
+cms/line.py,<module>,residenceEmCodesCond,range 99341-99345,99343,2016-2022,A
+cms/line.py,<module>,residenceEmCodesCond,range 99341-99345,99344,2016-,A
+cms/line.py,<module>,residenceEmCodesCond,range 99341-99345,99345,2016-,A
+cms/line.py,<module>,residenceEmCodesCond,range 99347-99350,99347,2016-,A
+cms/line.py,<module>,residenceEmCodesCond,range 99347-99350,99348,2016-,A
+cms/line.py,<module>,residenceEmCodesCond,range 99347-99350,99349,2016-,A
+cms/line.py,<module>,residenceEmCodesCond,range 99347-99350,99350,2016-,A
+cms/line.py,add_ct,ctCond,exact,70450,2016-,A
+cms/line.py,add_ct,ctCond,exact,70460,2016-,A
+cms/line.py,add_ct,ctCond,exact,70470,2016-,A
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,exact,G0406,2016-,A
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,exact,G0407,2016-,A
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,exact,G0408,2016-,A
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,exact,G0425,2016-,A
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,exact,G0426,2016-,A
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,exact,G0427,2016-,A
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,exact,G0508,2017-,A
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,exact,G0509,2017-,A
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,range 99221-99223,99221,2016-,A
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,range 99221-99223,99222,2016-,A
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,range 99221-99223,99223,2016-,A
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,range 99231-99236,99231,2016-,A
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,range 99231-99236,99232,2016-,A
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,range 99231-99236,99233,2016-,A
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,range 99231-99236,99234,2016-,A
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,range 99231-99236,99235,2016-,A
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,range 99231-99236,99236,2016-,A
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,range 99238-99239,99238,2016-,A
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,range 99238-99239,99239,2016-,A
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,range 99251-99255,99251,2016-2022,I
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,range 99251-99255,99252,2016-,I
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,range 99251-99255,99253,2016-,I
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,range 99251-99255,99254,2016-,I
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,range 99251-99255,99255,2016-,I
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,range 99281-99285,99281,2016-,A
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,range 99281-99285,99282,2016-,A
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,range 99281-99285,99283,2016-,A
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,range 99281-99285,99284,2016-,A
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,range 99281-99285,99285,2016-,A
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,range 99291-99292,99291,2016-,A
+cms/line.py,add_hospitalEmService,hospitalEmServiceCond,range 99291-99292,99292,2016-,A
+cms/line.py,add_mri,mriCond,exact,70551,2016-,A
+cms/line.py,add_mri,mriCond,exact,70552,2016-,A
+cms/line.py,add_mri,mriCond,exact,70553,2016-,A
+cms/line.py,add_nptesService,nptesSince2019Cond,exact,96116,2016-,A
+cms/line.py,add_nptesService,nptesSince2019Cond,exact,96121,2019-,A
+cms/line.py,add_nptesService,nptesSince2019Cond,exact,96132,2019-,A
+cms/line.py,add_nptesService,nptesSince2019Cond,exact,96133,2019-,A
+cms/line.py,add_nptesService,nptesSince2019Cond,exact,96136,2019-,A
+cms/line.py,add_nptesService,nptesSince2019Cond,exact,96137,2019-,A
+cms/line.py,add_nptesService,nptesSince2019Cond,exact,96138,2019-,A
+cms/line.py,add_nptesService,nptesSince2019Cond,exact,96139,2019-,A
+cms/line.py,add_nptesService,nptesUntil2018Cond,exact,96116,2016-,A
+cms/line.py,add_nptesService,nptesUntil2018Cond,exact,96118,2016-2018,A
+cms/line.py,add_nptesService,nptesUntil2018Cond,exact,96119,2016-2018,A
+cms/line.py,add_officeEmService,officeEmServiceCond,range 99201-99205,99201,2016-2020,A
+cms/line.py,add_officeEmService,officeEmServiceCond,range 99201-99205,99202,2016-,A
+cms/line.py,add_officeEmService,officeEmServiceCond,range 99201-99205,99203,2016-,A
+cms/line.py,add_officeEmService,officeEmServiceCond,range 99201-99205,99204,2016-,A
+cms/line.py,add_officeEmService,officeEmServiceCond,range 99201-99205,99205,2016-,A
+cms/line.py,add_officeEmService,officeEmServiceCond,range 99211-99215,99211,2016-,A
+cms/line.py,add_officeEmService,officeEmServiceCond,range 99211-99215,99212,2016-,A
+cms/line.py,add_officeEmService,officeEmServiceCond,range 99211-99215,99213,2016-,A
+cms/line.py,add_officeEmService,officeEmServiceCond,range 99211-99215,99214,2016-,A
+cms/line.py,add_officeEmService,officeEmServiceCond,range 99211-99215,99215,2016-,A
+cms/revenue.py,add_echo,echoCodes,exact,93304,2016-,A
+cms/revenue.py,add_echo,echoCodes,exact,93306,2016-,A
+cms/revenue.py,add_echo,echoCodes,exact,93307,2016-,A
+cms/revenue.py,add_echo,echoCodes,exact,93312,2016-,A
+cms/revenue.py,add_echo,echoCodes,exact,93313,2016-,A
+cms/revenue.py,add_echo,echoCodes,exact,93314,2016-,A
+cms/revenue.py,add_echo,echoCodes,exact,93315,2016-,C
+cms/revenue.py,add_echo,echoCodes,exact,93316,2016-,A
+cms/revenue.py,add_echo,echoCodes,exact,93317,2016-,C
+cms/revenue.py,add_echo,echoCodes,exact,93320,2016-,A
+cms/revenue.py,add_echo,echoCodes,exact,93321,2016-,A
