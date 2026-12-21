@@ -84,6 +84,16 @@ def get_examples(df, condition, cols):
     '''Returns a few rows of df (cols only) where the condition is true.'''
     return [tuple(r) for r in df.filter(condition).select(*cols).limit(examplesShown).collect()]
 
+def add_band_shares(metrics, check, df, bands):
+    '''Records by year the share of df's claims in each band, {label: condition}; the conditions exclude each other
+    and cover every claim, a null condition counting as false.'''
+    rows = (df.groupBy("THRU_DT_YEAR")
+              .agg(*[F.avg(F.coalesce(c, F.lit(False)).cast("int")).alias(label) for label, c in bands.items()])
+              .collect())
+    for r in sorted(rows, key=lambda r: str(r["THRU_DT_YEAR"])):
+        for label in bands:
+            metrics.add(check, label, r["THRU_DT_YEAR"], r[label])
+
 def check_rates(metrics, check, key, rates):
     '''Records {year: rate} in metrics and fails on a rate below the floor thresholds.py sets for (check, key).'''
     floor = get_floor(check, key)

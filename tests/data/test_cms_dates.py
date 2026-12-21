@@ -5,8 +5,8 @@ import pyspark.sql.functions as F
 
 import cms.base as baseF
 import cms.mbsf as mbsfF
-from utilities import daysInYearsPriorDict
-from tests.data.checks import get_counts, get_examples, check_rates
+from utilities import daysInYearsPriorDict, get_dayNumber
+from tests.data.checks import add_band_shares, get_counts, get_examples, check_rates
 
 #(claimTypePart, raw date, the day number derived from it): a date that does not parse as YYYYMMDD, or falls outside
 #daysInYearsPriorDict, gets a null day number
@@ -81,14 +81,56 @@ def test_through_on_or_before_death(cmsRaw, metricsTable, part):
               .collect())
     check_rates(metricsTable, "through <= death", part, {r["THRU_DT_YEAR"]: r["rate"] for r in rows})
 
-def test_hha_start_date_filled(cmsRaw, metricsTable):
-    #HHSTRTDT is ADMSN_DT for hha (base.add_admission_date_info); null on almost every claim until the date fix of
-    #cms.utilities.get_typed_column, filled on nearly all since. What it holds, against the claims' visit dates, is
-    #measured by test_home_health
-    rows = (cmsRaw["hhaBase"].groupBy("THRU_DT_YEAR")
-            .agg(F.avg(F.col("HHSTRTDT").isNotNull().cast("int")).alias("rate"))
+#the start dates base.add_admission_date_info makes the hha and hospice ADMSN_DT. The CCW codebook of the Original
+#Medicare claims (references/sources.csv ccw-codebook-ffs-claims) says the hha one is empty from 1/1/2020 to 10/2/2023
+#(page 54) and the hospice one no longer filled from 2020 (page 75); our files end in 2022
+startDates = {"hhaBase": "HHSTRTDT", "hospBase": "HSPCSTRT"}
+
+@pytest.mark.parametrize("part", list(startDates))
+def test_start_date_filled(cmsRaw, metricsTable, part):
+    #what it holds, against the claims' visit dates, is measured by test_home_health for hha and
+    #test_hospice_claim_start_rebuilt for hospice
+    rows = (cmsRaw[part].groupBy("THRU_DT_YEAR")
+            .agg(F.avg(F.col(startDates[part]).isNotNull().cast("int")).alias("rate"))
             .collect())
-    check_rates(metricsTable, "HHSTRTDT filled", "hhaBase", {r["THRU_DT_YEAR"]: r["rate"] for r in rows})
+    check_rates(metricsTable, f"{startDates[part]} filled", part, {r["THRU_DT_YEAR"]: r["rate"] for r in rows})
+
+@pytest.mark.parametrize("part", list(startDates))
+def test_start_date_filled_by_month(cmsRaw, metricsTable, part):
+    #the month the start date stops being filled: January 2020 points at CMS's change, not at our reading (no value
+    #turns null when the files are typed, test_no_value_lost_when_typed)
+    column = startDates[part]
+    month = (F.col("THRU_DT") / 100).cast("int") % 100
+    rows = (cmsRaw[part].groupBy("THRU_DT_YEAR", month.alias("month"))
+            .agg(F.avg(F.col(column).isNotNull().cast("int")).alias("rate"))
+            .collect())
+    for r in rows:
+        if r["month"] is not None:
+            metricsTable.add(f"{column} filled by month", part, f"{r['THRU_DT_YEAR']}-{r['month']:02d}", r["rate"])
+
+def test_hospice_claim_start_rebuilt(cmsRaw, metricsTable):
+    #whether a hospice claim's first day can be rebuilt without HSPCSTRT, to date the hospice stays of 2020 on. A
+    #hospice claim covers one calendar month at most (Medicare Claims Processing Manual ch. 11 section 90, page 64), so
+    #its first day is the election (HSPCSTRT) when that falls in the through date's month, else the month's first day.
+    #On the claims with HSPCSTRT, how often each candidate gives that day; on every claim, how often it can be computed
+    claimKeys = ["DSYSRTKY", "CLAIMNO", "THRU_DT"]
+    revDay = get_dayNumber("REV_DT")
+    lines = (cmsRaw["hospRevenue"].groupBy(*claimKeys)
+                                  .agg(F.min(revDay).alias("firstLine"),
+                                       F.min(F.when(F.col("REV_CNTR").between(650, 659), revDay)).alias("firstCareLine")))
+    df = (cmsRaw["hospBase"].select(*claimKeys, "THRU_DT_YEAR", "THRU_DT_DAY", "ADMSN_DT_DAY", "UTIL_DAY")
+                            .join(lines, on=claimKeys, how="left_outer"))
+    monthStart = F.col("THRU_DT_DAY") - F.col("THRU_DT") % 100 + 1
+    start = F.col("ADMSN_DT_DAY")
+    expected = F.when(start.between(monthStart, F.col("THRU_DT_DAY")), start).when(start < monthStart, monthStart)
+    candidates = {"thru - UTIL_DAY + 1": F.col("THRU_DT_DAY") - F.col("UTIL_DAY") + 1,
+                  "first line": F.col("firstLine"), "first 065x line": F.col("firstCareLine")}
+    for name, candidate in candidates.items():
+        off = F.abs(candidate - expected)
+        add_band_shares(metricsTable, "hospice claim start", df.filter(expected.isNotNull()),
+                        {f"{name} exact": off == 0, f"{name} 1 day off": off == 1, f"{name} more off": off > 1,
+                         f"{name} null": candidate.isNull()})
+        add_band_shares(metricsTable, "hospice claim start", df, {f"{name} computable": candidate.isNotNull()})
 
 def test_line_date(cmsRaw, metricsTable):
     #EXPNSDT2, the last expense date of a carrier line, is to date a line inside a stay, and the claim's THRU_DT when it

@@ -13,6 +13,7 @@ from pyspark.sql.window import Window
 
 import cms.stays as staysF
 import utilities as utilitiesF
+from tests.data.checks import add_band_shares
 
 claimKeys = ["DSYSRTKY", "CLAIMNO", "THRU_DT"]
 
@@ -69,16 +70,6 @@ def get_facility_admissions(cmsRaw):
                     for part, setting in parts.items()])
             .dropna(subset=["admission"])
             .distinct())
-
-def add_band_shares(metrics, check, df, bands):
-    '''Records by year the share of df's claims in each band, {label: condition}; the conditions exclude each other
-    and cover every claim, a null condition counting as false.'''
-    rows = (df.groupBy("THRU_DT_YEAR")
-              .agg(*[F.avg(F.coalesce(c, F.lit(False)).cast("int")).alias(label) for label, c in bands.items()])
-              .collect())
-    for r in sorted(rows, key=lambda r: str(r["THRU_DT_YEAR"])):
-        for label in bands:
-            metrics.add(check, label, r["THRU_DT_YEAR"], r[label])
 
 def get_tmp_path(request, name):
     tmpPath = request.config.getoption("--tmp-path")
@@ -317,6 +308,22 @@ def test_days_by_definition(hhaClaims, hhaVisits, yearList, metricsTable):
     add_days(metricsTable, get_visit_days(hhaVisits),
              {name: (f"days{g}", f"new{g}") for g, name in maxVisitGaps.items()}, yearList)
     add_days(metricsTable, get_week_days(hhaVisits), {"visit weeks": ("days", "new")}, yearList)
+
+def test_start_date_and_the_2020_payment_change(hhaClaims, metricsTable):
+    #CMS left HHSTRTDT empty from 1/1/2020 to 10/2/2023 (CCW codebook of the Original Medicare claims, page 54), when
+    #the 30-day periods of the new payment model began: whether the claims that still have it are those of care that
+    #began before 2020, as the first visit dates it, and so whether its absence is CMS's change and not our reading
+    filled = F.col("HHSTRTDT").isNotNull().cast("int")
+    before = F.col("firstVisit") < F.make_date(F.lit(2020), F.lit(1), F.lit(1))
+    rows = (hhaClaims.filter(F.col("firstVisit").isNotNull())
+                     .groupBy("THRU_DT_YEAR")
+                     .agg(F.avg(before.cast("int")).alias("1st visit before 2020, share"),
+                          F.avg(F.when(before, filled)).alias("1st visit before 2020, filled"),
+                          F.avg(F.when(~before, filled)).alias("1st visit from 2020, filled"))
+                     .collect())
+    for r in sorted(rows, key=lambda r: str(r["THRU_DT_YEAR"])):
+        for label in ("1st visit before 2020, share", "1st visit before 2020, filled", "1st visit from 2020, filled"):
+            metricsTable.add("hha start by 1st visit", label, r["THRU_DT_YEAR"], r[label])
 
 def test_periods_days_at_home_counts(cmsRaw, yearList, metricsTable):
     #stays.get_hhaPeriods, the periods homeDaysIndependent counts: the visits <=14 days apart above, split at an ip, snf
