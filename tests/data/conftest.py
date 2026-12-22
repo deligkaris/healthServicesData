@@ -163,7 +163,7 @@ def cmsRaw(spark, cmsFilenames, years):
             df = cmsUtilitiesF.add_through_date_info(df)
         if claimPart == "Base":
             df = baseF.add_ssaCounty(df)
-            if claimType in ["ip", "snf", "hha", "hosp"]:
+            if claimType in ["ip", "snf", "hosp"]:
                 df = baseF.add_admission_date_info(df, claimType=claimType)
             if claimType == "ip":
                 df = baseF.add_discharge_date_info(df, claimType=claimType)

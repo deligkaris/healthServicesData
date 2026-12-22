@@ -3216,8 +3216,7 @@ def test_death_date_is_the_latest_mbsf_year_of_each_beneficiary(spark):
 
 
 def test_days_at_home_needs_the_hha_periods(spark):
-    #the hha claims' ADMSN_DT is HHSTRTDT, null on most claims from 2020: passed in place of the periods they would
-    #leave most home health out of homeDaysIndependent without a word
+    #the hha claims have no admission date: passed in place of the periods, the error says what to pass
     from cms.base import add_days_at_home_info
     base = spark.createDataFrame([(1, 1, 1000, 1005, None, 1, 0, 0)],
                                  "DSYSRTKY int, CLAIMNO int, ADMSN_DT_DAY int, THRU_DT_DAY int, DEATH_DT_DAY int, STUS_CD int, "
@@ -3231,3 +3230,76 @@ def test_days_at_home_needs_the_hha_periods(spark):
     row = add_days_at_home_info(base, empty, periods, empty, empty, lastObservableDay=10**6).first()
     #the period's 11 days, 1010 to 1020, are away from independent living only
     assert (row["homeDays90"], row["homeDaysIndependent90"], row["homeDaysIndependent365"]) == (90, 79, 354)
+
+
+def test_hha_claims_get_no_admission_date(spark):
+    #HHSTRTDT, the only start date of the hha claims, is empty from 2020 (CCW codebook, page 54)
+    from cms.base import add_admission_date_info
+    df = spark.createDataFrame([(1, 20190105)], "DSYSRTKY int, HHSTRTDT int")
+    with pytest.raises(ValueError, match="get_hhaPeriods"):
+        add_admission_date_info(df, claimType="hha")
+
+
+# ============================================================
+# Days at home as Fonarow 2016 home-time: every day from the admission day forward in an inpatient (the index stay
+# included), snf or hospice stay is a day away, whenever the stay began
+# ============================================================
+
+_homeSchema = ("DSYSRTKY int, CLAIMNO int, ADMSN_DT_DAY int, THRU_DT_DAY int, DEATH_DT_DAY int, STUS_CD int, "
+               "`90DaysAfterAdmissionDateDead` int, `365DaysAfterAdmissionDateDead` int")
+_staySchema = "DSYSRTKY int, ADMSN_DT_DAY int, THRU_DT_DAY int"
+
+def _home_days(spark, index, snf=(), hosp=(), death=None, dead90=0, dead365=0, lastObservableDay=10**6):
+    '''add_days_at_home_info for one patient whose index ip stay is index (admission, through), also in the ip claims as
+    in ipBase, with snf and hospice stays (admission, through).'''
+    from cms.base import add_days_at_home_info
+    base = spark.createDataFrame([(1, 1, *index, death, 1, dead90, dead365)], _homeSchema)
+    stays = lambda rows: spark.createDataFrame([(1, a, t) for a, t in rows], _staySchema)
+    periods = spark.createDataFrame([], "DSYSRTKY int, ADMSN_DT_DAY int, THRU_DT_DAY int, hhaVisitDays array<int>")
+    return add_days_at_home_info(base, stays(snf), periods, stays(hosp), stays([index]), lastObservableDay).first()
+
+@pytest.mark.parametrize("index, snf, hosp, expected", [
+    ((1000, 1005), [], [], 84),             #the 6 days of the index stay are away
+    ((1000, 1000), [], [], 89),             #as the 1 day of a one-day stay is
+    ((1000, 1005), [(1005, 1014)], [], 75), #an snf stay from the discharge day: 1000-1014, the discharge day once
+    ((1000, 1005), [], [(990, 1060)], 29)], #hospice elected before the admission: 1000-1060
+    ids=["sixDayStay", "oneDayStay", "snfFromDischargeDay", "hospiceUnderWay"])
+def test_home_days_count_the_index_stay_and_stays_under_way(spark, index, snf, hosp, expected):
+    row = _home_days(spark, index, snf, hosp)
+    assert (row["homeDays90"], row["homeDaysIndependent90"]) == (expected, expected)
+
+def test_home_days_of_a_death_in_the_window_leave_out_the_index_stay(spark):
+    #admitted 1000, discharged 1005, died 1030: 31 days alive, 6 of them in hospital
+    row = _home_days(spark, (1000, 1005), death=1030, dead90=1, dead365=1)
+    assert (row["homeDays90"], row["homeDays365"]) == (25, 25)
+
+def _los_at_hosp(spark, stays, admission=1000, through=1005):
+    '''(losAthosp90, losAthosp365, sorted losDaysAthosp365) of a base claim admitted on admission, its hospice claims
+    stays (admission, through), the base claim not among them.'''
+    from cms.base import add_los_at_X_info
+    base = spark.createDataFrame([(1, 7, admission, through, None)],
+                                 "DSYSRTKY int, CLAIMNO long, ADMSN_DT_DAY int, THRU_DT_DAY int, DEATH_DT_DAY int")
+    row = add_los_at_X_info(base, spark.createDataFrame([(1, a, t) for a, t in stays], _staySchema),
+                            lastObservableDay=10**6).first()
+    return (row["losAthosp90"], row["losAthosp365"], sorted(row["losDaysAthosp365"]))
+
+@pytest.mark.parametrize("stay, expected", [
+    ((990, 999), (0, 0)),       #ends the day before the admission
+    ((990, 1000), (1, 1)),      #ends on the admission day
+    ((1089, 1095), (1, 7)),     #starts on the 90 window's last day, 1089
+    ((1090, 1095), (0, 6)),     #starts the day after it
+    ((1360, 1370), (0, 5)),     #crosses the 365 window's end: 1360-1364
+    ((1365, 1370), (0, 0)),     #starts the day after it
+    ((None, 1010), (1, 1)),     #no admission date: its through day
+    ((1020, 1010), (0, 0))],    #through before admission: nothing
+    ids=["endsDayBefore", "endsOnAdmission", "starts90LastDay", "startsAfter90", "crosses365End", "startsAfter365",
+         "noAdmissionDate", "throughBeforeAdmission"])
+def test_los_counts_the_days_of_the_window(spark, stay, expected):
+    assert _los_at_hosp(spark, [stay])[:2] == expected
+
+def test_los_of_an_old_election_holds_the_window_days_only(spark):
+    #a hospice election ten years back, its claim through day 1040: days 1000-1040, not a ten-year array
+    assert _los_at_hosp(spark, [(1000 - 3650, 1040)]) == (41, 41, list(range(1000, 1041)))
+
+def test_los_counts_a_day_on_two_claims_once(spark):
+    assert _los_at_hosp(spark, [(1000, 1010), (1005, 1012), (1012, 1012)])[:2] == (13, 13)

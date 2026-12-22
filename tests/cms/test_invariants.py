@@ -156,6 +156,23 @@ class TestSameOutputInAnyOrder:
         result = in_every_order(spark, stays, _prep_ipBase(spark, ipRows), _prep_snfBase(spark, snfRows), ignore=otherStays)
         assert len(result) == 6
 
+    def test_days_at_home(self, spark):
+        from cms.base import add_days_at_home_info
+        #patient 1: two base claims on the same days, ip claims holding the same days twice, an snf stay starting on
+        #the admission day and a hospice stay under way at it; patient 2: a one-day stay with stays around it
+        base = spark.createDataFrame([(1, 1, 1000, 1005, None, 1, 0, 0), (1, 2, 1000, 1005, None, 1, 0, 0),
+                                      (2, 3, 2000, 2000, None, 1, 0, 0)],
+                                     "DSYSRTKY int, CLAIMNO int, ADMSN_DT_DAY int, THRU_DT_DAY int, DEATH_DT_DAY int, "
+                                     "STUS_CD int, `90DaysAfterAdmissionDateDead` int, `365DaysAfterAdmissionDateDead` int")
+        stays = lambda rows: spark.createDataFrame(rows, "DSYSRTKY int, ADMSN_DT_DAY int, THRU_DT_DAY int")
+        ip = stays([(1, 1000, 1005), (1, 1000, 1005), (1, 1003, 1010), (2, 2000, 2000)])
+        snf = stays([(1, 1000, 1002), (2, 2001, 2005)])
+        hosp = stays([(1, 990, 1060), (2, 1990, 2000)])
+        periods = spark.createDataFrame([], "DSYSRTKY int, ADMSN_DT_DAY int, THRU_DT_DAY int, hhaVisitDays array<int>")
+        result = in_every_order(spark, lambda b, i, s, h: add_days_at_home_info(b, s, periods, h, i, 10**6),
+                                base, ip, snf, hosp, ignore=unsortedSets)
+        assert len(result) == 3
+
     def test_hha_periods(self, spark):
         from cms.stays import get_hhaPeriods
         from tests.cms.test_stays import _day

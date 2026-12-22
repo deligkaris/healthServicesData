@@ -718,8 +718,8 @@ class TestAddPreliminaryInfo:
                                "baseF_add_beneficiary_info": "ip", "baseF_add_diedInVisit": "",
                                "baseF_add_dischargeHomeWithin2Days": "", "baseF_add_transferFromDifferentFacility": ""},
                     "opBase": {**every, **codes, "baseF_add_beneficiary_info": "op"},
-                    #no hha losDays: its ADMSN_DT, HHSTRTDT, is null on most claims from 2020 (stays.get_hhaPeriods)
-                    "snfBase": {**every, **stay("snf")}, "hhaBase": {**every, "baseF_add_admission_date_info": "hha"},
+                    #no hha admission date or losDays: HHSTRTDT is empty from 2020 (stays.get_hhaPeriods)
+                    "snfBase": {**every, **stay("snf")}, "hhaBase": every,
                     "hospBase": {**every, **stay("hosp")}, "carBase": {**every, "baseF_add_denied": ""},
                     "carLine": {"lineF_add_level1HCPCS_CD": "", "lineF_add_allowed": "",
                                 "cmsUtilitiesF_add_through_date_info": ""},
@@ -742,7 +742,8 @@ class TestAddPreliminaryInfo:
         assert "mbsfF_add_beneficiary_info" in probablyDead[0].columns
         assert probablyDead[1].first()["baseF_add_discharge_date_info"] == "ip"
         assert probablyDead[2].first()["baseF_add_beneficiary_info"] == "op"
-        assert [df.first()["baseF_add_admission_date_info"] for df in probablyDead[3:]] == ["snf", "hosp", "hha"]
+        assert [df.first()["baseF_add_admission_date_info"] for df in probablyDead[3:5]] == ["snf", "hosp"]
+        assert "baseF_add_ssaCounty" in probablyDead[5].columns and "baseF_add_admission_date_info" not in probablyDead[5].columns
 
 
 class TestGetCmsDataYears:

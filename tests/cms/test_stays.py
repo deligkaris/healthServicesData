@@ -1965,13 +1965,10 @@ def _prep_snfBase(spark, rows):
 
 
 def _prep_hhaBase(spark, rows):
+    #as get_cms_data has them: no admission date and no losDays
     from cms.utilities import add_through_date_info
-    from cms.base import add_admission_date_info, add_losDays
     df = make_real_claim_df(spark, "hhaBase", rows)
-    df = add_admission_date_info(df, "hha")
-    df = add_through_date_info(df)
-    df = add_losDays(df)
-    return df
+    return add_through_date_info(df)
 
 
 def _prep_hospBase(spark, rows):

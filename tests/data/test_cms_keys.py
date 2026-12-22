@@ -9,7 +9,7 @@ claimKeys = ["DSYSRTKY", "CLAIMNO", "THRU_DT"]
 baseKeys = {"claim": (claimKeys, "claims.get_claims and revenue/line filter_claims"),
             "claimnoYear": (["CLAIMNO", "THRU_DT_YEAR"], "get_cms_data's old runTests check"),
             "claimnoDay": (["CLAIMNO", "THRU_DT_DAY"],
-                           "the transfers.get_clean_transfers windows and base.add_los_at_X_info, no DSYSRTKY")}
+                           "the transfers.get_clean_transfers windows, no DSYSRTKY")}
 
 linesOfBase = {"ipRevenue": "ipBase", "opRevenue": "opBase", "snfRevenue": "snfBase", "hhaRevenue": "hhaBase",
                "hospRevenue": "hospBase", "carLine": "carBase"}

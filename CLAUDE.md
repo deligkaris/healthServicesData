@@ -35,7 +35,7 @@ Raw files (20+ sources)
 - **cms/mbsf.py** -- Medicare Beneficiary Summary File: enrollment tracking, death date processing, residency, demographics
 - **cms/comorbidities.py** -- ICD-10 code mappings for comorbidity flags (Glasheen2019, Quan2005)
 - **cms/transfers.py** -- Patient transfer analysis: linking related claims, temporal matching, provider-to-provider patterns
-- **cms/stays.py** -- Provider-level aggregations (stroke volume, capabilities, treatment metrics); the home health periods of care built from the visit lines (`get_hhaPeriods`), which `base.add_days_at_home_info` takes in place of the hha claims, whose `ADMSN_DT` (`HHSTRTDT`) is null on most claims from 2020
+- **cms/stays.py** -- Provider-level aggregations (stroke volume, capabilities, treatment metrics); the home health periods of care built from the visit lines (`get_hhaPeriods`), which `base.add_days_at_home_info` takes in place of the hha claims, which get no `ADMSN_DT` (their `HHSTRTDT`, the start of care, is empty from 2020)
 - **cms/line.py** -- Line-level claim processing: HCPCS codes, PCP identification, provider specialty
 - **cms/revenue.py** -- Revenue center flags: ICU, ED, MRI, CT with claim-level vs line-level aggregation
 - **cms/claims.py** -- Joins base claims with summarized revenue/line data

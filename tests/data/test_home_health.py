@@ -1,6 +1,6 @@
-'''What the home health files hold for a claim's day span: HHSTRTDT, which base.add_admission_date_info makes the
-ADMSN_DT that add_losDays starts the span from, against the dates of the revenue lines (REV_DT), the LDS files having
-no claim from date; and, to choose the dates of a home health period, the through date against the last visit by
+'''What the home health files hold for a claim's day span: HHSTRTDT, the start of care (empty from 2020, so
+base.add_admission_date_info gives the hha claims no admission date), against the dates of the revenue lines (REV_DT),
+the LDS files having no claim from date; and, to choose the dates of a home health period, the through date against the last visit by
 discharge status, the claim that follows, the gaps between visits, and the days each definition of a period gives.
 Report-only: every measure goes into the metrics table, by THRU_DT_YEAR unless said otherwise. The periods
 days at home counts, stays.get_hhaPeriods, are reported beside the definitions they were chosen from.'''
@@ -49,7 +49,7 @@ def get_hha_claims(hhaBase, hhaRevenue):
                             F.max(F.when(visit_line(), revDate)).alias("lastVisit"),
                             F.countDistinct(F.when(visit_line(), revDate)).alias("visitDays"),
                             F.min(F.when(hipps_line(), revDate)).alias("hippsDate")))
-    return (hhaBase.select(*claimKeys, "THRU_DT_YEAR", "THRU_DT_DAY", "ADMSN_DT_DAY", "HHSTRTDT", "VISITCNT", "STUS_CD")
+    return (hhaBase.select(*claimKeys, "THRU_DT_YEAR", "THRU_DT_DAY", "HHSTRTDT", "VISITCNT", "STUS_CD")
                    .withColumn("thruDate", as_date("THRU_DT"))
                    .withColumn("startDate", as_date("HHSTRTDT"))
                    .join(lines, on=claimKeys, how="left_outer"))
@@ -174,14 +174,11 @@ def test_start_date_repeats(hhaClaims, metricsTable):
                      "over 30 days after": gap > 30})
 
 def test_array_sizes(hhaClaims, metricsTable):
-    #the days add_losDays would put in the claims' arrays: HHSTRTDT to through as it builds them now (a start outside
-    #the day frame has no day number and gives the through day alone), first visit to through, first to last visit,
-    #or the visit days
-    asBuilt = (F.when(F.col("ADMSN_DT_DAY").isNull(), F.lit(1))
-                .otherwise(F.abs(F.col("THRU_DT_DAY") - F.col("ADMSN_DT_DAY")) + 1))
+    #the days a claim spans by each dating: first visit to through, first to last visit, or the visit days (the hha
+    #claims get no admission date, so no HHSTRTDT to through)
     fromFirstVisit = F.when(F.datediff("thruDate", "firstVisit") >= 0, F.datediff("thruDate", "firstVisit") + 1)
     firstToLast = F.when(F.datediff("lastVisit", "firstVisit") >= 0, F.datediff("lastVisit", "firstVisit") + 1)
-    options = {"HHSTRTDT to through": asBuilt, "first visit to through": fromFirstVisit,
+    options = {"first visit to through": fromFirstVisit,
                "first to last visit": firstToLast, "visit days": F.coalesce(F.col("visitDays"), F.lit(0))}
     rows = (hhaClaims.groupBy("THRU_DT_YEAR")
                      .agg(*[agg(c).alias(f"{name}{i}") for i, c in enumerate(options.values())

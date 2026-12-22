@@ -461,8 +461,8 @@ def get_hhaPeriods(cmsDFS, maxGap=14):
     through. Pass it to baseF.add_days_at_home_info in place of the hha claims.
     Reads cmsDFS["hhaBase"] (DSYSRTKY, CLAIMNO, THRU_DT, THRU_DT_DAY, STUS_CD), cmsDFS["hhaRevenue"] (DSYSRTKY,
     CLAIMNO, THRU_DT, REV_CNTR, REV_DT) and ADMSN_DT_DAY of cmsDFS["ipBase"], ["snfBase"] and ["hospBase"].'''
-    #the claims cannot date the care: their ADMSN_DT is HHSTRTDT, the start of care carried over every recertification
-    #(years back), filled on 99.7% of the 2019 claims, 7% of 2020 and none of 2021 (OSC data tests, test_home_health),
+    #the claims cannot date the care: their only start date, HHSTRTDT, is the start of care carried over every
+    #recertification (years back), filled on 99.7% of the 2019 claims, 7% of 2020 and none of 2021 (OSC data tests),
     #and from 2020 a claim is a 30-day payment period, not an episode; the visit lines date each visit. 99.2% of the
     #gaps between a claim's visits are at most 14 days (2018), and the periods keep 54-56 days a period over 2019-2021
     #while the claims' spans fell from 48 to 29 days
@@ -522,11 +522,12 @@ def get_otherStays(cmsDFS, persistFlag=False, persistLocation=StorageLevel.MEMOR
     (otherStayKey) and the days it covered (losDays).
 
     Home health is deliberately NOT indexed. HHA claims carry no admission date of their own -- the
-    only start date on the file is HHSTRTDT, which add_admission_date_info aliases into ADMSN_DT --
+    only start date on the file is HHSTRTDT, which add_admission_date_info does not make one --
     and that field is filled on 99.7% of the 2019 claims but 7% of 2020 and none of 2021 (the OSC
     data tests, tests/data/test_home_health.py); where filled it is the start of care, carried over
-    every recertification, so it spans years rather than the episode. The hha claims get no losDays
-    (cms.utilities.add_preliminary_info); get_hhaPeriods builds the periods of care from the visits.
+    every recertification, so it spans years rather than the episode. The hha claims get no
+    ADMSN_DT or losDays (cms.utilities.add_preliminary_info); get_hhaPeriods builds the periods of
+    care from the visits.
     Restoring hha means indexing those periods here AND adding hha back to _SOURCE_DEST_PRIORITY;
     see add_source_and_destination_info for why home health also does not fit the day-overlap
     model that the other settings use.

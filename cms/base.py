@@ -122,8 +122,11 @@ from functools import reduce
 def add_admission_date_info(baseDF, claimType="op"):
     #unfortunately, SNF claims have a different column name for admission date
     #admissionColName = "CLM_ADMSN_DT" if claim=="snf" else "ADMSN_DT"
+    #the hha claims get none: their only start date, HHSTRTDT, is the start of care carried over every recertification,
+    #and CMS left it empty from 1/1/2020 to 10/2/2023 (CCW codebook of the Original Medicare claims, page 54: 0% of our
+    #claims from March 2020); stays.get_hhaPeriods dates the care from the visits
     if ( (claimType=="hha") ):
-        baseDF = baseDF.withColumn( "ADMSN_DT", F.col("HHSTRTDT"))
+        raise ValueError("add_admission_date_info: the hha claims have no admission date, see stays.get_hhaPeriods")
     elif ( (claimType=="hosp") ):
         baseDF = baseDF.withColumn( "ADMSN_DT", F.col("HSPCSTRT") )
     baseDF = (baseDF.withColumn("ADMSN_DT_DAYOFYEAR", 
@@ -1887,38 +1890,46 @@ def add_hcris_info(baseDF, hcrisDF): #medicare cost report (HCRIS 2552-10) provi
 #outputs: baseDF with four additional columns, losAtX90, losDaysAtX90, losAtX365, losDaysAtX365
 #note: due to the complex joins etc I prefer to add the four columns at the same time here
 def add_los_at_X_info(baseDF, XDF, lastObservableDay, X="hosp"):
-    '''Assumes XDF has no claim dated after the death date or with through < admission, see
+    '''Adds losAt{X}90 and losAt{X}365, the days of the 90 and 365 day windows from the base claim's admission day
+    (ADMSN_DT_DAY to ADMSN_DT_DAY + 89, or + 364) that fall in an XDF claim, each day once and the claim's admission
+    and through days included, and losDaysAt{X}90 and losDaysAt{X}365, those days. Every XDF claim that overlaps the
+    window counts, from whenever it began: the base claim itself when XDF holds it, and a stay under way at the
+    admission. A claim with no admission date counts its through day. XDF needs DSYSRTKY, ADMSN_DT_DAY and
+    THRU_DT_DAY. Assumes XDF has no claim dated after the death date, see
     cms.utilities.get_cms_data(cleanThroughDates=True).'''
-    #such a claim would count facility days after death, or make F.sequence in add_losDays run backwards,
-    #counting phantom facility days that push homeDays negative
+    #such a claim would count facility days after death, pushing homeDays negative
     baseDF = add_XDaysFromYDAY(baseDF, YDAY="ADMSN_DT_DAY", X=90)
     baseDF = add_XDaysFromYDAY(baseDF, YDAY="ADMSN_DT_DAY", X=365)
-    #XDF = (XDF.select(F.col("DSYSRTKY"), F.col("ADMSN_DT_DAY"), F.col("THRU_DT_DAY") ) #need only 3 columns from this df
-    #          .join(baseDF.select("DSYSRTKY"),
-    #                on="DSYSRTKY",
-    #                how="left_semi")) #need claims only from the beneficiaries in baseDF 
-
-    #for every base claim, find the X claims that started after the base through date
-    XDF = (XDF.join(baseDF.select(F.col("DSYSRTKY"), 
-                                  F.col("CLAIMNO").alias("baseCLAIMNO"), 
+    #home-time counts "from the first day forward of index hospital admission" (Fonarow 2016, methods): a stay counted
+    #only from the base's through date on left the index stay out as home days, and dropped a stay begun before it
+    #(the monthly hospice claims carry the election as their admission) with all its days after
+    (start, windowEnd) = (F.col("baseADMSN_DT_DAY"), F.col("365DaysFromADMSN_DT_DAY"))
+    XDF = (XDF.select(F.col("DSYSRTKY"), F.coalesce(F.col("ADMSN_DT_DAY"), F.col("THRU_DT_DAY")).alias("stayStart"),
+                      F.col("THRU_DT_DAY").alias("stayEnd"))
+              .join(baseDF.select(F.col("DSYSRTKY"),
+                                  F.col("CLAIMNO").alias("baseCLAIMNO"),
                                   F.col("THRU_DT_DAY").alias("baseTHRU_DT_DAY"),
+                                  F.col("ADMSN_DT_DAY").alias("baseADMSN_DT_DAY"),
                                   F.col("90DaysFromADMSN_DT_DAY"),
                                   F.col("365DaysFromADMSN_DT_DAY")),
                     on="DSYSRTKY",
-                    #on=[ baseDF.DSYSRTKY==XDF.DSYSRTKY,
-                    #     XDF.ADMSN_DT_DAY - baseDF.baseTHRU_DT_DAY >= 0 ],
                     how="inner")  #inner join ensures that each X claim is matched will all relevant base claims
-              .filter(F.col("ADMSN_DT_DAY") - F.col("baseTHRU_DT_DAY") >= 0))
+              #a claim through before its admission adds no day; one overlapping the window counts its days inside it,
+              #so a hospice election years back builds no years-long array
+              .filter((F.col("stayStart") <= F.col("stayEnd")) & (F.col("stayEnd") >= start) &
+                      (F.col("stayStart") < windowEnd))
+              .withColumn("losDays", F.sequence(F.greatest(F.col("stayStart"), start),
+                                                F.least(F.col("stayEnd"), windowEnd - 1))))
 
-    XDF = add_losDays(XDF) #add a sequence of days that represents length of stay
+    #a base claim is its beneficiary, CLAIMNO and through day: a CLAIMNO is unique only within a year's file
+    claimKeys = ["DSYSRTKY", "baseCLAIMNO", "baseTHRU_DT_DAY"]
+    XString = "".join(claimKeys)
 
-    XString = "".join(["baseCLAIMNO","baseTHRU_DT_DAY"])
-
-    XDF = (add_losOverXUntilY(XDF, X=["baseCLAIMNO","baseTHRU_DT_DAY"], Y="90DaysFromADMSN_DT_DAY")
+    XDF = (add_losOverXUntilY(XDF, X=claimKeys, Y="90DaysFromADMSN_DT_DAY")
            .withColumnRenamed(f"losOver{XString}Until90DaysFromADMSN_DT_DAY", f"losAt{X}90")
            .withColumnRenamed(f"losDaysOver{XString}Until90DaysFromADMSN_DT_DAY", f"losDaysAt{X}90"))
 
-    XDF = (add_losOverXUntilY(XDF,X=["baseCLAIMNO","baseTHRU_DT_DAY"],Y="365DaysFromADMSN_DT_DAY")
+    XDF = (add_losOverXUntilY(XDF, X=claimKeys, Y="365DaysFromADMSN_DT_DAY")
             .withColumnRenamed(f"losOver{XString}Until365DaysFromADMSN_DT_DAY", f"losAt{X}365")
             .withColumnRenamed(f"losDaysOver{XString}Until365DaysFromADMSN_DT_DAY", f"losDaysAt{X}365"))
 
@@ -1972,8 +1983,10 @@ def add_los_total_info(baseDF, X="all"):
     return baseDF 
 
 def get_homeDays(X, losColumn, lastObservableDay):
-    '''Returns the homeDays column expression for the X-day window: the days of the window the patient spent
-    neither dead nor in one of the facilities counted by losColumn.
+    '''Returns the homeDays column expression for the X-day window from the admission day: the days of the window
+    the patient spent neither dead nor in one of the facilities counted by losColumn (add_los_at_X_info), the index
+    stay included, so a survivor has X - losColumn and one who died in the window DEATH_DT_DAY - ADMSN_DT_DAY + 1 -
+    losColumn.
     A patient who died in the index visit has 0 home days, and one who died inside the window has home days
     only up to the death date -- both are known regardless of how much data follows the admission.
 
@@ -1988,16 +2001,23 @@ def get_homeDays(X, losColumn, lastObservableDay):
               .otherwise( X - F.col(losColumn) ))
 
 def add_days_at_home_info(baseDF, snfDF, hhaPeriodsDF, hospDF, ipDF, lastObservableDay):
-    '''lastObservableDay makes the homeDays columns (and therefore their Group columns) NULL for admissions
+    '''Adds homeDays90 and homeDays365, the days of the 90 and 365 day windows from the admission day the patient was
+    alive and out of an inpatient (the index stay included), snf or hospice stay, and homeDaysIndependent90 and
+    homeDaysIndependent365, out of a home health period too, each with its Group column and the losAt columns they
+    come from (see add_los_at_X_info and get_homeDays). ipDF must hold the base's own claims (ipBase, or the lookups
+    of cms.utilities.get_lookups), so the index stay counts.
+    lastObservableDay makes the homeDays columns (and therefore their Group columns) NULL for admissions
     whose window extends past the end of the loaded data. See get_homeDays.
     hhaPeriodsDF is stays.get_hhaPeriods(cmsDFS), the home health periods homeDaysIndependent counts, not the hha claims.
     Assumes the facility claims are cleaned, see add_los_at_X_info.'''
-    #the hha claims' ADMSN_DT is HHSTRTDT, null on most claims from 2020, and add_los_at_X_info drops a claim with no
-    #admission day: passed here they would leave out most home health without a word
+    #the hha claims have no admission date (add_admission_date_info): passed here they would fail on ADMSN_DT_DAY
+    #without saying what to pass
     if "hhaVisitDays" not in hhaPeriodsDF.columns:
         raise ValueError("add_days_at_home_info: hhaPeriodsDF is stays.get_hhaPeriods(cmsDFS), not the hha claims")
-    #here I am using the definition of Fonarow2016, with the difference that I am including hospice
-    snfDF, hhaDF, hospDF, ipDF = [df.select(F.col("DSYSRTKY"), F.col("ADMSN_DT_DAY"), F.col("THRU_DT_DAY"))
+    #here I am using the definition of Fonarow2016, with the difference that I am including hospice: home-time is "the
+    #total number of days alive and out of acute care hospitals, inpatient rehabilitation, or skilled nursing facilities
+    #from the first day forward of index hospital admission" (methods)
+    snfDF, hhaDF, hospDF, ipDF =[df.select(F.col("DSYSRTKY"), F.col("ADMSN_DT_DAY"), F.col("THRU_DT_DAY"))
                                   for df in (snfDF, hhaPeriodsDF, hospDF, ipDF)]
     allDF = reduce(lambda x,y: x.unionByName(y,allowMissingColumns=False), [snfDF, hospDF, ipDF])
     baseDF = add_los_at_X_info(baseDF, allDF, lastObservableDay, X="allMinusHha")

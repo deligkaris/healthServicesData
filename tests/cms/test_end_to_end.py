@@ -215,6 +215,14 @@ def test_ip_transfer_stroke_flags(ipToIp, beneficiary, expected):
     row = get_transfer(ipToIp, beneficiary)
     assert {k: row[k] for k in expected} == expected
 
+@pytest.mark.parametrize("beneficiary, expected", [(1, (10, 10)), (5, (82, None))])
+def test_ip_transfer_days_at_home(ipToIp, beneficiary, expected):
+    #from the first inpatient admission, the sending stay's, both stays away (Fonarow 2016): beneficiary 1, sent and
+    #received 10 March, discharged 20 March and dead on 30 March, 21 days alive, 11 of them in hospital; beneficiary 5,
+    #sent 1 July, received 2 to 8 July, 90 - 8, the 365 day window past the data's end
+    row = get_transfer(ipToIp, beneficiary)
+    assert (row["homeDays90"], row["homeDays365"]) == expected
+
 def test_ip_transfer_stroke_aggregates(ipToIp):
     #one of the hospital pair's two transfers got tPA and EVT
     row = get_transfer(ipToIp, 5)
@@ -300,7 +308,7 @@ def test_same_snapshot_in_any_row_order(cmsData, ipStays, opStays, ipToIp, edToI
 @pytest.mark.parametrize("part", [k for k in outputs if k[0].islower() and k not in ("ipStays", "opStays", "ipToIp", "edToIp")])
 def test_get_cms_data_keeps_the_raw_values(spark, paths, cmsData, part):
     #every row get_cms_data keeps holds the raw values read from its file, with the dates fixed and the codes padded by
-    #read_data, the step before; a raw name the file does not have, written by the code (ADMSN_DT of hha, DEATH_DT), is not
+    #read_data, the step before; a raw name the file does not have, written by the code (DEATH_DT), is not
     #compared
     read = cmsUtilitiesF.read_data(spark, cmsUtilitiesF.get_filenames(paths["cms"], yearI, yearF), yearI, yearF)[part]
     raw = [c for c in cmsData[part].columns if c in read.columns]
@@ -368,7 +376,6 @@ def test_add_functions_add_their_column_and_drop_none(spark, paths, externalData
     wrong = {}
     for (name, before, after, inClaim) in calls:
         (added, dropped) = (set(after) - set(before), set(before) - set(after))
-        #x may already be there: add_los_at_X_info redoes the losDays its input has, with the same formula
         x = None if name.endswith("_info") or name in parametrized else {name[4:]} | ({name[4:] + "InClaim"} if inClaim else set())
         if dropped or (x is not None and (added - x - addExceptions.get(name, set()) or x - set(after))):
             wrong.setdefault(name, set()).add((tuple(sorted(added)), tuple(sorted(dropped))))

@@ -2815,6 +2815,16 @@ class TestAddPriorHospitalizationInfoTransfers:
         _, r = self._run(spark, [_transfer_row(TransferType.edToInpatient, 1, 999)], [(1, 985), (1, 995)])
         assert r[TransferType.edToInpatient]["hospitalizationsIn12Months"] == 2
 
+    def test_ed_set_without_from_admission_columns(self, spark):
+        # an edToInpatient set on its own: its from stays are ED visits, with no admission date, so get_transfers on
+        # the op stays gives no fromADMSN_DT_DAY or fromADMSN_DT_MONTH; its rows never read them
+        from cms.transfers import add_prior_hospitalization_info
+        transfers_df = (spark.createDataFrame([_transfer_row(TransferType.edToInpatient, 1, 999)], schema=_FIRST_ADMISSION_SCHEMA)
+                        .drop("fromADMSN_DT_DAY", "fromADMSN_DT_MONTH"))
+        ip_df = spark.createDataFrame([(1, 985, 1), (1, 995, 1)],
+                                      "DSYSRTKY int, THRU_DT_DAY int, shortTermInpatientOrganization int")
+        assert add_prior_hospitalization_info(transfers_df, ip_df).first()["hospitalizationsIn12Months"] == 2
+
     def test_union_matches_each_set(self, spark):
         rows = [_transfer_row(TransferType.inpatientToInpatient, 1, 999), _transfer_row(TransferType.edToInpatient, 2, 999)]
         ip_days = [(1, 985), (1, 995), (2, 985), (2, 995)]
@@ -3000,16 +3010,20 @@ def _date_of_day(day):
     year = max(y for y, prior in daysInYearsPriorDict.items() if prior < day)
     return int((datetime.date(year, 1, 1) + datetime.timedelta(day - daysInYearsPriorDict[year] - 1)).strftime("%Y%m%d"))
 
+_ED, _IP = int(TransferType.edToInpatient), int(TransferType.inpatientToInpatient)
+
 class TestAddDaysAtHomeInfoTransfers:
 
     def test_columns_added_and_to_prefix_restored(self, spark):
         # Minimal smoke test: the function should add homeDays90, homeDays365 etc.
-        # AND preserve the to* column naming on the input columns.
+        # AND preserve the to* column naming on the input columns. An edToInpatient set on its own: its first
+        # inpatient admission is the to stay, and it has no from-side admission columns (an ED visit has none).
         from cms.transfers import add_days_at_home_info
-        # The base implementation reads (after the rename to strip the "to" prefix):
-        # DSYSRTKY, CLAIMNO, ADMSN_DT_DAY, THRU_DT_DAY, DEATH_DT_DAY, STUS_CD,
-        # 90DaysAfterAdmissionDateDead, 365DaysAfterAdmissionDateDead.
+        # The base implementation reads, from the first inpatient admission's side (the to stay here):
+        # DSYSRTKY, CLAIMNO, ADMSN_DT_DAY, THRU_DT_DAY, 90DaysAfterAdmissionDateDead, 365DaysAfterAdmissionDateDead,
+        # and DEATH_DT_DAY and STUS_CD from the to stay.
         transfers_schema = StructType([
+            StructField("transferType", IntegerType(), True),
             StructField("toDSYSRTKY", IntegerType(), True),
             StructField("toCLAIMNO", IntegerType(), True),
             StructField("toADMSN_DT_DAY", IntegerType(), True),
@@ -3020,7 +3034,7 @@ class TestAddDaysAtHomeInfoTransfers:
             StructField("to365DaysAfterAdmissionDateDead", IntegerType(), True),
         ])
         transfers_rows = [{
-            "toDSYSRTKY": 1, "toCLAIMNO": 1,
+            "transferType": _ED, "toDSYSRTKY": 1, "toCLAIMNO": 1,
             "toADMSN_DT_DAY": 1000, "toTHRU_DT_DAY": 1005,
             "toDEATH_DT_DAY": None, "toSTUS_CD": 1,
             "to90DaysAfterAdmissionDateDead": 0,
@@ -3059,6 +3073,7 @@ class TestAddDaysAtHomeInfoTransfers:
         """Run the transfers wrapper on one alive-at-discharge row admitted on day 1000, no facility stays."""
         from cms.transfers import add_days_at_home_info
         transfers_schema = StructType([
+            StructField("transferType", IntegerType(), True),
             StructField("toDSYSRTKY", IntegerType(), True),
             StructField("toCLAIMNO", IntegerType(), True),
             StructField("toADMSN_DT_DAY", IntegerType(), True),
@@ -3068,7 +3083,7 @@ class TestAddDaysAtHomeInfoTransfers:
             StructField("to90DaysAfterAdmissionDateDead", IntegerType(), True),
             StructField("to365DaysAfterAdmissionDateDead", IntegerType(), True),
         ])
-        rows = [{"toDSYSRTKY": 1, "toCLAIMNO": 1, "toADMSN_DT_DAY": 1000, "toTHRU_DT_DAY": 1005,
+        rows = [{"transferType": _ED, "toDSYSRTKY": 1, "toCLAIMNO": 1, "toADMSN_DT_DAY": 1000, "toTHRU_DT_DAY": 1005,
                  "toDEATH_DT_DAY": death, "toSTUS_CD": stus,
                  "to90DaysAfterAdmissionDateDead": dead90, "to365DaysAfterAdmissionDateDead": dead365}]
         small_schema = StructType([
@@ -3132,8 +3147,8 @@ class TestAddDaysAtHomeInfoTransfers:
 
     def test_end_to_end_eight_columns_sufficient_with_extras_round_tripping(self, spark):
         # Stronger end-to-end check that:
-        #   1. baseF.add_days_at_home_info reads only the eight documented to-prefixed
-        #      columns (DSYSRTKY, CLAIMNO, ADMSN_DT_DAY, THRU_DT_DAY, DEATH_DT_DAY,
+        #   1. baseF.add_days_at_home_info reads only transferType and the eight documented to-prefixed
+        #      columns of an edToInpatient set (DSYSRTKY, CLAIMNO, ADMSN_DT_DAY, THRU_DT_DAY, DEATH_DT_DAY,
         #      STUS_CD, 90DaysAfterAdmissionDateDead, 365DaysAfterAdmissionDateDead).
         #      If it consulted anything else, the AnalysisException would surface here.
         #   2. The losAtallMinusHha* (excludes HHA) vs losAtall* (includes HHA)
@@ -3144,6 +3159,7 @@ class TestAddDaysAtHomeInfoTransfers:
         from cms.transfers import add_days_at_home_info
 
         transfers_schema = StructType([
+            StructField("transferType", IntegerType(), True),
             StructField("toDSYSRTKY", IntegerType(), True),
             StructField("toCLAIMNO", IntegerType(), True),
             StructField("toADMSN_DT_DAY", IntegerType(), True),
@@ -3158,7 +3174,7 @@ class TestAddDaysAtHomeInfoTransfers:
         ])
         transfers_rows = [
             # Patient 1: alive, no prior stays anywhere.
-            {"toDSYSRTKY": 1, "toCLAIMNO": 11,
+            {"transferType": _ED, "toDSYSRTKY": 1, "toCLAIMNO": 11,
              "toADMSN_DT_DAY": 1000, "toTHRU_DT_DAY": 1005,
              "toDEATH_DT_DAY": None, "toSTUS_CD": 1,
              "to90DaysAfterAdmissionDateDead": 0,
@@ -3166,7 +3182,7 @@ class TestAddDaysAtHomeInfoTransfers:
              "toORGNPINM": 9001, "toevt": 1},
             # Patient 2: alive, 5-day SNF stay starting day 1010 (after to-discharge 1005).
             # SNF is in allMinusHha, so it shrinks both homeDays* and homeDaysIndependent*.
-            {"toDSYSRTKY": 2, "toCLAIMNO": 22,
+            {"transferType": _ED, "toDSYSRTKY": 2, "toCLAIMNO": 22,
              "toADMSN_DT_DAY": 1000, "toTHRU_DT_DAY": 1005,
              "toDEATH_DT_DAY": None, "toSTUS_CD": 1,
              "to90DaysAfterAdmissionDateDead": 0,
@@ -3175,7 +3191,7 @@ class TestAddDaysAtHomeInfoTransfers:
             # Patient 3: alive, 7-day HHA stay starting day 1010. HHA is excluded
             # from allMinusHha but included in all, so it shrinks homeDaysIndependent*
             # but not homeDays*.
-            {"toDSYSRTKY": 3, "toCLAIMNO": 33,
+            {"transferType": _ED, "toDSYSRTKY": 3, "toCLAIMNO": 33,
              "toADMSN_DT_DAY": 1000, "toTHRU_DT_DAY": 1005,
              "toDEATH_DT_DAY": None, "toSTUS_CD": 1,
              "to90DaysAfterAdmissionDateDead": 0,
@@ -3234,6 +3250,67 @@ class TestAddDaysAtHomeInfoTransfers:
         assert rows[3]["toORGNPINM"] == 9003 and rows[3]["toevt"] == 1
 
 
+    # an episode from its first inpatient admission (Fonarow 2016's index hospital admission): an inpatientToInpatient
+    # transfer's from stay, admitted on day 990 to 994, then the to stay 995 to 1000, both in the ip claims
+
+    _STAY_COLUMNS = ("DSYSRTKY", "CLAIMNO", "ADMSN_DT_DAY", "THRU_DT_DAY", "DEATH_DT_DAY", "STUS_CD",
+                     "90DaysAfterAdmissionDateDead", "365DaysAfterAdmissionDateDead")
+
+    @staticmethod
+    def _side(side, beneficiary, claim, admission, through, death=None, status=1, dead90=0, dead365=0):
+        values = (beneficiary, claim, admission, through, death, status, dead90, dead365)
+        return {side + c: v for c, v in zip(TestAddDaysAtHomeInfoTransfers._STAY_COLUMNS, values)}
+
+    def _episodes(self, spark, rows, ipStays):
+        '''add_days_at_home_info on transfers rows of both sides, ipStays the ip claims (beneficiary, admission,
+        through), no other stay; the output rows by toCLAIMNO, and the output columns.'''
+        from cms.transfers import add_days_at_home_info
+        schema = StructType([StructField("transferType", IntegerType(), True)] +
+                            [StructField(side + c, IntegerType(), True) for side in ("from", "to") for c in self._STAY_COLUMNS])
+        transfers = spark.createDataFrame([{f.name: r.get(f.name) for f in schema.fields} for r in rows], schema=schema)
+        stays = lambda rs: spark.createDataFrame(rs, "DSYSRTKY int, ADMSN_DT_DAY int, THRU_DT_DAY int")
+        result = add_days_at_home_info(transfers, stays([]), _hha_periods_df(spark, []), stays([]), stays(ipStays),
+                                       _FULLY_OBSERVED_DAY)
+        return {r["toCLAIMNO"]: r for r in result.collect()}, result.columns
+
+    def _ipToIp(self, beneficiary=1, death=None, toStatus=1, fromDead90=0, toDead90=0):
+        return {"transferType": _IP, **self._side("from", beneficiary, 11, 990, 994, death, 2, fromDead90),
+                **self._side("to", beneficiary, 12, 995, 1000, death, toStatus, toDead90)}
+
+    _IP_STAYS = [(1, 990, 994), (1, 995, 1000)]
+
+    def test_inpatient_transfer_counts_both_stays_from_the_sending_admission(self, spark):
+        rows, _ = self._episodes(spark, [self._ipToIp()], self._IP_STAYS)
+        r = rows[12]
+        assert (r["homeDays90"], r["homeDaysIndependent90"], r["90DaysFromADMSN_DT_DAY"]) == (79, 79, 1080)
+
+    def test_inpatient_transfer_reads_the_sending_admissions_mortality_flags(self, spark):
+        #dead on day 1082: after the window from the sending admission (990-1079), inside one from the receiving (995-1084)
+        rows, _ = self._episodes(spark, [self._ipToIp(death=1082, fromDead90=0, toDead90=1)], self._IP_STAYS)
+        assert rows[12]["homeDays90"] == 79
+
+    def test_death_in_the_receiving_stay_gives_0(self, spark):
+        rows, _ = self._episodes(spark, [self._ipToIp(death=1000, toStatus=20, fromDead90=1, toDead90=1)], self._IP_STAYS)
+        assert (rows[12]["homeDays90"], rows[12]["homeDays365"]) == (0, 0)
+
+    def test_union_each_type_from_its_first_admission(self, spark):
+        #an edToInpatient transfer of beneficiary 2 counts from its to stay, 995 to 1000, the ED visit having no admission
+        ed = {"transferType": _ED, **self._side("from", 2, 21, None, 994), **self._side("to", 2, 22, 995, 1000)}
+        rows, columns = self._episodes(spark, [self._ipToIp(), ed], self._IP_STAYS + [(2, 995, 1000)])
+        assert (rows[12]["homeDays90"], rows[22]["homeDays90"]) == (79, 84)
+        #the from and to columns come back as they went in, and none of the un-prefixed ones it read is left
+        assert {c: rows[22][c] for c in ed} == ed
+        assert not set(self._STAY_COLUMNS) & set(columns)
+
+    def test_needs_transferType(self, spark):
+        from cms.transfers import add_days_at_home_info
+        schema = StructType([StructField(side + c, IntegerType(), True) for side in ("from", "to") for c in self._STAY_COLUMNS])
+        transfers = spark.createDataFrame([{f.name: self._ipToIp()[f.name] for f in schema.fields}], schema=schema)
+        empty = spark.createDataFrame([], "DSYSRTKY int, ADMSN_DT_DAY int, THRU_DT_DAY int")
+        with pytest.raises(ValueError, match="transferType"):
+            add_days_at_home_info(transfers, empty, _hha_periods_df(spark, []), empty, empty, _FULLY_OBSERVED_DAY)
+
+
 class TestTransfersOnLookups:
     # cms.utilities.get_lookups in place of the full bases changes no result; a reader that starts needing a column
     # not in lookupColumns fails here
@@ -3290,10 +3367,10 @@ class TestTransfersOnLookups:
             assert (r["hospitalizationsIn12Months"], r["congestiveHeartFailure"], r["chronicPulmonary"]) == (1, 1, 1)
 
     def _with_days_at_home_columns(self, transfers):
-        # the to stay columns add_days_at_home_info reads besides those of _FIRST_ADMISSION_SCHEMA, alive at discharge
+        # the columns add_days_at_home_info reads besides those of _FIRST_ADMISSION_SCHEMA, alive at discharge
         return transfers.withColumns({"toDEATH_DT_DAY": F.lit(None).cast("int"), "toSTUS_CD": F.lit(1),
-                                      "to90DaysAfterAdmissionDateDead": F.lit(0),
-                                      "to365DaysAfterAdmissionDateDead": F.lit(0)})
+                                      **{f"{side}{n}DaysAfterAdmissionDateDead": F.lit(0)
+                                         for side in ("from", "to") for n in (90, 365)}})
 
     def test_days_at_home(self, spark):
         from cms.transfers import add_days_at_home_info

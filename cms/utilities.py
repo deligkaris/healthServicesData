@@ -224,11 +224,10 @@ def add_preliminary_info(dataframes, data, lastObservableDay, firstObservableDay
                                          .withColumn("firstObservableDay", F.lit(firstObservableDay).cast('int'))
                                          .withColumn("lastObservableDay", F.lit(lastObservableDay).cast('int')))
             dataframes[claimTypePart] = baseF.add_ssaCounty(dataframes[claimTypePart])
-            if (claimType in ["ip","snf","hosp","hha"]):
-                dataframes[claimTypePart] = baseF.add_admission_date_info(dataframes[claimTypePart],claimType=claimType)
-            #no hha losDays: HHSTRTDT, its ADMSN_DT, is null on most claims from 2020, and the hha days are counted from
-            #the visits, see staysF.get_hhaPeriods
+            #no hha admission date or losDays: HHSTRTDT is empty from 2020 (see baseF.add_admission_date_info), and the
+            #hha days are counted from the visits, see staysF.get_hhaPeriods
             if (claimType in ["ip","snf","hosp"]):
+                dataframes[claimTypePart] = baseF.add_admission_date_info(dataframes[claimTypePart],claimType=claimType)
                 dataframes[claimTypePart] = baseF.add_losDays(dataframes[claimTypePart])
             if (claimType=="ip"):
                 dataframes[claimTypePart] = baseF.add_discharge_date_info(dataframes[claimTypePart],claimType=claimType)

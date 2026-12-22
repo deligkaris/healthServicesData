@@ -644,13 +644,18 @@ def add_node_and_dyad_info(transfersDF):
 # dgns (they come after it) out of its lookbacks
 _FIRST_ADMISSION_SIDE = {TransferType.edToInpatient: "to", TransferType.inpatientToInpatient: "from"}
 
-def _per_transfer_type(columnByType):
+def _per_transfer_type(columnByType, schema):
     '''Returns a column that is, on each row, the column columnByType ({TransferType: column name}) gives its
-    transferType, NULL for another type.'''
+    transferType, NULL for another type. A column of one type that schema ({name: type}) lacks is a NULL of the type
+    of the others; a column no type finds is left to fail, naming it.'''
+    #a set of one transfer type can lack the other's columns: the from stay of an edToInpatient set is an ED visit,
+    #with no admission date and no admission-date mortality flags. Its rows never read them, so a NULL changes no value
+    found = [schema[c] for c in columnByType.values() if c in schema]
+    read = lambda c: F.col(c) if (c in schema or not found) else F.lit(None).cast(found[0])
     (firstType, firstColumn), *rest = columnByType.items()
-    column = F.when(F.col("transferType") == int(firstType), F.col(firstColumn))
+    column = F.when(F.col("transferType") == int(firstType), read(firstColumn))
     for transferType, c in rest:
-        column = column.when(F.col("transferType") == int(transferType), F.col(c))
+        column = column.when(F.col("transferType") == int(transferType), read(c))
     return column
 
 def _on_first_admission(transfersDF, columns, caller, add, sources=None):
@@ -661,7 +666,8 @@ def _on_first_admission(transfersDF, columns, caller, add, sources=None):
         raise ValueError(f"{caller}: needs transferType (see add_transferType) to pick each transfer's first admission")
     # picked per row so one call covers the union of both sets; another transfer type gets NULLs, so NULL outputs
     sources = {**{c: {t: side + c for t, side in _FIRST_ADMISSION_SIDE.items()} for c in columns}, **(sources or {})}
-    transfersDF = transfersDF.withColumns({c: _per_transfer_type(columnByType) for c, columnByType in sources.items()})
+    schema = {f.name: f.dataType for f in transfersDF.schema.fields}
+    transfersDF = transfersDF.withColumns({c: _per_transfer_type(columnByType, schema) for c, columnByType in sources.items()})
     return add(transfersDF).drop(*sources)
 
 def add_prior_hospitalization_info(transfersDF, ipBaseDF):
@@ -674,26 +680,22 @@ def add_prior_hospitalization_info(transfersDF, ipBaseDF):
                                lambda df: baseF.add_prior_hospitalization_info(df, ipBaseDF, claimType="ip"))
 
 def add_days_at_home_info(transfersDF, snfBaseDF, hhaPeriodsDF, hospBaseDF, ipBaseDF, lastObservableDay):
-    '''For the transfers dataframe, this function adds columns about the number of days the patients stayed home.
-    hhaPeriodsDF is staysF.get_hhaPeriods(cmsDFS), see baseF.add_days_at_home_info.
-    baseF.add_days_at_home_info reads its date/status columns by canonical (un-prefixed) name, so we rename only
-    the specific to-side columns it consults, then restore them after the call. Output columns it adds
-    (homeDays90, homeDays365, etc.) describe the receiving stay and are kept un-prefixed.
-    lastObservableDay is passed through, see baseF.get_homeDays.'''
-    toToCanonical = {
-        "toDSYSRTKY":                       "DSYSRTKY",
-        "toCLAIMNO":                        "CLAIMNO",
-        "toADMSN_DT_DAY":                   "ADMSN_DT_DAY",
-        "toTHRU_DT_DAY":                    "THRU_DT_DAY",
-        "toDEATH_DT_DAY":                   "DEATH_DT_DAY",
-        "toSTUS_CD":                        "STUS_CD",
-        "to90DaysAfterAdmissionDateDead":   "90DaysAfterAdmissionDateDead",
-        "to365DaysAfterAdmissionDateDead":  "365DaysAfterAdmissionDateDead",
-    }
-    transfersDF = _rename_columns(transfersDF, toToCanonical)
-    transfersDF = baseF.add_days_at_home_info(transfersDF, snfBaseDF, hhaPeriodsDF, hospBaseDF, ipBaseDF, lastObservableDay)
-    transfersDF = _rename_columns(transfersDF, {dst: src for src, dst in toToCanonical.items()})
-    return transfersDF
+    '''Adds the days at home columns of baseF.add_days_at_home_info (homeDays90, homeDays365, ..., un-prefixed) for
+    each transfer's episode from its first inpatient admission, as add_comorbidity_info: the to stay of
+    edToInpatient, the from stay of inpatientToInpatient, whose 90 and 365 day windows and admission-date mortality
+    flags it gives; the episode ends in the to stay, whose STUS_CD (20, died there) and DEATH_DT_DAY are read. Works on
+    one transfer set or their union. hhaPeriodsDF is staysF.get_hhaPeriods(cmsDFS); ipBaseDF must hold the stays'
+    claims, so both stays of an inpatientToInpatient transfer count as days away. lastObservableDay is passed
+    through, see baseF.get_homeDays.'''
+    #home-time counts from the first day of the index hospital admission (Fonarow 2016), the sending hospital of an
+    #inpatientToInpatient transfer: from the receiving stay, the days in the first hospital counted as home
+    columns = ["DSYSRTKY", "CLAIMNO", "ADMSN_DT_DAY", "THRU_DT_DAY", "90DaysAfterAdmissionDateDead",
+               "365DaysAfterAdmissionDateDead"]
+    episodeEnd = {c: {t: "to" + c for t in _FIRST_ADMISSION_SIDE} for c in ("STUS_CD", "DEATH_DT_DAY")}
+    return _on_first_admission(transfersDF, columns, "add_days_at_home_info",
+                               lambda df: baseF.add_days_at_home_info(df, snfBaseDF, hhaPeriodsDF, hospBaseDF, ipBaseDF,
+                                                                      lastObservableDay),
+                               sources=episodeEnd)
 
 def add_comorbidity_info(transfersDF, ipBase, opBase, *, method="Glasheen2019", lookbackFromReceiving=False):
     '''Adds the prior hospitalization columns, the comorbidity condition flags and comorbidityIndex (see
@@ -727,7 +729,8 @@ def get_lookups(transfersDF, cmsDFS):
 def add_comorbidity_and_days_at_home_info(transfersDF, lookups, lastObservableDay, *, method="Glasheen2019",
                                           lookbackFromReceiving=False):
     '''Adds add_comorbidity_info (on each transfer's first inpatient admission, lookbackFromReceiving passed to it)
-    and add_days_at_home_info (on the to stay) to transfersDF. lookups is get_lookups(transfersDF, cmsDFS), or the
+    and add_days_at_home_info (from each transfer's first inpatient admission too, whatever lookbackFromReceiving,
+    which moves the diagnosis lookback only) to transfersDF. lookups is get_lookups(transfersDF, cmsDFS), or the
     full bases keyed like cmsDFS with "hhaPeriods" staysF.get_hhaPeriods(cmsDFS).'''
     #both read lookups["ipBase"] and add_days_at_home_info counts over the lookups, so materialize them first
     #(eg utilitiesF.write_and_read_parquet) or each read re-scans the bases

@@ -13,9 +13,9 @@ from tests.data.checks import add_band_shares, get_counts, get_examples, check_r
 dateDays = ([(part, "THRU_DT", "THRU_DT_DAY") for part in ["ipBase", "opBase", "snfBase", "hhaBase", "hospBase", "carBase",
                                                              "ipRevenue", "opRevenue", "carLine"]] +
             [("ipBase", "ADMSN_DT", "ADMSN_DT_DAY"), ("ipBase", "DSCHRGDT", "DSCHRGDT_DAY"),
-             ("snfBase", "ADMSN_DT", "ADMSN_DT_DAY"), ("hhaBase", "HHSTRTDT", "ADMSN_DT_DAY"),
-             ("hospBase", "HSPCSTRT", "ADMSN_DT_DAY")])
-stayBases = ["ipBase", "snfBase", "hhaBase", "hospBase"]
+             ("snfBase", "ADMSN_DT", "ADMSN_DT_DAY"), ("hospBase", "HSPCSTRT", "ADMSN_DT_DAY")])
+#the hha claims get no admission date, see base.add_admission_date_info
+stayBases = ["ipBase", "snfBase", "hospBase"]
 
 @pytest.mark.parametrize("part, dateCol, dayCol", dateDays, ids=[f"{p}-{d}" for p, d, _ in dateDays])
 def test_date_without_day_number_is_outside_the_frame(cmsRaw, metricsTable, part, dateCol, dayCol):
@@ -81,7 +81,8 @@ def test_through_on_or_before_death(cmsRaw, metricsTable, part):
               .collect())
     check_rates(metricsTable, "through <= death", part, {r["THRU_DT_YEAR"]: r["rate"] for r in rows})
 
-#the start dates base.add_admission_date_info makes the hha and hospice ADMSN_DT. The CCW codebook of the Original
+#the start dates of the hha and hospice claims, HSPCSTRT the hospice ADMSN_DT (base.add_admission_date_info, which
+#gives the hha claims none). The CCW codebook of the Original
 #Medicare claims (references/sources.csv ccw-codebook-ffs-claims) says the hha one is empty from 1/1/2020 to 10/2/2023
 #(page 54) and the hospice one no longer filled from 2020 (page 75); our files end in 2022
 startDates = {"hhaBase": "HHSTRTDT", "hospBase": "HSPCSTRT"}
