@@ -78,6 +78,10 @@ icdFormatExceptions = {"ipBase": 3, "opBase": 240}
 
 #source -> rows allowed with a value wrapped in quotes (test_external.py), of the one file each loads: 172 and 4
 quoteWrappedAllowed = {"npi": 350, "npiMedicareXw": 10}
+#source -> text columns test_no_quote_wrapped_values does not check, each one the library never reads
+#(tests/cms/test_data_checks.py checks that): aha SYSTEM_PRIMARY_CONTACT and SYSTITLE, the name and title of the health
+#system's contact, quoted in 3 rows of the FY2021 survey (2 and 1, the 2019-2021 run of 12/2026)
+quoteWrappedIgnored = {"aha": {"SYSTEM_PRIMARY_CONTACT", "SYSTITLE"}}
 
 #claimTypePart -> {column: values a cast to the schema type may turn null} (test_files.py): the mbsf writes a month that
 #is not dual as 'NA' in 2018-2019 (about 49 M beneficiaries a month), which mbsf.add_medicaidEver reads as not dual; 0.2%

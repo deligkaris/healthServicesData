@@ -7,7 +7,7 @@ import pyspark.sql.functions as F
 from pyspark.sql.types import StringType
 
 from tests.data.checks import get_duplicate_keys, get_counts, get_examples, get_null_rates
-from tests.data.thresholds import keyFormatExceptions, quoteWrappedAllowed
+from tests.data.thresholds import keyFormatExceptions, quoteWrappedAllowed, quoteWrappedIgnored
 
 ccn = r"^[0-9A-Z]{6}$"
 county = r"^\d{5}$"
@@ -94,14 +94,19 @@ def test_header_is_text(externalData, externalSource):
     bad = [c for c in externalData[externalSource].columns if not c.isprintable()]
     assert not bad, f"{externalSource}: {len(bad)} column names are not text, eg {bad[:3]!r}; is it a CSV?"
 
-def test_no_quote_wrapped_values(externalData, externalSource):
+def test_no_quote_wrapped_values(externalData, metricsTable, externalSource):
     #a field quoted with ' keeps its quotes when read as CSV (eg the HCUP codes as 'value'), so it no longer
-    #matches the unquoted claims
+    #matches the unquoted claims; the columns of quoteWrappedIgnored, which the library never reads, are only reported
     df = externalData[externalSource]
-    strCols = [f.name for f in df.schema.fields if isinstance(f.dataType, StringType)]
+    wrappedIn = lambda c: F.col(f"`{c}`").rlike(r"^(['\"]).*\1$")
+    ignored = sorted(quoteWrappedIgnored.get(externalSource, set()) & set(df.columns))
+    if ignored:
+        rows = df.filter(reduce(lambda x, y: x | y, [wrappedIn(c) for c in ignored])).count()
+        metricsTable.add("quotes ignored", f"{externalSource} {'+'.join(ignored)}", None, rows)
+    strCols = [f.name for f in df.schema.fields if isinstance(f.dataType, StringType) and f.name not in ignored]
     if not strCols:
         return
-    isWrapped = {c: F.col(f"`{c}`").rlike(r"^(['\"]).*\1$") for c in strCols}
+    isWrapped = {c: wrappedIn(c) for c in strCols}
     wrapped = reduce(lambda x, y: x | y, isWrapped.values())
     number = df.filter(wrapped).count()
     allowed = quoteWrappedAllowed.get(externalSource, 0)

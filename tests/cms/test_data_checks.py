@@ -1,8 +1,13 @@
 '''The helpers of tests/data that need no Spark and no real data: get_fts_row_counts, the reader of CMS's File Transfer
 Summaries that test_files.test_rows_match_the_fts checks the parquet files against; get_part_shown, which keeps a small cell
 out of the printed metrics; get_hcpcs_years and get_hcpcs_findings, the HCPCS codes of the library against the years
-the relative value files list them in (test_cms_values.test_hcpcs_codes_by_year).'''
+the relative value files list them in (test_cms_values.test_hcpcs_codes_by_year); and that the columns the quote
+check of test_external skips are read by no code.'''
+import re
+from pathlib import Path
+
 from tests.data.checks import get_fts_row_counts, get_part_shown, get_hcpcs_years, get_hcpcs_findings
+from tests.data.thresholds import quoteWrappedIgnored
 
 def write(folder, name, text):
     (folder / name).write_text(text, encoding="latin-1")
@@ -48,3 +53,13 @@ def test_hcpcs_findings_are_the_absent_and_the_outside():
     #93315 has no line in any loaded year; 96118 of 2020 is not listed, so not absent; 2021 is not loaded
     assert absent == [("93315", 2018), ("93315", 2019), ("93315", 2020)]
     assert outside == {("96118", 2019): 40, ("96132", 2018): 3}
+
+def test_columns_left_out_of_the_quote_check_are_never_read():
+    #test_no_quote_wrapped_values skips the columns of quoteWrappedIgnored only because no code reads them: one named
+    #anywhere in the library's source would hide a quoted key or value
+    repoRoot = Path(__file__).parents[2]
+    sources = [repoRoot / "utilities.py", repoRoot / "geocoding.py", *sorted((repoRoot / "cms").glob("*.py"))]
+    text = "\n".join(path.read_text(encoding="utf-8") for path in sources if path.exists())
+    read = {(source, c) for source, columns in quoteWrappedIgnored.items() for c in columns
+            if re.search(rf"\b{re.escape(c)}\b", text)}
+    assert not read, f"read by the library, take them out of thresholds.quoteWrappedIgnored: {sorted(read)}"
