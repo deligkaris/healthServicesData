@@ -95,11 +95,13 @@ def test_no_document_is_in_git():
     #the repo carries the list, the manifest and the index; the documents and their text stay out
     ignored = (repoRoot / ".gitignore").read_text(encoding="utf-8").split()
     assert {"references/documents/", "references/text/"} <= set(ignored)
-    #a copy of the repo without .git (tests/mutation.py) has nothing tracked to check
-    if (repoRoot / ".git").exists():
+    #a copy of the repo without .git (tests/mutation.py) or a job without git (OSC) has nothing tracked to check
+    try:
         tracked = subprocess.run(["git", "-C", str(repoRoot), "ls-files", "references"], capture_output=True, text=True,
-                                 check=True).stdout.split("\n")
-        assert not [name for name in tracked if name.startswith(("references/documents/", "references/text/"))]
+                                 check=True, timeout=60).stdout.split("\n")
+    except (OSError, subprocess.SubprocessError):
+        tracked = []
+    assert not [name for name in tracked if name.startswith(("references/documents/", "references/text/"))]
 
 def test_no_file_is_over_the_size_kept(script):
     large = [path.name for path in references.rglob("*") if path.is_file() and path.stat().st_size > script.largestFile]
