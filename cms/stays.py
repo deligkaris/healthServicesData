@@ -453,67 +453,6 @@ def _resolve_setting(otherCol):
     return expr.otherwise(F.lit("home"))
 
 
-def get_hhaPeriods(cmsDFS, maxGap=14):
-    '''Returns the home health periods of care, one row per period: DSYSRTKY, ADMSN_DT_DAY (its first visit),
-    THRU_DT_DAY (its last day of care) and hhaVisitDays (its visit days, sorted). A period is a beneficiary's visit days
-    at most maxGap days apart, across claims and agencies, with no ip, snf or hospice admission between them; the care of
-    a still a patient claim (STUS_CD 30) reaches its through date, unless an admission falls from its last visit to
-    through. Pass it to baseF.add_days_at_home_info in place of the hha claims.
-    Reads cmsDFS["hhaBase"] (DSYSRTKY, CLAIMNO, THRU_DT, THRU_DT_DAY, STUS_CD), cmsDFS["hhaRevenue"] (DSYSRTKY,
-    CLAIMNO, THRU_DT, REV_CNTR, REV_DT) and ADMSN_DT_DAY of cmsDFS["ipBase"], ["snfBase"] and ["hospBase"].'''
-    #the claims cannot date the care: their only start date, HHSTRTDT, is the start of care carried over every
-    #recertification (years back), filled on 99.7% of the 2019 claims, 7% of 2020 and none of 2021 (OSC data tests),
-    #and from 2020 a claim is a 30-day payment period, not an episode; the visit lines date each visit. 99.2% of the
-    #gaps between a claim's visits are at most 14 days (2018), and the periods keep 54-56 days a period over 2019-2021
-    #while the claims' spans fell from 48 to 29 days
-    claimKeys = ["DSYSRTKY", "CLAIMNO", "THRU_DT"]
-    claims = cmsDFS["hhaBase"].select(*claimKeys, "THRU_DT_DAY", "STUS_CD")
-    #a visit dated after its claim's through date is misdated (0.01-0.02% of the claims), and a claim the base dropped
-    #(not FFS, dated after death) keeps none of its visits
-    visits = (cmsDFS["hhaRevenue"].filter(revenueF.get_hhaVisitCondition())
-                                  .select(*claimKeys, utilitiesF.get_dayNumber("REV_DT").alias("day"))
-                                  .join(claims, on=claimKeys, how="inner")
-                                  .filter(F.col("day") <= F.col("THRU_DT_DAY")))
-    admissions = (reduce(lambda x, y: x.unionByName(y),
-                         [cmsDFS[k].select("DSYSRTKY", F.col("ADMSN_DT_DAY").alias("day")) for k in ("ipBase", "snfBase", "hospBase")])
-                  .dropna()
-                  .distinct())
-    #a still a patient claim is followed by the next period's claim (its through date is 1-7 days after the last visit
-    #in 65% of them, 2018), so its care runs to through and the gap to the next visit counts from there; an admission
-    #from the last visit's day to through means the patient left for the facility
-    lastVisits = (visits.filter(F.col("STUS_CD") == 30)
-                        .groupBy(*claimKeys, "THRU_DT_DAY")
-                        .agg(F.max("day").alias("lastVisit")))
-    admitted = (lastVisits.join(admissions, on="DSYSRTKY", how="inner")
-                          .filter(F.col("day").between(F.col("lastVisit"), F.col("THRU_DT_DAY")))
-                          .select(*claimKeys))
-    toThrough = (lastVisits.join(admitted, on=claimKeys, how="left_anti")
-                           .select("DSYSRTKY", F.col("lastVisit").alias("day"), F.col("THRU_DT_DAY").alias("end"),
-                                   F.lit(None).cast("int").alias("visit")))
-    care = (visits.select("DSYSRTKY", "day").distinct()
-                  .select("DSYSRTKY", "day", F.col("day").alias("end"), F.col("day").alias("visit"))
-                  .unionByName(toThrough)
-                  .withColumn("isAdmission", F.lit(0)))
-    breaks = (admissions.join(care.select("DSYSRTKY").distinct(), on="DSYSRTKY", how="left_semi")
-                        .select("DSYSRTKY", "day", F.lit(None).cast("int").alias("end"), F.lit(None).cast("int").alias("visit"),
-                                F.lit(1).alias("isAdmission")))
-    #an admission on a visit's day comes after the visit, which ends the period before it
-    eachBeneficiary = Window.partitionBy("DSYSRTKY").orderBy("day", "isAdmission")
-    events = (care.unionByName(breaks)
-                  .withColumn("endBefore", F.max("end").over(eachBeneficiary.rowsBetween(Window.unboundedPreceding, -1)))
-                  .withColumn("admissions", F.sum("isAdmission").over(eachBeneficiary.rowsBetween(Window.unboundedPreceding, 0)))
-                  .filter(F.col("isAdmission") == 0))
-    #the rows of a day sort in any order: the first is new or not as the rows before the day say, the others never are,
-    #so each lands in the same period whatever the order
-    previous = F.lag("admissions").over(eachBeneficiary)
-    new = previous.isNull() | (F.col("admissions") > previous) | (F.col("day") - F.col("endBefore") > maxGap)
-    return (events.withColumn("period", F.sum(new.cast("int")).over(eachBeneficiary.rowsBetween(Window.unboundedPreceding, 0)))
-                  .drop("endBefore", "admissions", "isAdmission")
-                  .groupBy("DSYSRTKY", "period")
-                  .agg(F.min("day").alias("ADMSN_DT_DAY"), F.max("end").alias("THRU_DT_DAY"),
-                       F.array_sort(F.collect_set("visit")).alias("hhaVisitDays"))
-                  .drop("period"))
-
 def get_otherStays(cmsDFS, persistFlag=False, persistLocation=StorageLevel.MEMORY_AND_DISK):
     '''Returns one row per beneficiary with an otherStays array holding every stay they had in any
     setting: cmsDFS["ipBase"] (split into ipRehab / ipLtc / ipOther by the rehabilitation and
@@ -526,7 +465,7 @@ def get_otherStays(cmsDFS, persistFlag=False, persistLocation=StorageLevel.MEMOR
     and that field is filled on 99.7% of the 2019 claims but 7% of 2020 and none of 2021 (the OSC
     data tests, tests/data/test_home_health.py); where filled it is the start of care, carried over
     every recertification, so it spans years rather than the episode. The hha claims get no
-    ADMSN_DT or losDays (cms.utilities.add_preliminary_info); get_hhaPeriods builds the periods of
+    ADMSN_DT or losDays (cms.utilities.add_preliminary_info); baseF.get_hhaPeriods builds the periods of
     care from the visits.
     Restoring hha means indexing those periods here AND adding hha back to _SOURCE_DEST_PRIORITY;
     see add_source_and_destination_info for why home health also does not fit the day-overlap

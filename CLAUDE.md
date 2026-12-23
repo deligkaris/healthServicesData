@@ -29,13 +29,13 @@ Raw files (20+ sources)
 ### Key Modules
 
 - **utilities.py** -- Global constants (yearMin/yearMax, FIPS codes, leap year maps), data file path mappings (`get_filenames()`), data loading (`read_data()`, `get_data()`), and `prep_*()` functions that standardize each external data source
-- **cms/base.py** -- Core claim processing: admission/discharge date enrichment, diagnosis/procedure aggregations, day-of-year calculations, prior year lookups
+- **cms/base.py** -- Core claim processing: admission/discharge date enrichment, diagnosis/procedure aggregations, day-of-year calculations, prior year lookups. Days at home take the claims dict (`get_cms_data`'s or `get_lookups`') and build the home health periods of care from the visit lines themselves (`get_hhaPeriods`), the hha claims getting no `ADMSN_DT` (their `HHSTRTDT`, the start of care, is empty from 2020).
 - **cms/schemas.py** -- Static PySpark StructType schema definitions for all claim types (IP, OP, SNF, HHA, Hospice, Carrier) supporting CMS versions J and K
 - **cms/longToShortXW.py** -- Static dictionaries mapping long CMS field names to short names
 - **cms/mbsf.py** -- Medicare Beneficiary Summary File: enrollment tracking, death date processing, residency, demographics
 - **cms/comorbidities.py** -- ICD-10 code mappings for comorbidity flags (Glasheen2019, Quan2005)
 - **cms/transfers.py** -- Patient transfer analysis: linking related claims, temporal matching, provider-to-provider patterns
-- **cms/stays.py** -- Provider-level aggregations (stroke volume, capabilities, treatment metrics); the home health periods of care built from the visit lines (`get_hhaPeriods`), which `base.add_days_at_home_info` takes in place of the hha claims, which get no `ADMSN_DT` (their `HHSTRTDT`, the start of care, is empty from 2020)
+- **cms/stays.py** -- Provider-level aggregations (stroke volume, capabilities, treatment metrics)
 - **cms/line.py** -- Line-level claim processing: HCPCS codes, PCP identification, provider specialty
 - **cms/revenue.py** -- Revenue center flags: ICU, ED, MRI, CT with claim-level vs line-level aggregation
 - **cms/claims.py** -- Joins base claims with summarized revenue/line data

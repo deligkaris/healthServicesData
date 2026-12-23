@@ -617,10 +617,9 @@ class TestPrintElapsed:
 class TestGetLookups:
 
     def _hha(self, spark, beneficiaries):
-        '''hhaBase and hhaRevenue of a claim through 20 March 2019 for each beneficiary, visits on 1 and 10 March, each
-        with a column no reader uses.'''
-        from tests.cms.test_stays import _day
-        return {"hhaBase": spark.createDataFrame([(b, b, 20190320, _day(20190320), 1, "x") for b in beneficiaries],
+        '''hhaBase and hhaRevenue of a claim through 20 March 2019 for each beneficiary, two visit lines, each with a
+        column no reader uses.'''
+        return {"hhaBase": spark.createDataFrame([(b, b, 20190320, 1000, 1, "x") for b in beneficiaries],
                                                  "DSYSRTKY int, CLAIMNO int, THRU_DT int, THRU_DT_DAY int, STUS_CD int, EXTRA string"),
                 "hhaRevenue": spark.createDataFrame([(b, b, 20190320, 551, d, "x") for b in beneficiaries
                                                      for d in (20190301, 20190310)],
@@ -628,23 +627,24 @@ class TestGetLookups:
 
     def test_keeps_the_beneficiaries_claims_and_the_lookup_columns(self, spark):
         from cms.utilities import get_lookups, lookupColumns
-        from tests.cms.test_stays import _day
         # every base has every lookup column plus one no reader uses; 2 claims of beneficiary 1, 1 of beneficiary 2
         schema = StructType([StructField(c, IntegerType(), True) for c in ("DSYSRTKY", "ADMSN_DT_DAY", "THRU_DT_DAY")] +
                             [StructField(f"ICD_DGNS_CD{i}", StringType(), True) for i in range(1, 26)] +
                             [StructField("shortTermInpatientOrganization", IntegerType(), True),
                              StructField("EXTRA", StringType(), True)])
         rows = [(b, d, d) + (None,) * 25 + (1, "x") for b, d in [(1, 10), (1, 20), (2, 10)]]
-        cmsDFS = {**{k: spark.createDataFrame(rows, schema=schema) for k in lookupColumns}, **self._hha(spark, (1, 2))}
+        hha = self._hha(spark, (1, 2))
+        cmsDFS = {**{k: spark.createDataFrame(rows, schema=schema) for k in lookupColumns if k not in hha}, **hha}
         # a beneficiary listed twice does not duplicate claims
         lookups = get_lookups(cmsDFS, spark.createDataFrame([(1,), (1,)], "DSYSRTKY int"))
-        assert set(lookups) == set(lookupColumns) | {"hhaPeriods"}
+        # claim tables only, keyed like cmsDFS, each with its lookup columns and beneficiary 1's rows
+        assert set(lookups) == set(lookupColumns)
         for k in lookupColumns:
-            assert lookups[k].columns == lookupColumns[k]
+            assert lookups[k].columns == lookupColumns[k], k
+            assert {r["DSYSRTKY"] for r in lookups[k].collect()} == {1}, k
+        for k in set(lookupColumns) - set(hha):
             assert sorted((r["DSYSRTKY"], r["THRU_DT_DAY"]) for r in lookups[k].collect()) == [(1, 10), (1, 20)]
-        # the periods of beneficiary 1 only, from their visits
-        assert [tuple(r) for r in lookups["hhaPeriods"].collect()] == [
-            (1, _day(20190301), _day(20190310), [_day(20190301), _day(20190310)])]
+        assert (lookups["hhaBase"].count(), lookups["hhaRevenue"].count()) == (1, 2)
 
     def test_the_comorbidity_lookups_keep_every_diagnosis(self, spark):
         # comorbidities.get_dayDgnsDF reads the 25 diagnosis columns of the ip and op lookups, the first as the principal
@@ -654,7 +654,8 @@ class TestGetLookups:
         dgns = [f"ICD_DGNS_CD{i}" for i in range(1, 26)]
         base = spark.createDataFrame([(1, 10, 12, 1) + tuple(f"D{i}" for i in range(1, 26))],
                                      ", ".join([f"{c} int" for c in columns] + [f"{c} string" for c in dgns]))
-        lookups = get_lookups({**{k: base for k in lookupColumns}, **self._hha(spark, (1,))},
+        hha = self._hha(spark, (1,))
+        lookups = get_lookups({**{k: base for k in lookupColumns if k not in hha}, **hha},
                               spark.createDataFrame([(1,)], "DSYSRTKY int"))
         for k in ["ipBase", "opBase"]:
             codes = [(s["dgnsCode"], s["principal"]) for s in get_dayDgnsDF(lookups[k]).first()["dayDgnsStruct"]]

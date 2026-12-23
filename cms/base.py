@@ -2,9 +2,9 @@ import pyspark.sql.functions as F
 from pyspark.sql.window import Window
 from pyspark.sql.types import IntegerType
 from .mbsf import add_ohResident
-from .revenue import filter_claims, add_ed, add_mri, add_ct, get_revenue_info
+from .revenue import filter_claims, add_ed, add_mri, add_ct, get_revenue_info, get_hhaVisitCondition
 from .claims import get_claims
-from utilities import add_primaryTaxonomy, add_acgmeSitesInZip, add_acgmeProgramsInZip, get_daysInYearsPrior, usRegionFipsCodes, get_monthsInYearsPrior
+from utilities import add_primaryTaxonomy, add_acgmeSitesInZip, add_acgmeProgramsInZip, get_daysInYearsPrior, usRegionFipsCodes, get_monthsInYearsPrior, get_dayNumber
 import re
 from functools import reduce
 
@@ -124,9 +124,9 @@ def add_admission_date_info(baseDF, claimType="op"):
     #admissionColName = "CLM_ADMSN_DT" if claim=="snf" else "ADMSN_DT"
     #the hha claims get none: their only start date, HHSTRTDT, is the start of care carried over every recertification,
     #and CMS left it empty from 1/1/2020 to 10/2/2023 (CCW codebook of the Original Medicare claims, page 54: 0% of our
-    #claims from March 2020); stays.get_hhaPeriods dates the care from the visits
+    #claims from March 2020); get_hhaPeriods dates the care from the visits
     if ( (claimType=="hha") ):
-        raise ValueError("add_admission_date_info: the hha claims have no admission date, see stays.get_hhaPeriods")
+        raise ValueError("add_admission_date_info: the hha claims have no admission date, see base.get_hhaPeriods")
     elif ( (claimType=="hosp") ):
         baseDF = baseDF.withColumn( "ADMSN_DT", F.col("HSPCSTRT") )
     baseDF = (baseDF.withColumn("ADMSN_DT_DAYOFYEAR", 
@@ -300,6 +300,10 @@ def get_shockCondition(arrayCol):
     Any code starting with R57 matches; the remaining codes are exact matches.'''
     #reference, table 1: https://doi.org/10.1513/AnnalsATS.202111-1251RL (Bosch et al. 2022)
     #I9589 and I959 are its "I95.89-9, Hypotension"; I958 is a category no claim carries
+    #cardiac arrest (I46.2, I46.8, I46.9; Dombrovskiy in table 1) is left out on purpose: adjusting for it would wash away
+    #mortality differences in the patients with a terminal event (those resuscitated are captured by the other
+    #cardiovascular codes), and the codes are poorly sensitive and specific
+    #I95.81, post-procedural hypotension (Angus only), is left out: the table's hypotension entry is "I95.89-9", I9589 and I959
     shockDgnsCodes = ("I951", "I952", "I953", "I9589", "I959", "R031", "R6521")
     return F.exists(arrayCol, lambda x: x.isin(*shockDgnsCodes) | x.startswith("R57"))
 
@@ -367,6 +371,8 @@ def get_acuteNeurologicalFailureCondition(arrayCol):
     #its "R40.1-2, Coma, stupor" is R401 (stupor) and the comas R4020 and R402A (from FY2024), the rest of the R40.2
     #category being coma scale parts, normal ones included; its "F53, Puerperal psychosis" is F53 until FY2018 and F531
     #from FY2019 (F530, postpartum depression, left out)
+    #G931 is anoxic brain damage, which the table labels "metabolic encephalopathy" (that is G93.41, caught by the G934
+    #prefix, the table's "G93.4x")
     anfDgnsCodes = ("F05", "F53", "F531", "G931", "R401", "R4020", "R402A", "I6783")
     return F.exists(arrayCol, lambda x: x.isin(*anfDgnsCodes) | x.startswith("F06") | x.startswith("G934"))
 
@@ -2000,25 +2006,85 @@ def get_homeDays(X, losColumn, lastObservableDay):
               .when( F.col("ADMSN_DT_DAY") + X > F.lit(lastObservableDay), F.lit(None).cast('int'))
               .otherwise( X - F.col(losColumn) ))
 
-def add_days_at_home_info(baseDF, snfDF, hhaPeriodsDF, hospDF, ipDF, lastObservableDay):
+def get_hhaPeriods(cmsDFS, maxGap=14):
+    '''Returns the home health periods of care, one row per period: DSYSRTKY, ADMSN_DT_DAY (its first visit),
+    THRU_DT_DAY (its last day of care) and hhaVisitDays (its visit days, sorted). A period is a beneficiary's visit days
+    at most maxGap days apart, across claims and agencies, with no ip, snf or hospice admission between them; the care of
+    a still a patient claim (STUS_CD 30) reaches its through date, unless an admission falls from its last visit to
+    through. Pass it to baseF.add_days_at_home_info in place of the hha claims.
+    Reads cmsDFS["hhaBase"] (DSYSRTKY, CLAIMNO, THRU_DT, THRU_DT_DAY, STUS_CD), cmsDFS["hhaRevenue"] (DSYSRTKY,
+    CLAIMNO, THRU_DT, REV_CNTR, REV_DT) and ADMSN_DT_DAY of cmsDFS["ipBase"], ["snfBase"] and ["hospBase"].'''
+    #the claims cannot date the care: their only start date, HHSTRTDT, is the start of care carried over every
+    #recertification (years back), filled on 99.7% of the 2019 claims, 7% of 2020 and none of 2021 (OSC data tests),
+    #and from 2020 a claim is a 30-day payment period, not an episode; the visit lines date each visit. 99.2% of the
+    #gaps between a claim's visits are at most 14 days (2018), and the periods keep 54-56 days a period over 2019-2021
+    #while the claims' spans fell from 48 to 29 days
+    claimKeys = ["DSYSRTKY", "CLAIMNO", "THRU_DT"]
+    claims = cmsDFS["hhaBase"].select(*claimKeys, "THRU_DT_DAY", "STUS_CD")
+    #a visit dated after its claim's through date is misdated (0.01-0.02% of the claims), and a claim the base dropped
+    #(not FFS, dated after death) keeps none of its visits
+    visits = (cmsDFS["hhaRevenue"].filter(get_hhaVisitCondition())
+                                  .select(*claimKeys, get_dayNumber("REV_DT").alias("day"))
+                                  .join(claims, on=claimKeys, how="inner")
+                                  .filter(F.col("day") <= F.col("THRU_DT_DAY")))
+    admissions = (reduce(lambda x, y: x.unionByName(y),
+                         [cmsDFS[k].select("DSYSRTKY", F.col("ADMSN_DT_DAY").alias("day")) for k in ("ipBase", "snfBase", "hospBase")])
+                  .dropna()
+                  .distinct())
+    #a still a patient claim is followed by the next period's claim (its through date is 1-7 days after the last visit
+    #in 65% of them, 2018), so its care runs to through and the gap to the next visit counts from there; an admission
+    #from the last visit's day to through means the patient left for the facility
+    lastVisits = (visits.filter(F.col("STUS_CD") == 30)
+                        .groupBy(*claimKeys, "THRU_DT_DAY")
+                        .agg(F.max("day").alias("lastVisit")))
+    admitted = (lastVisits.join(admissions, on="DSYSRTKY", how="inner")
+                          .filter(F.col("day").between(F.col("lastVisit"), F.col("THRU_DT_DAY")))
+                          .select(*claimKeys))
+    toThrough = (lastVisits.join(admitted, on=claimKeys, how="left_anti")
+                           .select("DSYSRTKY", F.col("lastVisit").alias("day"), F.col("THRU_DT_DAY").alias("end"),
+                                   F.lit(None).cast("int").alias("visit")))
+    care = (visits.select("DSYSRTKY", "day").distinct()
+                  .select("DSYSRTKY", "day", F.col("day").alias("end"), F.col("day").alias("visit"))
+                  .unionByName(toThrough)
+                  .withColumn("isAdmission", F.lit(0)))
+    breaks = (admissions.join(care.select("DSYSRTKY").distinct(), on="DSYSRTKY", how="left_semi")
+                        .select("DSYSRTKY", "day", F.lit(None).cast("int").alias("end"), F.lit(None).cast("int").alias("visit"),
+                                F.lit(1).alias("isAdmission")))
+    #an admission on a visit's day comes after the visit, which ends the period before it
+    eachBeneficiary = Window.partitionBy("DSYSRTKY").orderBy("day", "isAdmission")
+    events = (care.unionByName(breaks)
+                  .withColumn("endBefore", F.max("end").over(eachBeneficiary.rowsBetween(Window.unboundedPreceding, -1)))
+                  .withColumn("admissions", F.sum("isAdmission").over(eachBeneficiary.rowsBetween(Window.unboundedPreceding, 0)))
+                  .filter(F.col("isAdmission") == 0))
+    #the rows of a day sort in any order: the first is new or not as the rows before the day say, the others never are,
+    #so each lands in the same period whatever the order
+    previous = F.lag("admissions").over(eachBeneficiary)
+    new = previous.isNull() | (F.col("admissions") > previous) | (F.col("day") - F.col("endBefore") > maxGap)
+    return (events.withColumn("period", F.sum(new.cast("int")).over(eachBeneficiary.rowsBetween(Window.unboundedPreceding, 0)))
+                  .drop("endBefore", "admissions", "isAdmission")
+                  .groupBy("DSYSRTKY", "period")
+                  .agg(F.min("day").alias("ADMSN_DT_DAY"), F.max("end").alias("THRU_DT_DAY"),
+                       F.array_sort(F.collect_set("visit")).alias("hhaVisitDays"))
+                  .drop("period"))
+
+def add_days_at_home_info(baseDF, cmsDFS, lastObservableDay):
     '''Adds homeDays90 and homeDays365, the days of the 90 and 365 day windows from the admission day the patient was
     alive and out of an inpatient (the index stay included), snf or hospice stay, and homeDaysIndependent90 and
     homeDaysIndependent365, out of a home health period too, each with its Group column and the losAt columns they
-    come from (see add_los_at_X_info and get_homeDays). ipDF must hold the base's own claims (ipBase, or the lookups
-    of cms.utilities.get_lookups), so the index stay counts.
+    come from (see add_los_at_X_info and get_homeDays). cmsDFS is the dict of cms.utilities.get_cms_data or of
+    cms.utilities.get_lookups: its ipBase (holding the base's own claims, so the index stay counts), snfBase and
+    hospBase are read, and its hhaBase and hhaRevenue make the home health periods (get_hhaPeriods).
     lastObservableDay makes the homeDays columns (and therefore their Group columns) NULL for admissions
     whose window extends past the end of the loaded data. See get_homeDays.
-    hhaPeriodsDF is stays.get_hhaPeriods(cmsDFS), the home health periods homeDaysIndependent counts, not the hha claims.
     Assumes the facility claims are cleaned, see add_los_at_X_info.'''
-    #the hha claims have no admission date (add_admission_date_info): passed here they would fail on ADMSN_DT_DAY
-    #without saying what to pass
-    if "hhaVisitDays" not in hhaPeriodsDF.columns:
-        raise ValueError("add_days_at_home_info: hhaPeriodsDF is stays.get_hhaPeriods(cmsDFS), not the hha claims")
     #here I am using the definition of Fonarow2016, with the difference that I am including hospice: home-time is "the
     #total number of days alive and out of acute care hospitals, inpatient rehabilitation, or skilled nursing facilities
-    #from the first day forward of index hospital admission" (methods)
-    snfDF, hhaDF, hospDF, ipDF =[df.select(F.col("DSYSRTKY"), F.col("ADMSN_DT_DAY"), F.col("THRU_DT_DAY"))
-                                  for df in (snfDF, hhaPeriodsDF, hospDF, ipDF)]
+    #from the first day forward of index hospital admission" (methods). Every setting is stays from a first to a last
+    #day: an ip, snf or hospice claim from admission to through, home health a period of its visits, the hha claims
+    #having no admission date
+    stays = lambda df: df.select(F.col("DSYSRTKY"), F.col("ADMSN_DT_DAY"), F.col("THRU_DT_DAY"))
+    snfDF, hhaDF, hospDF, ipDF = [stays(df) for df in (cmsDFS["snfBase"], get_hhaPeriods(cmsDFS), cmsDFS["hospBase"],
+                                                       cmsDFS["ipBase"])]
     allDF = reduce(lambda x,y: x.unionByName(y,allowMissingColumns=False), [snfDF, hospDF, ipDF])
     baseDF = add_los_at_X_info(baseDF, allDF, lastObservableDay, X="allMinusHha")
     #baseDF = add_los_total_info(baseDF, X="allMinusHha")

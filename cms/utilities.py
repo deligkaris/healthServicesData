@@ -4,7 +4,6 @@ import cms.line as lineF
 import cms.base as baseF
 import cms.revenue as revenueF
 import cms.mbsf as mbsfF
-import cms.stays as staysF
 import pyspark.sql.functions as F
 from pyspark.sql.types import StructType, DateType, IntegerType, LongType
 import re
@@ -225,7 +224,7 @@ def add_preliminary_info(dataframes, data, lastObservableDay, firstObservableDay
                                          .withColumn("lastObservableDay", F.lit(lastObservableDay).cast('int')))
             dataframes[claimTypePart] = baseF.add_ssaCounty(dataframes[claimTypePart])
             #no hha admission date or losDays: HHSTRTDT is empty from 2020 (see baseF.add_admission_date_info), and the
-            #hha days are counted from the visits, see staysF.get_hhaPeriods
+            #hha days are counted from the visits, see baseF.get_hhaPeriods
             if (claimType in ["ip","snf","hosp"]):
                 dataframes[claimTypePart] = baseF.add_admission_date_info(dataframes[claimTypePart],claimType=claimType)
                 dataframes[claimTypePart] = baseF.add_losDays(dataframes[claimTypePart])
@@ -335,31 +334,25 @@ def clean_through_dates(dataframes):
                                      .drop("DEATH_DT_YEAR", "DEATH_DT_DAY", "DEATH_DT"))
     return dataframes
 
-#the only base columns read by baseF.add_prior_hospitalization_info (ip), comorbiditiesF.get_dayDgnsDF (ip, op)
-#and baseF.add_days_at_home_info (ip, snf, hosp, and the hha periods); the first two keep only the
-#shortTermInpatientOrganization ip claims, days at home all of them
+#the only columns read by baseF.add_prior_hospitalization_info (ip), comorbiditiesF.get_dayDgnsDF (ip, op) and
+#baseF.add_days_at_home_info (ip, snf, hosp, and the hha claims and visit lines its baseF.get_hhaPeriods reads); the
+#first two keep only the shortTermInpatientOrganization ip claims, days at home all of them
 _dgnsColumns = [f"ICD_DGNS_CD{x}" for x in range(1,26)]
-lookupColumns = {"ipBase":   ["DSYSRTKY", "ADMSN_DT_DAY", "THRU_DT_DAY", "shortTermInpatientOrganization"] + _dgnsColumns,
-                 "opBase":   ["DSYSRTKY", "THRU_DT_DAY"] + _dgnsColumns,
-                 "snfBase":  ["DSYSRTKY", "ADMSN_DT_DAY", "THRU_DT_DAY"],
-                 "hospBase": ["DSYSRTKY", "ADMSN_DT_DAY", "THRU_DT_DAY"]}
-#the hha columns staysF.get_hhaPeriods reads besides the ip, snf and hospice admissions above
-hhaPeriodsColumns = {"hhaBase":    ["DSYSRTKY", "CLAIMNO", "THRU_DT", "THRU_DT_DAY", "STUS_CD"],
-                     "hhaRevenue": ["DSYSRTKY", "CLAIMNO", "THRU_DT", "REV_CNTR", "REV_DT"]}
+lookupColumns = {"ipBase":     ["DSYSRTKY", "ADMSN_DT_DAY", "THRU_DT_DAY", "shortTermInpatientOrganization"] + _dgnsColumns,
+                 "opBase":     ["DSYSRTKY", "THRU_DT_DAY"] + _dgnsColumns,
+                 "snfBase":    ["DSYSRTKY", "ADMSN_DT_DAY", "THRU_DT_DAY"],
+                 "hospBase":   ["DSYSRTKY", "ADMSN_DT_DAY", "THRU_DT_DAY"],
+                 "hhaBase":    ["DSYSRTKY", "CLAIMNO", "THRU_DT", "THRU_DT_DAY", "STUS_CD"],
+                 "hhaRevenue": ["DSYSRTKY", "CLAIMNO", "THRU_DT", "REV_CNTR", "REV_DT"]}
 
 def get_lookups(cmsDFS, beneficiariesDF):
-    '''Returns the base claims of the beneficiaries in beneficiariesDF (DSYSRTKY) with only lookupColumns, keyed like
-    cmsDFS, and their home health periods (staysF.get_hhaPeriods) under "hhaPeriods", to pass in place of the full
-    bases to prior hospitalizations, comorbidities and days at home.'''
+    '''Returns the claims of the beneficiaries in beneficiariesDF (DSYSRTKY) with only lookupColumns, keyed like
+    cmsDFS, to pass in place of the full bases to prior hospitalizations, comorbidities and days at home.'''
     #those readers join the claims on DSYSRTKY, so other beneficiaries' claims change no result, while the lookbacks
     #run over a small table; no broadcast hint: AQE broadcasts a small id list by itself and a large one would not fit
     beneficiariesDF = beneficiariesDF.select("DSYSRTKY").distinct()
-    lookups = {k: cmsDFS[k].select(*columns).join(beneficiariesDF, on="DSYSRTKY", how="left_semi")
-               for k, columns in lookupColumns.items()}
-    #a beneficiary's periods depend on their own claims only
-    hha = {k: cmsDFS[k].select(*columns).join(beneficiariesDF, on="DSYSRTKY", how="left_semi")
-           for k, columns in hhaPeriodsColumns.items()}
-    return {**lookups, "hhaPeriods": staysF.get_hhaPeriods({**lookups, **hha})}
+    return {k: cmsDFS[k].select(*columns).join(beneficiariesDF, on="DSYSRTKY", how="left_semi")
+            for k, columns in lookupColumns.items()}
 
 def add_through_date_info(df):
     df = (df.withColumn("THRU_DT_DAYOFYEAR",

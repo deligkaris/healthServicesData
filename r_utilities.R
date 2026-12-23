@@ -309,7 +309,7 @@ get_data_dictionary <- function() {
     "homeDaysIndependent90Group","homeDaysIndependent90 grouped (0=0,1=<=30,2=<=60,3=<=90)",
     "homeDaysIndependent365","homeDays365 with the days of a home health period also away",
     "homeDaysIndependent365Group","homeDaysIndependent365 grouped (0=0,1=<=122,2=<=244,3=<=365)",
-    "hhaVisitDays",    "Home health period (stays.get_hhaPeriods, visits at most 14 days apart, split at an ip/snf/hospice admission; ADMSN_DT_DAY its first visit, THRU_DT_DAY its last day of care): its visit days, sorted cumulative day numbers",
+    "hhaVisitDays",    "Home health period (base.get_hhaPeriods, visits at most 14 days apart, split at an ip/snf/hospice admission; ADMSN_DT_DAY its first visit, THRU_DT_DAY its last day of care): its visit days, sorted cumulative day numbers",
 
     # ---- revenue-center flags ----
     "ed",              "Emergency-dept revenue center present (0/1)",

@@ -168,13 +168,15 @@ class TestSameOutputInAnyOrder:
         ip = stays([(1, 1000, 1005), (1, 1000, 1005), (1, 1003, 1010), (2, 2000, 2000)])
         snf = stays([(1, 1000, 1002), (2, 2001, 2005)])
         hosp = stays([(1, 990, 1060), (2, 1990, 2000)])
-        periods = spark.createDataFrame([], "DSYSRTKY int, ADMSN_DT_DAY int, THRU_DT_DAY int, hhaVisitDays array<int>")
-        result = in_every_order(spark, lambda b, i, s, h: add_days_at_home_info(b, s, periods, h, i, 10**6),
+        from tests.cms.test_base import claims_dict
+        hha = {k: v for k, v in claims_dict(spark).items() if k.startswith("hha")}
+        result = in_every_order(spark, lambda b, i, s, h: add_days_at_home_info(b, {"ipBase": i, "snfBase": s, "hospBase": h, **hha},
+                                                                                10**6),
                                 base, ip, snf, hosp, ignore=unsortedSets)
         assert len(result) == 3
 
     def test_hha_periods(self, spark):
-        from cms.stays import get_hhaPeriods
+        from cms.base import get_hhaPeriods
         from tests.cms.test_stays import _day
         #beneficiary 1: two agencies' claims with visits on the same days and a visit line repeated, a still a patient
         #claim whose care to through starts on a visit day another claim has too, and an admission on a visit day,

@@ -679,22 +679,21 @@ def add_prior_hospitalization_info(transfersDF, ipBaseDF):
                                "add_prior_hospitalization_info",
                                lambda df: baseF.add_prior_hospitalization_info(df, ipBaseDF, claimType="ip"))
 
-def add_days_at_home_info(transfersDF, snfBaseDF, hhaPeriodsDF, hospBaseDF, ipBaseDF, lastObservableDay):
+def add_days_at_home_info(transfersDF, cmsDFS, lastObservableDay):
     '''Adds the days at home columns of baseF.add_days_at_home_info (homeDays90, homeDays365, ..., un-prefixed) for
     each transfer's episode from its first inpatient admission, as add_comorbidity_info: the to stay of
     edToInpatient, the from stay of inpatientToInpatient, whose 90 and 365 day windows and admission-date mortality
     flags it gives; the episode ends in the to stay, whose STUS_CD (20, died there) and DEATH_DT_DAY are read. Works on
-    one transfer set or their union. hhaPeriodsDF is staysF.get_hhaPeriods(cmsDFS); ipBaseDF must hold the stays'
-    claims, so both stays of an inpatientToInpatient transfer count as days away. lastObservableDay is passed
-    through, see baseF.get_homeDays.'''
+    one transfer set or their union. cmsDFS is the dict of cms.utilities.get_cms_data or of get_lookups, see
+    baseF.add_days_at_home_info; its ipBase holds the stays' claims, so both stays of an inpatientToInpatient transfer
+    count as days away. lastObservableDay is passed through, see baseF.get_homeDays.'''
     #home-time counts from the first day of the index hospital admission (Fonarow 2016), the sending hospital of an
     #inpatientToInpatient transfer: from the receiving stay, the days in the first hospital counted as home
     columns = ["DSYSRTKY", "CLAIMNO", "ADMSN_DT_DAY", "THRU_DT_DAY", "90DaysAfterAdmissionDateDead",
                "365DaysAfterAdmissionDateDead"]
     episodeEnd = {c: {t: "to" + c for t in _FIRST_ADMISSION_SIDE} for c in ("STUS_CD", "DEATH_DT_DAY")}
     return _on_first_admission(transfersDF, columns, "add_days_at_home_info",
-                               lambda df: baseF.add_days_at_home_info(df, snfBaseDF, hhaPeriodsDF, hospBaseDF, ipBaseDF,
-                                                                      lastObservableDay),
+                               lambda df: baseF.add_days_at_home_info(df, cmsDFS, lastObservableDay),
                                sources=episodeEnd)
 
 def add_comorbidity_info(transfersDF, ipBase, opBase, *, method="Glasheen2019", lookbackFromReceiving=False):
@@ -731,13 +730,12 @@ def add_comorbidity_and_days_at_home_info(transfersDF, lookups, lastObservableDa
     '''Adds add_comorbidity_info (on each transfer's first inpatient admission, lookbackFromReceiving passed to it)
     and add_days_at_home_info (from each transfer's first inpatient admission too, whatever lookbackFromReceiving,
     which moves the diagnosis lookback only) to transfersDF. lookups is get_lookups(transfersDF, cmsDFS), or the
-    full bases keyed like cmsDFS with "hhaPeriods" staysF.get_hhaPeriods(cmsDFS).'''
+    full bases keyed like cmsDFS.'''
     #both read lookups["ipBase"] and add_days_at_home_info counts over the lookups, so materialize them first
     #(eg utilitiesF.write_and_read_parquet) or each read re-scans the bases
     transfersDF = add_comorbidity_info(transfersDF, lookups["ipBase"], lookups["opBase"], method=method,
                                        lookbackFromReceiving=lookbackFromReceiving)
-    transfersDF = add_days_at_home_info(transfersDF, lookups["snfBase"], lookups["hhaPeriods"], lookups["hospBase"],
-                                        lookups["ipBase"], lastObservableDay)
+    transfersDF = add_days_at_home_info(transfersDF, lookups, lastObservableDay)
     return transfersDF
 
 #network lists, and joins of provider and dyad tables onto the transfers

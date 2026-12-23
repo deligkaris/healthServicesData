@@ -116,7 +116,7 @@ def test_hha_periods_from_the_visit_lines(cmsData):
     #beneficiary 2's claim 23, through 30 May, its visits on 16, 23 and 30 May; the HIPPS line and a visit dated after
     #through count for nothing
     thru = cmsData["hhaBase"].first()["THRU_DT_DAY"]
-    periods = [r.asDict() for r in staysF.get_hhaPeriods(cmsData).collect()]
+    periods = [r.asDict() for r in baseF.get_hhaPeriods(cmsData).collect()]
     assert periods == [{"DSYSRTKY": 2, "ADMSN_DT_DAY": thru - 14, "THRU_DT_DAY": thru, "hhaVisitDays": [thru - 14, thru - 7, thru]}]
 
 def test_revenue_of_a_medicare_advantage_claim_is_dropped(cmsData):

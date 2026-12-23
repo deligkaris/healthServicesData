@@ -2998,17 +2998,7 @@ class TestAddComorbidityInfoTransfers:
 _FULLY_OBSERVED_DAY = 100000
 
 
-def _hha_periods_df(spark, rows):
-    '''stays.get_hhaPeriods-shaped periods (DSYSRTKY, ADMSN_DT_DAY, THRU_DT_DAY), their first and last days visits.'''
-    return spark.createDataFrame([(b, a, t, sorted({a, t})) for b, a, t in rows],
-                                 "DSYSRTKY int, ADMSN_DT_DAY int, THRU_DT_DAY int, hhaVisitDays array<int>")
-
-def _date_of_day(day):
-    '''The yyyymmdd int of a day number, the inverse of utilities.get_dayNumber.'''
-    import datetime
-    from utilities import daysInYearsPriorDict
-    year = max(y for y, prior in daysInYearsPriorDict.items() if prior < day)
-    return int((datetime.date(year, 1, 1) + datetime.timedelta(day - daysInYearsPriorDict[year] - 1)).strftime("%Y%m%d"))
+from tests.cms.test_base import claims_dict, date_of_day
 
 _ED, _IP = int(TransferType.edToInpatient), int(TransferType.inpatientToInpatient)
 
@@ -3041,14 +3031,8 @@ class TestAddDaysAtHomeInfoTransfers:
             "to365DaysAfterAdmissionDateDead": 0,
         }]
         transfers_df = spark.createDataFrame(transfers_rows, schema=transfers_schema)
-        small_schema = StructType([
-            StructField("DSYSRTKY", IntegerType(), True),
-            StructField("ADMSN_DT_DAY", IntegerType(), True),
-            StructField("THRU_DT_DAY", IntegerType(), True),
-        ])
-        empty = spark.createDataFrame([], schema=small_schema)
         # lastObservableDay far past the admission day, so nothing is right-censored.
-        result = add_days_at_home_info(transfers_df, empty, _hha_periods_df(spark, []), empty, empty, _FULLY_OBSERVED_DAY)
+        result = add_days_at_home_info(transfers_df, claims_dict(spark), _FULLY_OBSERVED_DAY)
         # to* columns should still be named to* after the round-trip.
         for c in ("toDSYSRTKY", "toCLAIMNO", "toADMSN_DT_DAY", "toTHRU_DT_DAY",
                   "toDEATH_DT_DAY", "toSTUS_CD",
@@ -3086,14 +3070,8 @@ class TestAddDaysAtHomeInfoTransfers:
         rows = [{"transferType": _ED, "toDSYSRTKY": 1, "toCLAIMNO": 1, "toADMSN_DT_DAY": 1000, "toTHRU_DT_DAY": 1005,
                  "toDEATH_DT_DAY": death, "toSTUS_CD": stus,
                  "to90DaysAfterAdmissionDateDead": dead90, "to365DaysAfterAdmissionDateDead": dead365}]
-        small_schema = StructType([
-            StructField("DSYSRTKY", IntegerType(), True),
-            StructField("ADMSN_DT_DAY", IntegerType(), True),
-            StructField("THRU_DT_DAY", IntegerType(), True),
-        ])
-        empty = spark.createDataFrame([], schema=small_schema)
-        result = add_days_at_home_info(spark.createDataFrame(rows, schema=transfers_schema),
-                                       empty, _hha_periods_df(spark, []), empty, empty, lastObservableDay=lastObservableDay)
+        result = add_days_at_home_info(spark.createDataFrame(rows, schema=transfers_schema), claims_dict(spark),
+                                       lastObservableDay=lastObservableDay)
         return result.collect()[0]
 
     def test_truncated_window_is_null(self, spark):
@@ -3200,17 +3178,9 @@ class TestAddDaysAtHomeInfoTransfers:
         ]
         transfers_df = spark.createDataFrame(transfers_rows, schema=transfers_schema)
 
-        small_schema = StructType([
-            StructField("DSYSRTKY", IntegerType(), True),
-            StructField("ADMSN_DT_DAY", IntegerType(), True),
-            StructField("THRU_DT_DAY", IntegerType(), True),
-        ])
-        snf_df = spark.createDataFrame(
-            [{"DSYSRTKY": 2, "ADMSN_DT_DAY": 1010, "THRU_DT_DAY": 1014}],
-            schema=small_schema)
-        hha_df = _hha_periods_df(spark, [(3, 1010, 1016)])
-        empty = spark.createDataFrame([], schema=small_schema)
-        result = add_days_at_home_info(transfers_df, snf_df, hha_df, empty, empty, _FULLY_OBSERVED_DAY)
+        # patient 2's snf stay 1010-1014, patient 3's home health visits on 1010 and 1016, one period of 7 days
+        claims = claims_dict(spark, snf=[(2, 1010, 1014)], hhaVisits=[(3, 1010), (3, 1016)])
+        result = add_days_at_home_info(transfers_df, claims, _FULLY_OBSERVED_DAY)
 
         for c in ("toDSYSRTKY", "toCLAIMNO", "toADMSN_DT_DAY", "toTHRU_DT_DAY",
                   "toDEATH_DT_DAY", "toSTUS_CD",
@@ -3268,9 +3238,7 @@ class TestAddDaysAtHomeInfoTransfers:
         schema = StructType([StructField("transferType", IntegerType(), True)] +
                             [StructField(side + c, IntegerType(), True) for side in ("from", "to") for c in self._STAY_COLUMNS])
         transfers = spark.createDataFrame([{f.name: r.get(f.name) for f in schema.fields} for r in rows], schema=schema)
-        stays = lambda rs: spark.createDataFrame(rs, "DSYSRTKY int, ADMSN_DT_DAY int, THRU_DT_DAY int")
-        result = add_days_at_home_info(transfers, stays([]), _hha_periods_df(spark, []), stays([]), stays(ipStays),
-                                       _FULLY_OBSERVED_DAY)
+        result = add_days_at_home_info(transfers, claims_dict(spark, ip=ipStays), _FULLY_OBSERVED_DAY)
         return {r["toCLAIMNO"]: r for r in result.collect()}, result.columns
 
     def _ipToIp(self, beneficiary=1, death=None, toStatus=1, fromDead90=0, toDead90=0):
@@ -3306,9 +3274,8 @@ class TestAddDaysAtHomeInfoTransfers:
         from cms.transfers import add_days_at_home_info
         schema = StructType([StructField(side + c, IntegerType(), True) for side in ("from", "to") for c in self._STAY_COLUMNS])
         transfers = spark.createDataFrame([{f.name: self._ipToIp()[f.name] for f in schema.fields}], schema=schema)
-        empty = spark.createDataFrame([], "DSYSRTKY int, ADMSN_DT_DAY int, THRU_DT_DAY int")
         with pytest.raises(ValueError, match="transferType"):
-            add_days_at_home_info(transfers, empty, _hha_periods_df(spark, []), empty, empty, _FULLY_OBSERVED_DAY)
+            add_days_at_home_info(transfers, claims_dict(spark), _FULLY_OBSERVED_DAY)
 
 
 class TestTransfersOnLookups:
@@ -3337,9 +3304,9 @@ class TestTransfersOnLookups:
         cmsDFS = {"ipBase":   base([(b, fromThru - 105, fromThru - 100, ["I500"]) for b in beneficiaries]),
                   "opBase":   base([(b, None, fromThru - d, ["J449"]) for b in beneficiaries for d in (50, 40)]),
                   "snfBase":  base(stay), "hospBase": base(stay),
-                  "hhaBase": spark.createDataFrame([(b, b, _date_of_day(fromThru + 20), fromThru + 20, 1, "x") for b in beneficiaries],
+                  "hhaBase": spark.createDataFrame([(b, b, date_of_day(fromThru + 20), fromThru + 20, 1, "x") for b in beneficiaries],
                                                    "DSYSRTKY int, CLAIMNO int, THRU_DT int, THRU_DT_DAY int, STUS_CD int, EXTRA string"),
-                  "hhaRevenue": spark.createDataFrame([(b, b, _date_of_day(fromThru + 20), 551, _date_of_day(fromThru + d), "x")
+                  "hhaRevenue": spark.createDataFrame([(b, b, date_of_day(fromThru + 20), 551, date_of_day(fromThru + d), "x")
                                                       for b in beneficiaries for d in (10, 20)],
                                                      "DSYSRTKY int, CLAIMNO int, THRU_DT int, REV_CNTR int, REV_DT int, EXTRA string")}
         return transfers, cmsDFS
@@ -3378,10 +3345,8 @@ class TestTransfersOnLookups:
         transfers = self._with_days_at_home_columns(transfers)
         lookups = self._lookups(transfers, cmsDFS)
         def run(bases):
-            return self._byType(add_days_at_home_info(transfers, bases["snfBase"], bases["hhaPeriods"], bases["hospBase"],
-                                                      bases["ipBase"], _FULLY_OBSERVED_DAY))
-        from cms.stays import get_hhaPeriods
-        full = run({**cmsDFS, "hhaPeriods": get_hhaPeriods(cmsDFS)})
+            return self._byType(add_days_at_home_info(transfers, bases, _FULLY_OBSERVED_DAY))
+        full = run(cmsDFS)
         assert run(lookups) == full
         # the stays after the admission were counted
         for r in full.values():
@@ -3416,8 +3381,7 @@ class TestTransfersOnLookups:
         transfers = self._with_days_at_home_columns(transfers)
         lookups = self._lookups(transfers, cmsDFS)
         both = add_comorbidity_info(transfers, lookups["ipBase"], lookups["opBase"], lookbackFromReceiving=lookbackFromReceiving)
-        both = add_days_at_home_info(both, lookups["snfBase"], lookups["hhaPeriods"], lookups["hospBase"], lookups["ipBase"],
-                                     _FULLY_OBSERVED_DAY)
+        both = add_days_at_home_info(both, lookups, _FULLY_OBSERVED_DAY)
         bundle = self._byType(add_comorbidity_and_days_at_home_info(transfers, lookups, _FULLY_OBSERVED_DAY,
                                                                     lookbackFromReceiving=lookbackFromReceiving))
         assert bundle == self._byType(both)

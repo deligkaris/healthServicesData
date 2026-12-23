@@ -2979,6 +2979,26 @@ def test_majorDiagnosticOrTherapeuticOrProcedures_takes_classes_3_and_4(spark):
 def _groups(value, cuts):
     return 0 if value == 0 else next((g for g, cut in enumerate(cuts, start=1) if value <= cut), None)
 
+def date_of_day(day):
+    '''The yyyymmdd int of a day number, the inverse of utilities.get_dayNumber.'''
+    import datetime
+    from utilities import daysInYearsPriorDict
+    year = max(y for y, prior in daysInYearsPriorDict.items() if prior < day)
+    return int((datetime.date(year, 1, 1) + datetime.timedelta(day - daysInYearsPriorDict[year] - 1)).strftime("%Y%m%d"))
+
+def claims_dict(spark, ip=(), snf=(), hosp=(), hhaVisits=()):
+    '''The claims dict add_days_at_home_info reads: the ip, snf and hospice stays (beneficiary, admission, through) and
+    the home health visits (beneficiary, visit day), each beneficiary's on one hha claim through its last visit.'''
+    stays = lambda rows: spark.createDataFrame(list(rows), "DSYSRTKY int, ADMSN_DT_DAY int, THRU_DT_DAY int")
+    through = {}
+    for (b, day) in hhaVisits:
+        through[b] = max(through.get(b, day), day)
+    hhaBase = spark.createDataFrame([(b, b, date_of_day(t), t, 1) for b, t in through.items()],
+                                    "DSYSRTKY int, CLAIMNO int, THRU_DT int, THRU_DT_DAY int, STUS_CD int")
+    hhaRevenue = spark.createDataFrame([(b, b, date_of_day(through[b]), 551, date_of_day(day)) for b, day in hhaVisits],
+                                       "DSYSRTKY int, CLAIMNO int, THRU_DT int, REV_CNTR int, REV_DT int")
+    return {"ipBase": stays(ip), "snfBase": stays(snf), "hospBase": stays(hosp), "hhaBase": hhaBase, "hhaRevenue": hhaRevenue}
+
 def test_days_at_home_groups_at_each_cut_off(spark):
     #homeDays from the death branch: died on DEATH_DT_DAY, admitted on day 1000 with no facility stay after, so
     #homeDays = DEATH_DT_DAY - 1000 + 1; STUS_CD 20 (died in the stay) gives 0, and a survivor 90 and 365
@@ -2990,9 +3010,7 @@ def test_days_at_home_groups_at_each_cut_off(spark):
     base = spark.createDataFrame([(1, claim, 1000, 1005, death, stus, d90, d365) for (claim, stus, death, d90, d365) in rows],
                                  "DSYSRTKY int, CLAIMNO int, ADMSN_DT_DAY int, THRU_DT_DAY int, DEATH_DT_DAY int, STUS_CD int, "
                                  "`90DaysAfterAdmissionDateDead` int, `365DaysAfterAdmissionDateDead` int")
-    empty = spark.createDataFrame([], "DSYSRTKY int, ADMSN_DT_DAY int, THRU_DT_DAY int")
-    noPeriods = spark.createDataFrame([], "DSYSRTKY int, ADMSN_DT_DAY int, THRU_DT_DAY int, hhaVisitDays array<int>")
-    out = {r["CLAIMNO"]: r for r in add_days_at_home_info(base, empty, noPeriods, empty, empty, lastObservableDay=10**6).collect()}
+    out = {r["CLAIMNO"]: r for r in add_days_at_home_info(base, claims_dict(spark), lastObservableDay=10**6).collect()}
     for claim, row in out.items():
         for kind in ("homeDays", "homeDaysIndependent"):
             (d90, d365) = (row[f"{kind}90"], row[f"{kind}365"])
@@ -3215,20 +3233,14 @@ def test_death_date_is_the_latest_mbsf_year_of_each_beneficiary(spark):
     assert out == {1: 3650, 2: 3000, 3: None}
 
 
-def test_days_at_home_needs_the_hha_periods(spark):
-    #the hha claims have no admission date: passed in place of the periods, the error says what to pass
+def test_days_at_home_build_the_hha_periods_from_the_claims_dict(spark):
+    #home health visits on days 1010 and 1020 (one period, the gap at most 14 days), from the dict's hhaBase and
+    #hhaRevenue: its 11 days are away from independent living only; the index stay is not among the ip claims here
     from cms.base import add_days_at_home_info
     base = spark.createDataFrame([(1, 1, 1000, 1005, None, 1, 0, 0)],
                                  "DSYSRTKY int, CLAIMNO int, ADMSN_DT_DAY int, THRU_DT_DAY int, DEATH_DT_DAY int, STUS_CD int, "
                                  "`90DaysAfterAdmissionDateDead` int, `365DaysAfterAdmissionDateDead` int")
-    claims = spark.createDataFrame([(1, 1010, 1020)], "DSYSRTKY int, ADMSN_DT_DAY int, THRU_DT_DAY int")
-    with pytest.raises(ValueError, match="get_hhaPeriods"):
-        add_days_at_home_info(base, claims, claims, claims, claims, lastObservableDay=10**6)
-    periods = spark.createDataFrame([(1, 1010, 1020, [1010, 1020])],
-                                    "DSYSRTKY int, ADMSN_DT_DAY int, THRU_DT_DAY int, hhaVisitDays array<int>")
-    empty = claims.limit(0)
-    row = add_days_at_home_info(base, empty, periods, empty, empty, lastObservableDay=10**6).first()
-    #the period's 11 days, 1010 to 1020, are away from independent living only
+    row = add_days_at_home_info(base, claims_dict(spark, hhaVisits=[(1, 1010), (1, 1020)]), lastObservableDay=10**6).first()
     assert (row["homeDays90"], row["homeDaysIndependent90"], row["homeDaysIndependent365"]) == (90, 79, 354)
 
 
@@ -3254,9 +3266,9 @@ def _home_days(spark, index, snf=(), hosp=(), death=None, dead90=0, dead365=0, l
     in ipBase, with snf and hospice stays (admission, through).'''
     from cms.base import add_days_at_home_info
     base = spark.createDataFrame([(1, 1, *index, death, 1, dead90, dead365)], _homeSchema)
-    stays = lambda rows: spark.createDataFrame([(1, a, t) for a, t in rows], _staySchema)
-    periods = spark.createDataFrame([], "DSYSRTKY int, ADMSN_DT_DAY int, THRU_DT_DAY int, hhaVisitDays array<int>")
-    return add_days_at_home_info(base, stays(snf), periods, stays(hosp), stays([index]), lastObservableDay).first()
+    withBeneficiary = lambda rows: [(1, a, t) for a, t in rows]
+    claims = claims_dict(spark, ip=withBeneficiary([index]), snf=withBeneficiary(snf), hosp=withBeneficiary(hosp))
+    return add_days_at_home_info(base, claims, lastObservableDay).first()
 
 @pytest.mark.parametrize("index, snf, hosp, expected", [
     ((1000, 1005), [], [], 84),             #the 6 days of the index stay are away

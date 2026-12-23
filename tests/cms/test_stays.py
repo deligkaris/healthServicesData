@@ -3602,7 +3602,7 @@ def _hha_periods(spark, claims, lines, ip=(), snf=(), hosp=(), maxGap=14):
     REV_CNTR, REV_DT) and the ip, snf and hospice admissions (beneficiary, yyyymmdd); the periods as sorted
     (beneficiary, first day, last day, visit days) with the dates as yyyymmdd.'''
     import datetime
-    from cms.stays import get_hhaPeriods
+    from cms.base import get_hhaPeriods
     hha = spark.createDataFrame([(b, c, t, _day(t), s) for b, c, t, s in claims],
                                 "DSYSRTKY int, CLAIMNO int, THRU_DT int, THRU_DT_DAY int, STUS_CD int")
     revenue = spark.createDataFrame(list(lines), "DSYSRTKY int, CLAIMNO int, THRU_DT int, REV_CNTR int, REV_DT int")
@@ -3618,7 +3618,7 @@ def _visits(beneficiary, claim, through, *dates, code=551):
     return [(beneficiary, claim, through, code, d) for d in dates]
 
 def test_hha_periods_columns(spark):
-    from cms.stays import get_hhaPeriods
+    from cms.base import get_hhaPeriods
     empty = lambda schema: spark.createDataFrame([], schema)
     out = get_hhaPeriods({"hhaBase": empty("DSYSRTKY int, CLAIMNO int, THRU_DT int, THRU_DT_DAY int, STUS_CD int"),
                           "hhaRevenue": empty("DSYSRTKY int, CLAIMNO int, THRU_DT int, REV_CNTR int, REV_DT int"),
