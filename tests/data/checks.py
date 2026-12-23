@@ -156,3 +156,20 @@ def get_hcpcs_findings(counts, codeYears, yearList):
     outside = {(code, year): lines for (code, year), lines in counts.items()
                if lines and code in codeYears and year in yearList and year not in codeYears[code]}
     return absent, outside
+
+def get_grouped_cells(counts, other=()):
+    '''(cells, merged) of counts {name: rows} that add up to a printed total, as the metrics table may print them:
+    the names of other, and the smallest cells while any cell left or their group is from 1 to 10 (one small cell alone
+    would be given by the rest), are merged into the cell "other"; merged is the sorted names that went in. A total
+    from 1 to 10 leaves one cell, which the table masks.'''
+    cells = {name: rows for name, rows in counts.items() if name not in other and rows}
+    merged = [name for name, rows in counts.items() if name in other and rows]
+    group = sum(counts[name] for name in merged)
+    small = lambda rows: 1 <= rows <= 10
+    while cells and (small(group) or any(small(rows) for rows in cells.values())):
+        name = min(cells, key=lambda n: (cells[n], n))
+        group += cells.pop(name)
+        merged.append(name)
+    if merged:
+        cells["other"] = group
+    return cells, sorted(merged)

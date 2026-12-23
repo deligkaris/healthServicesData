@@ -12,7 +12,7 @@ import cms.line as lineF
 import cms.comorbidities as comorbiditiesF
 from utilities import icd10Day
 from tests.data.checks import (get_counts, get_examples, check_rates, examplesShown, get_part_shown,
-                               read_hcpcs_inventory, get_hcpcs_years, get_hcpcs_findings)
+                               read_hcpcs_inventory, get_hcpcs_years, get_hcpcs_findings, get_grouped_cells)
 from tests.data.thresholds import keyFormatExceptions, icdFormatExceptions, prevalenceJumpsAllowed, prevalenceYearRatio
 
 ccn = r"^[0-9A-Z]{6}$"
@@ -262,6 +262,44 @@ def test_inpatient_consultation_lines(cmsRaw, metricsTable):
         #the share with the flag's line count gives the count
         share = "masked" if 1 <= c["lines"] <= 10 else c["lines"] / c["emLines"]
         metricsTable.add("inpatient consultation", "share of hospitalEmService lines", year, share)
+
+#the line processing indicators of a line CMS accepted: allowed, reprocessed (adjusted), secondary payer; CCW Technical
+#Guidance: Getting Started with CMS Medicare Administrative Research Files, version 2.9, section 3.3.4.3, page 43
+acceptedIndicators = ["A", "R", "S"]
+consultationCodes = ["99251", "99252", "99253", "99254", "99255"]
+
+def get_indicator_counts(lineDF):
+    '''{year: ({line processing indicator: lines}, the same of the lines with an inpatient consultation code)} of the
+    carrier lines, the indicator trimmed, "null" and "blank" for none.'''
+    indicator = F.trim(F.col("PRCNGIND"))
+    indicator = F.when(indicator.isNull(), "null").when(indicator == "", "blank").otherwise(indicator)
+    rows = (lineDF.groupBy("THRU_DT_YEAR", indicator.alias("indicator"),
+                           F.coalesce(F.col("HCPCS_CD").isin(consultationCodes), F.lit(False)).alias("consultation"))
+                  .count().collect())
+    counts = {}
+    for r in rows:
+        (every, consultation) = counts.setdefault(r["THRU_DT_YEAR"], ({}, {}))
+        every[r["indicator"]] = every.get(r["indicator"], 0) + r["count"]
+        if r["consultation"]:
+            consultation[r["indicator"]] = r["count"]
+    return counts
+
+def test_line_processing_indicators(cmsRaw, metricsTable):
+    #how many carrier lines CMS accepted (A, R, S) and how many it did not, which line.add_allowed (A alone) and CCW's
+    #rule (A, R, S) tell apart, and the indicator of the lines with an inpatient consultation code 99251-99255 (codebook
+    #version L, V 1.18, page 238: S is Medicare paying as the secondary payer, the MSP cost avoided values are denials);
+    #recorded, not checked, the small cells merged into "other" so that none can be worked out from the rest
+    for year, (every, consultation) in get_indicator_counts(cmsRaw["carLine"]).items():
+        (cells, merged) = get_grouped_cells(every, other=[name for name in every if name not in acceptedIndicators])
+        for name, lines in cells.items():
+            #an accepted indicator merged with the others is named
+            also = [m for m in merged if m in acceptedIndicators]
+            key = f"carLine other{' with ' + ' '.join(also) if also else ''}" if name == "other" else f"carLine {name}"
+            metricsTable.add("processing indicator", key, year, lines)
+        (cells, merged) = get_grouped_cells(consultation)
+        for name, lines in cells.items():
+            key = f"99251-99255 other: {' '.join(merged)}" if name == "other" else f"99251-99255 {name}"
+            metricsTable.add("processing indicator", key, year, lines)
 
 #where the HCPCS lists of each module are matched: the carrier lines, and the outpatient revenue lines revenue.add_echo
 #runs on (revenueFlags)

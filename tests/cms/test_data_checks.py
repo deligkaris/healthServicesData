@@ -6,7 +6,8 @@ check of test_external skips are read by no code.'''
 import re
 from pathlib import Path
 
-from tests.data.checks import get_fts_row_counts, get_part_shown, get_hcpcs_years, get_hcpcs_findings
+from tests.data.checks import (get_fts_row_counts, get_part_shown, get_hcpcs_years, get_hcpcs_findings,
+                               get_grouped_cells)
 from tests.data.thresholds import quoteWrappedIgnored
 
 def write(folder, name, text):
@@ -63,3 +64,24 @@ def test_columns_left_out_of_the_quote_check_are_never_read():
     read = {(source, c) for source, columns in quoteWrappedIgnored.items() for c in columns
             if re.search(rf"\b{re.escape(c)}\b", text)}
     assert not read, f"read by the library, take them out of thresholds.quoteWrappedIgnored: {sorted(read)}"
+
+def test_cells_of_a_total_are_merged_until_none_is_small():
+    #nothing small: every cell as it is, the cells of 0 left out
+    assert get_grouped_cells({"A": 900, "S": 40, "C": 0}) == ({"A": 900, "S": 40}, [])
+    #one small cell would be given by the total and the rest: the next smallest goes with it
+    assert get_grouped_cells({"A": 900, "S": 40, "C": 3}) == ({"A": 900, "other": 43}, ["C", "S"])
+    #two small cells that reach 11 together need no other
+    assert get_grouped_cells({"A": 900, "S": 40, "C": 6, "M": 5}) == ({"A": 900, "S": 40, "other": 11}, ["C", "M"])
+    #two that do not take the next
+    assert get_grouped_cells({"A": 900, "S": 40, "C": 4, "M": 5}) == ({"A": 900, "other": 49}, ["C", "M", "S"])
+    #a total that is itself small is one cell, which the table masks
+    assert get_grouped_cells({"A": 4, "C": 3}) == ({"other": 7}, ["A", "C"])
+    assert get_grouped_cells({}) == ({}, [])
+
+def test_the_values_named_go_into_the_other_cell():
+    counts = {"A": 5000, "R": 30, "S": 200, "C": 700, "M": 4, "null": 2}
+    assert get_grouped_cells(counts, other=["C", "M", "null"]) == ({"A": 5000, "R": 30, "S": 200, "other": 706},
+                                                                    ["C", "M", "null"])
+    #a small accepted cell joins them; a small group of the others takes the smallest cell left
+    assert get_grouped_cells({**counts, "R": 3}, other=["C", "M", "null"])[1] == ["C", "M", "R", "null"]
+    assert get_grouped_cells({"A": 5000, "R": 30, "M": 4}, other=["M"]) == ({"A": 5000, "other": 34}, ["M", "R"])
