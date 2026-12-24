@@ -138,7 +138,8 @@ def test_no_inClaim_column_by_default(spark, column):
 def test_level1HCPCS_CD_is_five_digits_only(spark, code, expected):
     assert make_lines(spark, [{"HCPCS_CD": code}]).first()["level1HCPCS_CD"] == expected
 
-@pytest.mark.parametrize("value,expected", [("A", 1), ("B", 0), (None, 0)])
+@pytest.mark.parametrize("value,expected", [("A", 1), ("R", 1), ("S", 1), ("B", 0), ("O", 0), ("", 0),
+                                            (None, 0)])
 def test_allowed(spark, value, expected):
     assert lineF.add_allowed(make_raw_lines(spark, [{"PRCNGIND": value}])).first()["allowed"] == expected
 

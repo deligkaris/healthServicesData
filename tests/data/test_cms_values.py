@@ -39,7 +39,7 @@ valuesTested = [("ipBase", "STUS_CD", [1, 2, 5, 20], "base.add_diedInVisit, add_
                 ("ipBase", "FAC_TYPE", [1], "base.add_hospitalFromClaim"),
                 ("ipBase", "DRG_CD", [61, 62, 63, 23, 24], "base.add_ishStrokeDrg, add_evtDrg"),
                 ("carBase", "PMTDNLCD", [("0", "00")], "base.add_denied"),
-                ("carLine", "PRCNGIND", ["A"], "line.add_allowed"),
+                ("carLine", "PRCNGIND", ["A", "R", "S"], "line.add_allowed"),
                 #C7 starts in October 2017
                 ("carLine", "HCFASPCL", ["01", "06", "08", "11", "13", "21", "38", "62", "68", "86", "C3", "C7"],
                  "line.add_pcp ... add_geriatric, add_cardiology"),
@@ -234,16 +234,21 @@ def test_telehealth_markers(cmsRaw, metricsTable):
         for name in markers:
             metricsTable.add("telehealth marker", name, r["THRU_DT_YEAR"], r[name])
 
+#the line processing indicators of a line CMS accepted, as line.add_allowed: allowed, reprocessed (adjusted), secondary
+#payer; CCW Technical Guidance: Getting Started with CMS Medicare Administrative Research Files, version 2.9, section
+#3.3.4.3, page 43
+acceptedIndicators = ["A", "R", "S"]
+
 def get_consultation_counts(lineDF):
     '''By year, of the carrier lines of line.add_hospitalEmService: emLines, and of those with an inpatient consultation
-    code 99251-99255: lines, allowed (line processing indicator A) and otherPayer (a primary payer code, Medicare
+    code 99251-99255: lines, allowed (line processing indicator A, R or S) and otherPayer (a primary payer code, Medicare
     secondary). lineDF with level1HCPCS_CD.'''
     consultation = F.col("level1HCPCS_CD").between(99251, 99255)
     count = lambda condition: F.sum(F.coalesce(condition, F.lit(False)).cast("int"))
     rows = (lineF.add_hospitalEmService(lineDF).filter(F.col("hospitalEmService") == 1)
                  .groupBy("THRU_DT_YEAR")
                  .agg(F.count("*").alias("emLines"), count(consultation).alias("lines"),
-                      count(consultation & (F.trim(F.col("PRCNGIND")) == "A")).alias("allowed"),
+                      count(consultation & F.trim(F.col("PRCNGIND")).isin(acceptedIndicators)).alias("allowed"),
                       count(consultation & (F.trim(F.col("LPRPAYCD")) != "")).alias("otherPayer"))
                  .collect())
     return {r["THRU_DT_YEAR"]: r.asDict() for r in rows}
@@ -251,7 +256,7 @@ def get_consultation_counts(lineDF):
 def test_inpatient_consultation_lines(cmsRaw, metricsTable):
     #line.add_hospitalEmService keeps 99251-99255, which Medicare has not paid since 2010 (status I in the relative
     #value files, codes/library_hcpcs.csv): how many lines carry them, whether Medicare allowed them (LINE_PRCSG_IND_CD
-    #A, CCW Medicare FFS Claims codebook version L, V 1.18, page 238) or another payer was primary (LINE_BENE_PRMRY_PYR_CD
+    #A, R or S, CCW Medicare FFS Claims codebook version L, V 1.18, page 238) or another payer was primary (LINE_BENE_PRMRY_PYR_CD
     #not blank, page 213), and their share of the flag's lines; recorded, not checked
     counts = get_consultation_counts(lineF.add_level1HCPCS_CD(cmsRaw["carLine"]))
     for year, c in counts.items():
@@ -263,9 +268,6 @@ def test_inpatient_consultation_lines(cmsRaw, metricsTable):
         share = "masked" if 1 <= c["lines"] <= 10 else c["lines"] / c["emLines"]
         metricsTable.add("inpatient consultation", "share of hospitalEmService lines", year, share)
 
-#the line processing indicators of a line CMS accepted: allowed, reprocessed (adjusted), secondary payer; CCW Technical
-#Guidance: Getting Started with CMS Medicare Administrative Research Files, version 2.9, section 3.3.4.3, page 43
-acceptedIndicators = ["A", "R", "S"]
 consultationCodes = ["99251", "99252", "99253", "99254", "99255"]
 
 def get_indicator_counts(lineDF):
@@ -285,8 +287,8 @@ def get_indicator_counts(lineDF):
     return counts
 
 def test_line_processing_indicators(cmsRaw, metricsTable):
-    #how many carrier lines CMS accepted (A, R, S) and how many it did not, which line.add_allowed (A alone) and CCW's
-    #rule (A, R, S) tell apart, and the indicator of the lines with an inpatient consultation code 99251-99255 (codebook
+    #how many carrier lines CMS accepted (A, R, S, the lines of line.add_allowed, of which A alone was the rule until
+    #December 2026) and how many it did not, and the indicator of the lines with an inpatient consultation code 99251-99255 (codebook
     #version L, V 1.18, page 238: S is Medicare paying as the secondary payer, the MSP cost avoided values are denials);
     #recorded, not checked, the small cells merged into "other" so that none can be worked out from the rest
     for year, (every, consultation) in get_indicator_counts(cmsRaw["carLine"]).items():

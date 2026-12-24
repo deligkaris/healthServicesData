@@ -491,8 +491,16 @@ def filter_claims(lineDF, baseDF):
     return lineDF
 
 def add_allowed(lineDF):
+    '''A line CMS accepted: line processing indicator (PRCNGIND) A (allowed), R (reprocessed, adjusted) or S (secondary
+    payer).
+    Source: CCW Technical Guidance: Getting Started with CMS Medicare Administrative Research Files, version 2.9
+    (September 2026), section 3.3.4.3, page 43,
+    https://www2.ccwdata.org/documents/10280/19002248/ccw-technical-guidance-getting-started-with-cms-medicare-administrative-research-files.pdf'''
 
-    allowedCond = '(F.col("PRCNGIND")=="A")'
+    #every other value is a denial (non-covered care, duplicate, Medicare secondary payer cost avoided, ...): CCW
+    #codebook, Medicare FFS claims version L, V 1.18, page 238; 2019-2021 at OSC: A 82-84% of the carrier lines, R and
+    #S together under 1%
+    allowedCond = '(F.col("PRCNGIND").isin(["A","R","S"]))'
      
     lineDF = lineDF.withColumn("allowed", F.when( eval(allowedCond), 1).otherwise(0))
 

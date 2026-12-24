@@ -51,7 +51,7 @@ get_data_dictionary <- function() {
     "CWF_BENE_MDCR_STUS_CD","Beneficiary Medicare status code",
     "providerIn50StatesOrDc","Provider state (PRSTATE, an SSA code) is one of the 50 states or DC: below 54 and not 40 (Puerto Rico) or 48 (Virgin Islands) (0/1)",
     "denied",          "Carrier claim: payment denied, PMTDNLCD 0 (0/1)",
-    "allowed",         "Carrier line: allowed, line processing indicator PRCNGIND A (0/1)",
+    "allowed",         "Carrier line: accepted by CMS, line processing indicator PRCNGIND A (allowed), R (reprocessed) or S (secondary payer) (0/1)",
     "level1HCPCS_CD",  "Carrier line: HCPCS_CD as an integer when it is a 5-digit Level I (CPT) code; NULL for Level II and other codes",
 
     # ---- diagnoses / present-on-admission ----

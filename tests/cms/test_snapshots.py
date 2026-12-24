@@ -61,6 +61,15 @@ def test_the_report_hides_small_cells(measure, value, nonNull, expected):
     profile = {("ipStays", 2018, "x", "nonNull"): nonNull}
     assert snapshots.shown(profile, "ipStays", 2018, "x", measure, value) == expected
 
+@pytest.mark.parametrize("measure, a, b, expected", [
+    ("rows", 51197, 51199, ("hidden", "differs by <11")), ("rows", 51199, 51197, ("hidden", "differs by <11")),
+    ("sum", 40, 45, ("hidden", "differs by <11")), ("count:died", 30, 20, ("hidden", "differs by <11")),
+    ("rows", 51197, 51208, ("51197", "51208")), ("rows", 8, 15, ("<11", "15")), ("rows", 0, 5, ("0", "<11")),
+    ("rows", 40, None, ("40", "absent")), ("sum", 40.5, 42.5, ("40.5", "42.5")), ("min", 70, 71, ("hidden", "hidden"))])
+def test_two_counts_that_differ_by_a_small_cell_are_both_hidden(measure, a, b, expected):
+    profile = {("ipStays", 2018, "x", "nonNull"): 100}
+    assert snapshots.shown_pair(profile, profile, "ipStays", 2018, "x", measure, a, b) == expected
+
 def test_the_report_lists_changed_columns_then_the_measures():
     before = {("ipStays", 2018, "tpa", "nonNull"): 50, ("ipStays", 2018, "tpa", "sum"): 5}
     after = {("ipStays", 2018, "tpa", "nonNull"): 50, ("ipStays", 2018, "tpa", "sum"): 30}
@@ -72,14 +81,16 @@ def test_the_report_lists_changed_columns_then_the_measures():
 
 def test_the_masked_copy_hides_what_the_report_hides(tmp_path):
     before = {("ipStays", 2018, "tpa", "nonNull"): 50, ("ipStays", 2018, "tpa", "sum"): 5,
-              ("ipStays", 2018, "age", "min"): 66, ("ipStays", 2018, "gone", "rows"): 40}
+              ("ipStays", 2018, "age", "min"): 66, ("ipStays", 2018, "gone", "rows"): 40,
+              ("ipStays", 2018, "*", "rows"): 500}
     after = {("ipStays", 2018, "tpa", "nonNull"): 50, ("ipStays", 2018, "tpa", "sum"): 30,
-             ("ipStays", 2018, "age", "min"): 67}
+             ("ipStays", 2018, "age", "min"): 67, ("ipStays", 2018, "*", "rows"): 502}
     diff = snapshots.diff_profiles(before, after)
     snapshots.save_masked_diff(tmp_path, "b", "a", before, after, diff)
     with open(tmp_path / "b_vs_a_masked.csv", newline="", encoding="utf-8") as f:
         rows = list(csv.reader(f))
     assert rows == [["output", "year", "column", "measure", "before", "after"],
+                    ["ipStays", "2018", "*", "rows", "hidden", "differs by <11"],
                     ["ipStays", "2018", "age", "min", "hidden", "hidden"],
                     ["ipStays", "2018", "gone", "rows", "40", "absent"],
                     ["ipStays", "2018", "tpa", "sum", "<11", "30"]]

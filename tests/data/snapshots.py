@@ -149,6 +149,10 @@ def diff_profiles(before, after):
     keys = sorted(set(before) | set(after), key=repr)
     return [(*k, before.get(k), after.get(k)) for k in keys if not _same(before.get(k), after.get(k))]
 
+def _is_count(measure, value):
+    #an integral sum is the count of a 0/1 flag
+    return measure in countMeasures or measure.startswith("count:") or (measure == "sum" and float(value).is_integer())
+
 def shown(profile, output, year, column, measure, value):
     '''value as the printed report may show it: no count from 1 to 10, no min or max, and a sum only over a column
     with at least smallCell values that year.'''
@@ -158,10 +162,20 @@ def shown(profile, output, year, column, measure, value):
         return "hidden"
     if measure == "sum" and (profile.get((output, year, column, "nonNull")) or 0) < smallCell:
         return "hidden"
-    if measure in countMeasures or measure.startswith("count:") or (measure == "sum" and float(value).is_integer()):
-        if 0 < value < smallCell:
-            return f"<{smallCell}"
+    if _is_count(measure, value) and 0 < value < smallCell:
+        return f"<{smallCell}"
     return f"{value:.6g}" if isinstance(value, float) else str(value)
+
+def shown_pair(before, after, output, year, column, measure, a, b):
+    '''(a, b) of a changed measure as the printed report may show them (see shown), neither when they are two counts
+    that differ by 1 to 10.'''
+    texts = (shown(before, output, year, column, measure, a), shown(after, output, year, column, measure, b))
+    #two counts both shown exactly give their difference by subtraction (the 2 rows a change added to a table); a
+    #side under smallCell or hidden already gives none
+    exact = "hidden" not in texts and all(v is not None and _is_count(measure, v) and v >= smallCell for v in (a, b))
+    if exact and 0 < abs(a - b) < smallCell:
+        return ("hidden", f"differs by <{smallCell}")
+    return texts
 
 def report_lines(name, baseline, before, after, diff):
     if baseline is None:
@@ -175,7 +189,7 @@ def report_lines(name, baseline, before, after, diff):
              f"here, in {name}_vs_{baseline}_masked.csv in the job folder)"]
     lines += [f"  {output:<12} {column:<48} {n} measures" for (output, column), n in sorted(changed.items())]
     lines += [f"  {output:<12} {column:<48} {year!s:<5} {measure:<24} "
-              f"{shown(before, output, year, column, measure, a)} -> {shown(after, output, year, column, measure, b)}"
+              + " -> ".join(shown_pair(before, after, output, year, column, measure, a, b))
               for (output, year, column, measure, a, b) in diff]
     more = len(lines) - reportLines
     return lines[:reportLines] + ([f"  ... {more} more lines in the csv"] if more > 0 else [])
@@ -187,10 +201,9 @@ def save_diff(folder, name, baseline, diff):
         writer.writerows(diff)
 
 def save_masked_diff(folder, name, baseline, before, after, diff):
-    '''Every line of the comparison with its values as the printed report shows them (see shown), in folder.'''
+    '''Every line of the comparison with its values as the printed report shows them (see shown_pair), in folder.'''
     with open(Path(folder) / f"{name}_vs_{baseline}_masked.csv", "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow(["output", "year", "column", "measure", "before", "after"])
-        writer.writerows((output, year, column, measure, shown(before, output, year, column, measure, a),
-                          shown(after, output, year, column, measure, b))
+        writer.writerows((output, year, column, measure, *shown_pair(before, after, output, year, column, measure, a, b))
                          for (output, year, column, measure, a, b) in diff)
