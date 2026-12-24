@@ -276,7 +276,8 @@ def get_cms_data(pathCMS, yearI, yearF, spark, data, FFS=True, cleanMbsf=True, c
     data is a dictionary of spark dataframes with supporting information, eg provider of services, NPI, etc
     The ip and op mortality flags are NULL, not 0, for claims whose follow-up window extends past December 31 of
     yearF, because a death after that day is not in the loaded mbsf files, see base.add_XDaysAfterYDateDead.
-    cleanThroughDates drops the ip, snf, hha and hospice claims dated after death or with through < admission.
+    cleanThroughDates drops the ip, snf, hha and hospice claims dated after death, and the ip, snf and hospice ones
+    with through < admission (the hha claims have no admission date).
     The checks of these data against the code are the tests in tests/data, run at OSC with --run-data."""
     if ( years_within_code_limits(yearI, yearF)==False ):
         raise ValueError("code was not designed to operate for the years provided")
@@ -324,8 +325,10 @@ def filter_FFS(dataframes):
     return dataframes
 
 def clean_through_dates(dataframes):
-    '''Drops the ip, snf, hha and hospice base claims dated after the beneficiary's death or with through < admission,
-    see baseF.get_clean_through_dates.'''
+    '''Drops the ip, snf, hha and hospice base claims dated after the beneficiary's death, and the ip, snf and hospice
+    ones with through < admission, see baseF.get_clean_through_dates.'''
+    #the hha claims have no ADMSN_DT_DAY (add_preliminary_info), so a start of care (HHSTRTDT) after through no longer
+    #drops one: a few claims of 2019 at OSC, none after, HHSTRTDT being empty from 2020; it is never read
     dataframes["ipBase"] = baseF.get_clean_through_dates(dataframes["ipBase"])
     #the death date is joined only to clean these claims, so their columns stay as they were
     for claimTypePart in ["snfBase", "hhaBase", "hospBase"]:

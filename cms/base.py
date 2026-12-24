@@ -2011,7 +2011,7 @@ def get_hhaPeriods(cmsDFS, maxGap=14):
     THRU_DT_DAY (its last day of care) and hhaVisitDays (its visit days, sorted). A period is a beneficiary's visit days
     at most maxGap days apart, across claims and agencies, with no ip, snf or hospice admission between them; the care of
     a still a patient claim (STUS_CD 30) reaches its through date, unless an admission falls from its last visit to
-    through. Pass it to baseF.add_days_at_home_info in place of the hha claims.
+    through. add_days_at_home_info builds them from its claims dict, in place of the hha claims.
     Reads cmsDFS["hhaBase"] (DSYSRTKY, CLAIMNO, THRU_DT, THRU_DT_DAY, STUS_CD), cmsDFS["hhaRevenue"] (DSYSRTKY,
     CLAIMNO, THRU_DT, REV_CNTR, REV_DT) and ADMSN_DT_DAY of cmsDFS["ipBase"], ["snfBase"] and ["hospBase"].'''
     #the claims cannot date the care: their only start date, HHSTRTDT, is the start of care carried over every

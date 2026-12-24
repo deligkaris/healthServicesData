@@ -111,6 +111,22 @@ def test_hospital_coverage_both_ways(spark):
     coverage = benchmarks.get_hospital_coverage(ip, df, [2019])
     assert coverage == {(2019, "acute"): (0.5, 0.5), (2019, "cah"): (1.0, 1.0)}
 
+def test_pos_hospitals_without_an_ip_claim_by_start_status_and_op_claims(spark):
+    df = pos(spark, [("360001", 1, "acute", "19660701", "00", None),        #an ip claim that year: not counted
+                     ("360002", 1, "acute", "19660701", "00", None),        #op claims only, an ip claim the year before
+                     ("360003", 1, "acute", "20200415", "01", "20230511"),  #began in the emergency, closed after it
+                     ("360004", 1, "acute", "20200601", "01", "20221231"),  #its op claim the year before
+                     ("360005", 1, "acute", "20200229", "00", None),        #the day before the waivers
+                     ("360006", 1, "acute", "20210101", "00", None),        #not active that year
+                     ("361301", 1, "cah", "20010101", "00", None)])
+    ip = claims(spark, [(1, "360001", 1, 2, 2020, 1), (2, "360002", 1, 2, 2019, 1), (3, "361301", 1, 2, 2019, 1)])
+    op = claims(spark, [(1, "360002", 1, 1, 2020, 0), (2, "360002", 1, 1, 2020, 0), (3, "360003", 1, 1, 2020, 0),
+                        (4, "360004", 1, 1, 2019, 0)])
+    assert benchmarks.get_pos_without_claims(ip, op, df, [2020]) == {
+        (2020, "acute"): {"before PHE active op": 1, "in PHE terminated op": 1, "in PHE terminated no op": 1,
+                          "before PHE active no op": 1},
+        (2020, "cah"): {"before PHE active no op": 1}}
+
 def test_check_band_records_the_extremes_and_names_what_is_outside():
     metrics = Metrics()
     values = {(2019, "OH"): 1.01, (2019, "AK"): 0.9, (2018, "OH"): 1.0, (2018, "PR"): None}

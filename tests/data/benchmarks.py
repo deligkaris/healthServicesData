@@ -1,6 +1,7 @@
 '''The measures test_benchmarks.py compares with figures CMS publishes, as functions of dataframes so they can be tested
 on small frames: the Original Medicare population of the Geographic Variation PUF rebuilt from the mbsf and its rates by
-state, the July MA share by county, the hospitals of the POS file active in a year and the share of them with a claim.
+state, the July MA share by county, the hospitals of the POS file active in a year and the share of them with a claim,
+and those without one.
 Sources:
   Geographic Variation: 2014-2024 Original Medicare Geographic Variation Data Dictionary and Methods Paper, data.cms.gov
   (see scripts/05_geographic_variation.py)
@@ -134,14 +135,43 @@ def get_ma_share_by_county(mbsfDF, minBeneficiaries=1000):
                 .collect())
     return [r.asDict() for r in rows]
 
-def get_pos_active(posDF, year):
-    '''The hospitals of the POS file participating in Medicare in year, (PRVDR_NUM, posHospitalType): participating
-    from before its end (ORGNL_PRTCPTN_DT) and active or terminated after its start (PGM_TRMNTN_CD, TRMNTN_EXPRTN_DT).'''
+def get_pos_active(posDF, year, columns=()):
+    '''The hospitals of the POS file participating in Medicare in year, (PRVDR_NUM, posHospitalType, *columns):
+    participating from before its end (ORGNL_PRTCPTN_DT) and active or terminated after its start (PGM_TRMNTN_CD,
+    TRMNTN_EXPRTN_DT).'''
     #the dates are yyyymmdd strings
     (start, end) = (f"{year}0101", f"{year}1231")
     return (posDF.filter((F.col("posHospital") == 1) & (F.col("ORGNL_PRTCPTN_DT") <= end) &
                          ((F.col("PGM_TRMNTN_CD") == "00") | (F.col("TRMNTN_EXPRTN_DT") >= start)))
-                 .select("PRVDR_NUM", "posHospitalType"))
+                 .select("PRVDR_NUM", "posHospitalType", *columns))
+
+#the COVID-19 public health emergency waivers, from March 1 2020, let an ambulatory surgical center enroll as a hospital
+#(Hospitals Without Walls; COVID-19 Emergency Declaration Blanket Waivers for Health Care Providers, CMS, updated
+#October 13 2022, page 33, https://www.cms.gov/files/document/covid-19-emergency-declaration-waivers.pdf)
+waiversStart = "20200301"
+
+def get_pos_without_claims(ipBaseDF, opBaseDF, posDF, years, types=("acute", "cah")):
+    '''{(year, type): {group: hospitals}} of the POS hospitals of that type active that year (get_pos_active) with no ip
+    claim through that year, the hospitals get_hospital_coverage's posWithClaim misses, grouped by when they began to
+    participate ("before PHE", "in PHE": from waiversStart), whether the POS file has them active or terminated now
+    (PGM_TRMNTN_CD 00 or not), and whether they have an op claim through that year ("op", "no op").'''
+    ccns = lambda df: df.select(F.col("PROVIDER").alias("PRVDR_NUM"), "THRU_DT_YEAR").distinct()
+    (ipCcns, opCcns) = (ccns(ipBaseDF), ccns(opBaseDF).withColumn("opClaim", F.lit(1)))
+    group = F.concat_ws(" ", F.when(F.col("ORGNL_PRTCPTN_DT") >= waiversStart, "in PHE").otherwise("before PHE"),
+                        F.when(F.col("PGM_TRMNTN_CD") == "00", "active").otherwise("terminated"),
+                        F.when(F.col("opClaim") == 1, "op").otherwise("no op"))
+    groups = {}
+    for year in years:
+        ofYear = lambda df: df.filter(F.col("THRU_DT_YEAR") == year).drop("THRU_DT_YEAR")
+        rows = (get_pos_active(posDF, year, ["ORGNL_PRTCPTN_DT", "PGM_TRMNTN_CD"])
+                    .filter(F.col("posHospitalType").isin(list(types)))
+                    .join(ofYear(ipCcns), on="PRVDR_NUM", how="left_anti")
+                    .join(ofYear(opCcns), on="PRVDR_NUM", how="left")
+                    .groupBy("posHospitalType", group.alias("group")).count()
+                    .collect())
+        for r in rows:
+            groups.setdefault((year, r["posHospitalType"]), {})[r["group"]] = r["count"]
+    return groups
 
 def get_hospital_coverage(ipBaseDF, posDF, years, types=("acute", "cah")):
     '''{(year, type): (posWithClaim, claimsInPos)}: the share of the POS hospitals of that type active that year with an

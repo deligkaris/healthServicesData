@@ -11,7 +11,7 @@ definitions is recorded apart (test_ffs_definitions). All on the claims before f
 import pytest
 
 from tests.data import benchmarks
-from tests.data.checks import check_band
+from tests.data.checks import check_band, get_grouped_cells
 from tests.data.thresholds import get_band
 
 @pytest.fixture(scope="module")
@@ -76,3 +76,15 @@ def test_hospital_coverage_of_the_pos_file(metricsTable, preliminary, externalDa
     compare(metricsTable, "hospital coverage", {
         f"{measure} {kind}": {(year, kind): coverage.get((year, kind), (None, None))[i] for year in yearList}
         for (i, measure) in enumerate(["posWithClaim", "claimsInPos"]) for kind in ("acute", "cah")})
+
+def test_pos_hospitals_without_an_ip_claim(metricsTable, preliminary, externalData, yearList):
+    #recorded, not checked: who posWithClaim misses (0.917 and 0.904 of the acute hospitals in 2020 and 2021, 0.989 in
+    #2019), by when they began to participate, whether they are terminated now and whether they billed op claims; an
+    #ambulatory surgical center enrolled as a hospital in the public health emergency (benchmarks.waiversStart) would be
+    #"in PHE terminated op". The small cells merged into "other" so that none can be worked out from the rest
+    groups = benchmarks.get_pos_without_claims(preliminary["ipBase"], preliminary["opBase"], externalData["pos"], yearList)
+    for (year, kind), counts in sorted(groups.items()):
+        (cells, merged) = get_grouped_cells(counts)
+        for name, hospitals in cells.items():
+            key = f"{kind} other: {'; '.join(merged)}" if name == "other" else f"{kind} {name}"
+            metricsTable.add("pos without ip claim", key, year, hospitals)
