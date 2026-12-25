@@ -26,7 +26,7 @@ def _normal(value, digits):
     #rows compared as sorted lists, arrays kept in their order, which is what is tested; doubles to a tolerance, as a sum
     #or mean over a window can change in its last bits with the order it adds up in
     if isinstance(value, float):
-        return round(value, digits)
+        return value if digits is None else round(value, digits)
     if isinstance(value, (Row, list, tuple)):
         return tuple(_normal(v, digits) for v in value)
     if isinstance(value, dict):
@@ -82,6 +82,21 @@ def in_every_order(spark, fn, *dfs, ignore=(), digits=9):
                     pytest.fail(f"{label} differs from {expected[0]} in {differing_columns(columns, result, expected[1])}")
     return expected[1]
 
+
+def node_transfers(spark, dyads):
+    '''A transfers frame for add_node_and_dyad_info, a row per transfer of dyads ({year: [(from npi, to npi)]}).'''
+    fips = lambda npi: {100: "39049", 101: "39041", 102: "39089", 103: "18097", 200: "39049", 201: "39035",
+                        202: "18097"}.get(npi, "39061")
+    rows = [(fromNpi, toNpi, year, year, f"a{year}{i}", f"b{year}{i}", i % 2, (i + 1) % 2, 0, 0, i % 2, 1,
+             fromNpi % 3, toNpi % 3, fips(fromNpi), fips(toNpi), fips(fromNpi)[:2], fips(toNpi)[:2],
+             (fromNpi + toNpi) / 7, (fromNpi + toNpi) / 3, (fromNpi * toNpi) / 11.0)
+            for (year, pairs) in dyads.items() for (i, (fromNpi, toNpi)) in enumerate(pairs)]
+    return spark.createDataFrame(rows, "fromORGNPINM int, toORGNPINM int, fromTHRU_DT_YEAR int, toTHRU_DT_YEAR int, "
+                                       "fromCLAIMNO string, toCLAIMNO string, fromed int, fromct int, frommri int, "
+                                       "toed int, toct int, tomri int, fromproviderSysId int, toproviderSysId int, "
+                                       "fromproviderFIPS string, toproviderFIPS string, fromproviderStateFIPS string, "
+                                       "toproviderStateFIPS string, dyadGeodesicDistanceKm double, "
+                                       "dyadDrivingDistanceKm double, dyadDrivingTimeMin double")
 
 def mixed_claims(hits, misses, seed, nLines=150):
     '''About nLines lines drawn from hits and misses (the rows that set a flag and the rows just outside it) over 18 claims
@@ -205,15 +220,20 @@ class TestSameOutputInAnyOrder:
         #priors lag a year that has several rows
         dyads = {2019: [(100, 200)] * 3 + [(100, 201), (101, 200), (101, 200), (101, 202), (102, 200)],
                  2020: [(100, 200), (100, 202), (100, 202), (101, 200), (103, 201)]}
-        fips = {100: "39049", 101: "39041", 102: "39089", 103: "18097", 200: "39049", 201: "39035", 202: "18097"}
-        rows = [(fromNpi, toNpi, year, year, f"a{year}{i}", f"b{year}{i}", i % 2, (i + 1) % 2, 0, 0, i % 2, 1,
-                 fromNpi % 3, toNpi % 3, fips[fromNpi], fips[toNpi], fips[fromNpi][:2], fips[toNpi][:2],
-                 (fromNpi + toNpi) / 7, (fromNpi + toNpi) / 3, (fromNpi * toNpi) / 11.0)
-                for (year, pairs) in dyads.items() for (i, (fromNpi, toNpi)) in enumerate(pairs)]
-        transfers = spark.createDataFrame(rows, "fromORGNPINM int, toORGNPINM int, fromTHRU_DT_YEAR int, toTHRU_DT_YEAR int, "
-                                                "fromCLAIMNO string, toCLAIMNO string, fromed int, fromct int, frommri int, "
-                                                "toed int, toct int, tomri int, fromproviderSysId int, toproviderSysId int, "
-                                                "fromproviderFIPS string, toproviderFIPS string, fromproviderStateFIPS string, "
-                                                "toproviderStateFIPS string, dyadGeodesicDistanceKm double, "
-                                                "dyadDrivingDistanceKm double, dyadDrivingTimeMin double")
-        in_every_order(spark, lambda df: add_node_distance_info(add_node_and_dyad_info(df)), transfers, ignore=unsortedSets)
+        in_every_order(spark, lambda df: add_node_distance_info(add_node_and_dyad_info(df)), node_transfers(spark, dyads),
+                       ignore=unsortedSets)
+
+    def test_node_hhi_is_exactly_the_same(self, spark):
+        from cms.transfers import add_node_and_dyad_info
+        #shares of 1/28 to 7/28 and the like, whose squares added up as doubles change in their last bits with the
+        #order: the regression report saw nodeHhi's distinct values move between runs with nothing changed; compared
+        #exactly, and to the value of sum(dyad volume^2) / volume^2
+        counts = {2019: {100: [1, 2, 3, 4, 5, 6, 7], 101: [3, 5, 11]}, 2020: {100: [2, 3, 5, 7]}}
+        dyads = {year: [(fromNpi, 200 + d) for (fromNpi, volumes) in nodes.items() for (d, n) in enumerate(volumes)
+                        for _ in range(n)] for (year, nodes) in counts.items()}
+        columns = ["fromORGNPINM", "fromTHRU_DT_YEAR", "nodeHhi", "nodeHhiPrior"]
+        result = in_every_order(spark, lambda df: add_node_and_dyad_info(df).select(columns).distinct(),
+                                node_transfers(spark, dyads), digits=None)
+        hhi = lambda volumes: sum(n * n for n in volumes) / sum(volumes) ** 2
+        assert result == sorted([(100, 2019, hhi(counts[2019][100]), None), (101, 2019, hhi(counts[2019][101]), None),
+                                 (100, 2020, hhi(counts[2020][100]), hhi(counts[2019][100]))], key=repr)

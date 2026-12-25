@@ -594,7 +594,7 @@ class TestAddNodeHhi:
         assert "nodeHhi" in df.columns
         # add_nodeHhi drops these intermediate columns.
         assert "dyadRowNumber" not in df.columns
-        assert "dyadProportionTransfersOutSquared" not in df.columns
+        assert "dyadTransferVolSquared" not in df.columns
 
 
 # ============================================================

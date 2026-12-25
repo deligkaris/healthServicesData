@@ -442,15 +442,21 @@ def add_nodeHhi(transfersDF):
     It is unique to each organization and year and reflects the competitiveness of the receiving hospitals for transfers from this sending organization.
     The minimum is 1/N (where N is the number of distinct destinations from the sending organization in that year),
     achieved when transfers are evenly distributed across destinations; the maximum is 1, achieved when all transfers
-    from the sending organization go to a single destination.'''
+    from the sending organization go to a single destination.
+    Needs nodeOutVol and dyadTransferVol (add_node_volume_info, add_dyadTransferVol).'''
     eachDyad = Window.partitionBy(["dyad", "fromTHRU_DT_YEAR"]).orderBy("fromTHRU_DT_YEAR") #dyad includes the year too but I also need to orderBy...
     eachFromProvider = Window.partitionBy(["fromORGNPINM","fromTHRU_DT_YEAR"])
+    #sum of dyadTransferVol^2 over nodeOutVol^2, the squared shares added up: integers add up exactly in any order,
+    #while a sum of doubles over a window changes in its last bits with the order the rows come in, which moved
+    #nodeHhi's distinct values between runs of the regression snapshot with nothing changed
     transfersDF = (transfersDF
                     .withColumn("dyadRowNumber", F.row_number().over(eachDyad)) #use this to get the first row from each dyad to avoid double counting
-                    .withColumn("dyadProportionTransfersOutSquared", 
-                                  F.when(F.col("dyadRowNumber")==1, F.pow(F.col("dyadProportionTransfersOut"), 2)).otherwise(F.lit(0.)))
-                    .withColumn("nodeHhi", F.sum(F.col("dyadProportionTransfersOutSquared")).over(eachFromProvider))
-                    .drop("dyadRowNumber", "dyadProportionTransfersOutSquared"))
+                    .withColumn("dyadTransferVolSquared",
+                                  F.when(F.col("dyadRowNumber")==1, F.col("dyadTransferVol") * F.col("dyadTransferVol")).otherwise(F.lit(0)))
+                    .withColumn("nodeHhi", F.when(F.col("nodeOutVol") != 0,
+                                                  F.sum(F.col("dyadTransferVolSquared")).over(eachFromProvider)
+                                                  / (F.col("nodeOutVol") * F.col("nodeOutVol"))).otherwise(F.lit(0.)))
+                    .drop("dyadRowNumber", "dyadTransferVolSquared"))
     return transfersDF
 
 #dyad measures: one value per (sending, receiving) pair and transfer year, on each of its transfers
