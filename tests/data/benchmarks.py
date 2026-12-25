@@ -5,7 +5,10 @@ and those without one.
 Sources:
   Geographic Variation: 2014-2024 Original Medicare Geographic Variation Data Dictionary and Methods Paper, data.cms.gov
   (see scripts/05_geographic_variation.py)
-  mbsf monthly codes: BUYIN01 and HMO_IND_01, https://bluebutton.cms.gov/resources/variables/
+  mbsf monthly codes: HMO_IND_01 and MDCR_ENTLMT_BUYIN_IND_01 (BUYIN01), CCW codebook of the MBSF base with Medicare
+  Part A, B, C and D (May 2026, V 1.9), pages 39 and 41,
+  https://www2.ccwdata.org/documents/10280/19022436/codebook-mbsf-abcd.pdf; first read at
+  https://bluebutton.cms.gov/resources/variables/ (not found on 2026-12-19, the link might not work)
   POS: the Provider of Services File - Quality Improvement and Evaluation System, data.cms.gov'''
 import csv
 from functools import reduce

@@ -698,7 +698,9 @@ def add_life_sustaining_treatment_info(baseDF):
 
 def add_ohProvider(baseDF):
     # keep providers in OH (PRSTATE)
-    # ohio is code 36, SSA code, https://resdac.org/cms-data/variables/state-code-claim-ssa
+    # ohio is code 36, SSA code: CCW codebook of the Original Medicare claims (version L, V 1.18), PRVDR_STATE_CD, page 313,
+    # https://www2.ccwdata.org/documents/10280/19022436/codebook-ffs-claims.pdf; first read at
+    # https://resdac.org/cms-data/variables/state-code-claim-ssa (not found on 2026-12-19, the link might not work)
     ohProviderCondition = '(F.col("PRSTATE")=="36")'
     baseDF = baseDF.withColumn("ohProvider", F.when(eval(ohProviderCondition), 1).otherwise(0))
     return baseDF
